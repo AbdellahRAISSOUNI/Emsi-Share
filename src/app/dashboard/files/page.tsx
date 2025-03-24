@@ -2,9 +2,10 @@
 
 import AuthGuard from '@/components/AuthGuard';
 import { useAuth } from '@/contexts/AuthContext';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 // Resource type definition
 interface Resource {
@@ -20,6 +21,7 @@ interface Resource {
 }
 
 export default function FilesPage() {
+  const router = useRouter();
   const { user } = useAuth();
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -29,37 +31,164 @@ export default function FilesPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [resourceTypeFilter, setResourceTypeFilter] = useState("All files");
   const [sortOption, setSortOption] = useState("Last modified");
+  const [activeMenu, setActiveMenu] = useState<string | null>(null);
+  const [deleteConfirmation, setDeleteConfirmation] = useState<string | null>(null);
+  const [isDeleteLoading, setIsDeleteLoading] = useState(false);
+  const [editResource, setEditResource] = useState<Resource | null>(null);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editForm, setEditForm] = useState({
+    title: '',
+    description: '',
+    resource_url: ''
+  });
+  const menuRef = useRef<HTMLDivElement>(null);
 
-  // Fetch user's resources
+  // Close menu when clicking outside
   useEffect(() => {
-    async function fetchUserResources() {
-      if (!user) return;
-      
-      try {
-        setIsLoading(true);
-        
-        const { data, error } = await supabase
-          .from('resources')
-          .select(`
-            *,
-            resource_type:resource_type_id(id, name)
-          `)
-          .eq('owner_id', user.id)
-          .order('created_at', { ascending: false });
-          
-        if (error) throw error;
-        
-        setResources(data || []);
-      } catch (err) {
-        console.error('Error fetching resources:', err);
-        setError('Failed to load your files. Please try again.');
-      } finally {
-        setIsLoading(false);
+    function handleClickOutside(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setActiveMenu(null);
       }
     }
     
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  // Fetch user's resources
+  useEffect(() => {
     fetchUserResources();
   }, [user]);
+
+  async function fetchUserResources() {
+    if (!user) return;
+    
+    try {
+      setIsLoading(true);
+      
+      const { data, error } = await supabase
+        .from('resources')
+        .select(`
+          *,
+          resource_type:resource_type_id(id, name)
+        `)
+        .eq('owner_id', user.id)
+        .order('created_at', { ascending: false });
+        
+      if (error) throw error;
+      
+      setResources(data || []);
+    } catch (err) {
+      console.error('Error fetching resources:', err);
+      setError('Failed to load your files. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  // Toggle menu visibility
+  const toggleMenu = (resourceId: string) => {
+    if (activeMenu === resourceId) {
+      setActiveMenu(null);
+    } else {
+      setActiveMenu(resourceId);
+    }
+  };
+
+  // Handle delete confirmation
+  const confirmDelete = (resourceId: string) => {
+    setDeleteConfirmation(resourceId);
+    setActiveMenu(null);
+  };
+
+  // Handle delete resource
+  const handleDelete = async (resourceId: string) => {
+    try {
+      setIsDeleteLoading(true);
+      
+      // Delete the resource
+      const { error } = await supabase
+        .from('resources')
+        .delete()
+        .eq('id', resourceId);
+        
+      if (error) throw error;
+      
+      // Update local state
+      setResources(resources.filter(r => r.id !== resourceId));
+      setDeleteConfirmation(null);
+    } catch (err) {
+      console.error('Error deleting resource:', err);
+      alert('Failed to delete resource. Please try again.');
+    } finally {
+      setIsDeleteLoading(false);
+    }
+  };
+
+  // Copy resource link to clipboard
+  const copyLink = (url: string) => {
+    navigator.clipboard.writeText(url)
+      .then(() => {
+        alert('Link copied to clipboard!');
+        setActiveMenu(null);
+      })
+      .catch(err => {
+        console.error('Failed to copy: ', err);
+        alert('Failed to copy link');
+      });
+  };
+
+  // Open edit modal
+  const openEditModal = (resource: Resource) => {
+    setEditResource(resource);
+    setEditForm({
+      title: resource.title,
+      description: resource.description || '',
+      resource_url: resource.resource_url
+    });
+    setIsEditModalOpen(true);
+    setActiveMenu(null);
+  };
+
+  // Handle edit form submission
+  const handleEditSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!editResource) return;
+    
+    try {
+      const { error } = await supabase
+        .from('resources')
+        .update({
+          title: editForm.title,
+          description: editForm.description,
+          resource_url: editForm.resource_url
+        })
+        .eq('id', editResource.id);
+        
+      if (error) throw error;
+      
+      // Update local state
+      setResources(resources.map(r => 
+        r.id === editResource.id 
+          ? { 
+              ...r, 
+              title: editForm.title, 
+              description: editForm.description, 
+              resource_url: editForm.resource_url 
+            } 
+          : r
+      ));
+      
+      setIsEditModalOpen(false);
+      setEditResource(null);
+    } catch (err) {
+      console.error('Error updating resource:', err);
+      alert('Failed to update resource. Please try again.');
+    }
+  };
 
   // Get unique resource types for filter dropdown
   const resourceTypes = ['All files', ...new Set(resources.map(r => r.resource_type?.name || 'Others').filter(Boolean))];
@@ -275,11 +404,44 @@ export default function FilesPage() {
                             <p className="text-xs text-gray-500">{resource.resource_type?.name || 'File'}</p>
                           </div>
                         </div>
-                        <button className="text-gray-400 hover:text-gray-500">
-                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                            <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
-                          </svg>
-                        </button>
+                        <div className="relative" ref={menuRef}>
+                          <button 
+                            className="text-gray-400 hover:text-gray-500 focus:outline-none"
+                            onClick={() => toggleMenu(resource.id)}
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                              <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
+                            </svg>
+                          </button>
+                          
+                          {/* Dropdown menu */}
+                          {activeMenu === resource.id && (
+                            <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-10 ring-1 ring-black ring-opacity-5 divide-y divide-gray-100">
+                              <div className="py-1">
+                                <button
+                                  onClick={() => openEditModal(resource)}
+                                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                                >
+                                  Edit
+                                </button>
+                                <button
+                                  onClick={() => copyLink(resource.resource_url)}
+                                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                                >
+                                  Copy link
+                                </button>
+                              </div>
+                              <div className="py-1">
+                                <button
+                                  onClick={() => confirmDelete(resource.id)}
+                                  className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100"
+                                >
+                                  Delete
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
                       </div>
                       <div className="p-5">
                         {resource.description && (
@@ -333,11 +495,44 @@ export default function FilesPage() {
                           </svg>
                           Open
                         </a>
-                        <button className="text-gray-400 hover:text-gray-500">
-                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                            <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
-                          </svg>
-                        </button>
+                        <div className="relative" ref={menuRef}>
+                          <button 
+                            className="text-gray-400 hover:text-gray-500 focus:outline-none"
+                            onClick={() => toggleMenu(resource.id)}
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                              <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
+                            </svg>
+                          </button>
+                          
+                          {/* Dropdown menu */}
+                          {activeMenu === resource.id && (
+                            <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-10 ring-1 ring-black ring-opacity-5 divide-y divide-gray-100">
+                              <div className="py-1">
+                                <button
+                                  onClick={() => openEditModal(resource)}
+                                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                                >
+                                  Edit
+                                </button>
+                                <button
+                                  onClick={() => copyLink(resource.resource_url)}
+                                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                                >
+                                  Copy link
+                                </button>
+                              </div>
+                              <div className="py-1">
+                                <button
+                                  onClick={() => confirmDelete(resource.id)}
+                                  className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100"
+                                >
+                                  Delete
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </>
                   )}
@@ -368,6 +563,94 @@ export default function FilesPage() {
           )}
         </div>
       </div>
+
+      {/* Delete confirmation modal */}
+      {deleteConfirmation && (
+        <div className="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg max-w-md w-full p-6">
+            <h3 className="text-lg font-medium text-gray-900 mb-4">Delete Resource</h3>
+            <p className="text-gray-600 mb-4">
+              Are you sure you want to delete this resource? This action cannot be undone.
+            </p>
+            <div className="flex justify-end space-x-3">
+              <button
+                onClick={() => setDeleteConfirmation(null)}
+                className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                disabled={isDeleteLoading}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => handleDelete(deleteConfirmation)}
+                className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                disabled={isDeleteLoading}
+              >
+                {isDeleteLoading ? 'Deleting...' : 'Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit modal */}
+      {isEditModalOpen && editResource && (
+        <div className="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg max-w-lg w-full p-6">
+            <h3 className="text-lg font-medium text-gray-900 mb-4">Edit Resource</h3>
+            <form onSubmit={handleEditSubmit}>
+              <div className="space-y-4">
+                <div>
+                  <label htmlFor="title" className="block text-sm font-medium text-gray-700">Title</label>
+                  <input
+                    type="text"
+                    id="title"
+                    value={editForm.title}
+                    onChange={(e) => setEditForm({...editForm, title: e.target.value})}
+                    required
+                    className="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="description" className="block text-sm font-medium text-gray-700">Description</label>
+                  <textarea
+                    id="description"
+                    value={editForm.description}
+                    onChange={(e) => setEditForm({...editForm, description: e.target.value})}
+                    rows={3}
+                    className="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="resource_url" className="block text-sm font-medium text-gray-700">Resource URL</label>
+                  <input
+                    type="url"
+                    id="resource_url"
+                    value={editForm.resource_url}
+                    onChange={(e) => setEditForm({...editForm, resource_url: e.target.value})}
+                    required
+                    className="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
+                  />
+                </div>
+              </div>
+              <div className="mt-5 flex justify-end space-x-3">
+                <button
+                  type="button"
+                  onClick={() => setIsEditModalOpen(false)}
+                  className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </AuthGuard>
   );
 } 

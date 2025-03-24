@@ -14,6 +14,7 @@ interface FormData {
   moduleId: string;
   semesterId: string;
   academicYearId: string;
+  campusId: string;
   driveLink: string;
 }
 
@@ -40,6 +41,7 @@ export default function UploadPage() {
     moduleId: "",
     semesterId: "",
     academicYearId: "",
+    campusId: "",
     driveLink: "",
   });
 
@@ -49,6 +51,7 @@ export default function UploadPage() {
   const [modules, setModules] = useState<DropdownOption[]>([]);
   const [semesters, setSemesters] = useState<DropdownOption[]>([]);
   const [academicYears, setAcademicYears] = useState<DropdownOption[]>([]);
+  const [campuses, setCampuses] = useState<DropdownOption[]>([]);
 
   // Load dropdown options from Supabase
   useEffect(() => {
@@ -92,6 +95,14 @@ export default function UploadPage() {
         }));
         
         setAcademicYears(formattedYears);
+
+        // Fetch campuses
+        const { data: campusesData, error: campusesError } = await supabase
+          .from("campuses")
+          .select("id, name");
+        
+        if (campusesError) throw campusesError;
+        setCampuses(campusesData);
       } catch (error) {
         console.error("Error loading form options:", error);
         setErrorMessage("Failed to load form options. Please try again.");
@@ -169,6 +180,7 @@ export default function UploadPage() {
         module_id: formData.moduleId || null,
         semester_id: formData.semesterId || null,
         academic_year_id: formData.academicYearId || null,
+        campus_id: formData.campusId || null,
         owner_id: user.id,
       };
 
@@ -196,6 +208,7 @@ export default function UploadPage() {
         moduleId: "",
         semesterId: "",
         academicYearId: "",
+        campusId: "",
         driveLink: "",
       });
 
@@ -377,6 +390,25 @@ export default function UploadPage() {
               <option value="">Select academic year</option>
               {academicYears.map(year => (
                 <option key={year.id} value={year.id}>{year.name}</option>
+              ))}
+            </select>
+          </div>
+
+          {/* Campus */}
+          <div>
+            <label htmlFor="campusId" className="block text-sm font-medium text-gray-700 mb-1">
+              Campus
+            </label>
+            <select
+              id="campusId"
+              name="campusId"
+              value={formData.campusId}
+              onChange={handleInputChange}
+              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500"
+            >
+              <option value="">Select campus</option>
+              {campuses.map(campus => (
+                <option key={campus.id} value={campus.id}>{campus.name}</option>
               ))}
             </select>
           </div>

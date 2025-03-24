@@ -1,138 +1,92 @@
 # EMSI-Share
 
-A modern file sharing platform built for EMSI students and staff. Securely upload, store, and share files with ease.
+EMSI-Share is a platform for students to share educational resources including Google Drive links to course notes, practice problems, exams, and more.
 
 ## Features
 
-- **User Authentication**: Secure login and registration system
-- **File Management**: Upload, download, and organize your files
-- **File Sharing**: Share files with other users
-- **Dashboard**: Track your file usage and activity
-- **Modern UI**: Clean and intuitive interface
+- Share Google Drive links to educational resources
+- Browse resources by category, subject, and campus
+- User profiles with follow functionality
+- Save resources for later reference
+- Modern, responsive UI with a green color scheme
+
+## Prerequisites
+
+- Node.js (v18 or later recommended)
+- npm or yarn
+- Supabase account for backend services
 
 ## Getting Started
 
-### Prerequisites
+### Setting up the Database
 
-- Node.js 18+ (recommended: Node.js 20+)
-- npm or yarn
-- A Supabase account
+1. Create a new Supabase project
+2. Navigate to the SQL Editor in your Supabase dashboard
+3. Copy the contents of `complete-setup.sql` from this repository
+4. Paste and run the SQL script in the Supabase SQL Editor
+5. This will set up all necessary tables, policies, and initial sample data
 
-### Installation
+### Environment Setup
 
-1. Clone the repository
-   ```bash
-   git clone https://github.com/your-username/emsi-share.git
-   cd emsi-share
-   ```
+1. Clone this repository
+2. Create a `.env.local` file in the project root with the following variables:
 
-2. Install dependencies
-   ```bash
-   npm install
-   # or
-   yarn
-   ```
+```
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+```
 
-3. Create a `.env.local` file in the root directory with your Supabase credentials
-   ```
-   NEXT_PUBLIC_SUPABASE_URL=your-supabase-url
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
-   ```
+Replace `your_supabase_url` and `your_supabase_anon_key` with your own Supabase project details.
 
-4. Run the development server
-   ```bash
-   npm run dev
-   # or
-   yarn dev
-   ```
+### Installing Dependencies
 
-5. Open [http://localhost:3000](http://localhost:3000) in your browser
+```bash
+npm install
+# or
+yarn install
+```
 
-## Setting Up Supabase
+### Running the Development Server
 
-1. Create a new project in [Supabase](https://supabase.com)
+```bash
+npm run dev
+# or
+yarn dev
+```
 
-2. Set up the database schema:
-   - Go to the SQL Editor in your Supabase dashboard
-   - Create a new query
-   - Copy and paste the contents of `supabase-schema.sql` from this repo
-   - Run the query to set up all tables, functions, and policies
+Open [http://localhost:3000](http://localhost:3000) in your browser to see the application.
 
-3. Set up Storage:
-   - Go to Storage in your Supabase dashboard
-   - Create a new bucket called `user_files`
-   - Set the Privacy to "Not public"
-   - In Storage > Policies, ensure the policies match those in the SQL script
+## App Structure
 
-4. Enable Authentication:
-   - Go to Authentication > Settings
-   - Enable Email auth provider
-   - Set Site URL to your deployment URL or localhost for development
+- `/app` - Next.js app router pages and components
+- `/components` - Reusable UI components
+- `/lib` - Utility functions and shared code
+- `/public` - Static assets
+- `/styles` - Global CSS styles
 
-5. Copy your project URL and anon key from Project Settings > API and update your `.env.local` file
+## Key Pages
 
-## Database Schema
+- `/` - Landing page
+- `/auth` - Authentication page
+- `/dashboard` - Main dashboard
+- `/dashboard/feed` - Resource feed
+- `/dashboard/files` - User's shared resources
+- `/dashboard/upload` - Upload new resources
+- `/dashboard/users/[id]` - User profile pages
 
-### Tables
+## Technologies Used
 
-1. **profiles** - Extended user information
-   - Linked to Supabase Auth users
-   - Stores first name, last name, avatar URL
+- [Next.js](https://nextjs.org/)
+- [React](https://reactjs.org/)
+- [TypeScript](https://www.typescriptlang.org/)
+- [Supabase](https://supabase.io/) - Backend as a Service
+- [Tailwind CSS](https://tailwindcss.com/) - Styling
+- [Framer Motion](https://www.framer.com/motion/) - Animations
 
-2. **files** - File metadata
-   - Stores file name, size, type, path
-   - Links to the owner (user)
-   - Tracks public/private status
+## Contributing
 
-3. **shared_files** - File sharing relationships
-   - Tracks which files are shared with which users
-   - Records who shared the file
-
-4. **file_access_logs** - Tracking file access
-   - Logs views, downloads, and other file interactions
-   - Captures user ID, timestamp, and IP address
-
-### Row Level Security (RLS)
-
-The database uses Row Level Security to ensure users can only access:
-- Their own files
-- Files shared with them
-- Public files
-
-This security is enforced at the database level for robust protection.
-
-## Usage
-
-### Authentication
-
-- Use the Register page to create a new account
-- Use the Login page to sign in to your account
-- The dashboard is protected and only accessible to authenticated users
-
-### File Management
-
-- Upload files from the dashboard
-- Download or share your files with other users
-- Delete files you no longer need
-
-### Sharing
-
-- Share files by entering the email of another user
-- Set files as public to make them accessible to all users
-- Manage access to your shared files
-
-## Technologies
-
-- Next.js 15
-- React 19
-- TypeScript
-- Tailwind CSS
-- Supabase (Authentication, Database, Storage)
+Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## License
 
-[MIT](LICENSE)
-
-## Contact
-
-Your Name - your.email@example.com
+This project is licensed under the MIT License - see the LICENSE file for details.
