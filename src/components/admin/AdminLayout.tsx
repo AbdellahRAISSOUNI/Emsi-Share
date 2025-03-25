@@ -1,0 +1,62 @@
+'use client';
+
+import { useEffect, useState, ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAdmin } from '@/contexts/AdminContext';
+import AdminSidebar from './AdminSidebar';
+
+interface AdminLayoutProps {
+  children: ReactNode;
+  title?: string;
+}
+
+export default function AdminLayout({ children, title = 'Admin Dashboard' }: AdminLayoutProps) {
+  const { admin, loading } = useAdmin();
+  const router = useRouter();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+    
+    // Redirect to login if not authenticated
+    if (!loading && !admin) {
+      router.push('/admin/login');
+    }
+  }, [admin, loading, router]);
+
+  // Show loading state while checking authentication
+  if (loading || !isClient) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gray-900">
+        <div className="space-y-4 text-center">
+          <div className="w-16 h-16 border-4 border-green-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p className="text-green-500 text-xl font-medium">Loading admin area...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // If not authenticated, don't render anything (will redirect)
+  if (!admin) {
+    return null;
+  }
+
+  // Render the admin layout with sidebar
+  return (
+    <div className="flex min-h-screen bg-gray-900 text-white">
+      <AdminSidebar />
+      
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Header */}
+        <header className="bg-gray-800 border-b border-gray-700 shadow-md px-6 py-4">
+          <h2 className="text-xl font-semibold">{title}</h2>
+        </header>
+
+        {/* Main Content */}
+        <main className="flex-1 overflow-y-auto">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+} 

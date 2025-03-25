@@ -24,10 +24,15 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
 );
 
--- Create admins table to track admin users
+-- Create admins table to track admin users (independent of regular users)
 CREATE TABLE IF NOT EXISTS public.admins (
-  id UUID REFERENCES auth.users(id) ON DELETE CASCADE PRIMARY KEY,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  email TEXT NOT NULL UNIQUE,
+  password TEXT NOT NULL,  -- In production, use proper password hashing
+  first_name TEXT,
+  last_name TEXT,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT now()
 );
 
 -- Create resource_type table for document types (cours, td, tp, exam, etc.)
@@ -277,7 +282,7 @@ BEGIN
     USING (
       EXISTS (
         SELECT 1 FROM public.admins
-        WHERE admins.id = auth.uid()
+        WHERE admins.id::text = current_setting('request.headers.admin-id', true)::text
       )
     );
   END IF;
@@ -657,6 +662,17 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 ---------------------------------------------------------------------
 -- SAMPLE DATA INSERTION (IF DATABASE IS EMPTY)
 ---------------------------------------------------------------------
+
+-- Insert initial admin if no admin exists
+INSERT INTO public.admins (id, email, password, first_name, last_name)
+SELECT 
+  uuid_generate_v4(), 
+  'admin@emsi-share.com', 
+  'admin123',  -- In production, use proper password hashing
+  'Admin',
+  'User'
+WHERE 
+  NOT EXISTS (SELECT 1 FROM public.admins);
 
 -- Insert initial resource types if they don't exist
 INSERT INTO public.resource_types (id, name, description)
