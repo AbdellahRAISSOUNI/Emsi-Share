@@ -23,97 +23,51 @@ export async function GET() {
   }
 }
 
-// POST new semester
+// POST a new semester
 export async function POST(request: Request) {
   try {
-    const { name } = await request.json();
-
-    if (!name) {
+    const data = await request.json();
+    
+    // Validate the request data
+    if (!data.name) {
       return NextResponse.json(
         { message: 'Semester name is required' },
         { status: 400 }
       );
     }
-
+    
     const supabaseAdmin = createAdminClient();
     
-    const { data: semester, error } = await supabaseAdmin
+    // Check if the semester already exists
+    const { data: existingSemester, error: checkError } = await supabaseAdmin
       .from('semesters')
-      .insert([{ name }])
+      .select('id')
+      .eq('name', data.name)
+      .maybeSingle();
+      
+    if (checkError) throw checkError;
+    
+    if (existingSemester) {
+      return NextResponse.json(
+        { message: 'Semester already exists' },
+        { status: 409 }
+      );
+    }
+    
+    // Insert the new semester
+    const { data: newSemester, error } = await supabaseAdmin
+      .from('semesters')
+      .insert([{ name: data.name }])
       .select()
       .single();
-
+      
     if (error) throw error;
-
-    return NextResponse.json(semester);
-  } catch (error: any) {
+    
+    return NextResponse.json(newSemester);
+  } catch (error) {
     console.error('Error creating semester:', error);
     return NextResponse.json(
-      { message: error.message || 'Error creating semester' },
-      { status: 500 }
-    );
-  }
-}
-
-// PUT update semester
-export async function PUT(request: Request) {
-  try {
-    const { id, name } = await request.json();
-
-    if (!id || !name) {
-      return NextResponse.json(
-        { message: 'Semester ID and name are required' },
-        { status: 400 }
-      );
-    }
-
-    const supabaseAdmin = createAdminClient();
-    
-    const { data: semester, error } = await supabaseAdmin
-      .from('semesters')
-      .update({ name })
-      .eq('id', id)
-      .select()
-      .single();
-
-    if (error) throw error;
-
-    return NextResponse.json(semester);
-  } catch (error: any) {
-    console.error('Error updating semester:', error);
-    return NextResponse.json(
-      { message: error.message || 'Error updating semester' },
-      { status: 500 }
-    );
-  }
-}
-
-// DELETE semester
-export async function DELETE(request: Request) {
-  try {
-    const { id } = await request.json();
-
-    if (!id) {
-      return NextResponse.json(
-        { message: 'Semester ID is required' },
-        { status: 400 }
-      );
-    }
-
-    const supabaseAdmin = createAdminClient();
-    
-    const { error } = await supabaseAdmin
-      .from('semesters')
-      .delete()
-      .eq('id', id);
-
-    if (error) throw error;
-
-    return NextResponse.json({ message: 'Semester deleted successfully' });
-  } catch (error: any) {
-    console.error('Error deleting semester:', error);
-    return NextResponse.json(
-      { message: error.message || 'Error deleting semester' },
+      { message: 'Error creating semester' },
       { status: 500 }
     );
   }

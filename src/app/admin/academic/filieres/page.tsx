@@ -12,12 +12,12 @@ interface Filiere {
   created_at: string;
 }
 
-export default function FilieresManagement() {
+export default function FiliereManagement() {
   const [filieres, setFilieres] = useState<Filiere[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingFiliere, setEditingFiliere] = useState<Filiere | null>(null);
-  const [deleteFilireId, setDeleteFiliereId] = useState<string | null>(null);
+  const [deleteFilereId, setDeleteFiliereId] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '',
     description: ''
@@ -59,36 +59,42 @@ export default function FilieresManagement() {
         ),
       });
 
-      if (!response.ok) throw new Error('Failed to save filiere');
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to save filiere');
+      }
 
       toast.success(editingFiliere ? 'Filière updated' : 'Filière created');
       setShowCreateForm(false);
       setEditingFiliere(null);
       setFormData({ name: '', description: '' });
       fetchFilieres();
-    } catch (error) {
-      toast.error('Error saving filiere');
+    } catch (error: any) {
+      toast.error(error.message || 'Error saving filiere');
     }
   };
 
   // Handle delete
   const handleDelete = async () => {
-    if (!deleteFilireId) return;
+    if (!deleteFilereId) return;
 
     try {
       const response = await fetch('/api/admin/filieres', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: deleteFilireId }),
+        body: JSON.stringify({ id: deleteFilereId }),
       });
 
-      if (!response.ok) throw new Error('Failed to delete filiere');
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to delete filiere');
+      }
 
       toast.success('Filière deleted');
       setDeleteFiliereId(null);
       fetchFilieres();
-    } catch (error) {
-      toast.error('Error deleting filiere');
+    } catch (error: any) {
+      toast.error(error.message || 'Error deleting filiere');
     }
   };
 
@@ -217,16 +223,24 @@ export default function FilieresManagement() {
           <div className="bg-gradient-to-r from-gray-800 to-gray-700 rounded-xl shadow-lg p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-400">System Status</p>
-                <p className="text-2xl font-bold text-white">Active</p>
+                <p className="text-sm font-medium text-gray-400">Modules Available</p>
+                <p className="text-2xl font-bold text-white">View Modules</p>
               </div>
               <div className="p-3 bg-purple-500 bg-opacity-10 rounded-full">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                 </svg>
               </div>
             </div>
-            <p className="mt-2 text-gray-400 text-sm">All services operational</p>
+            <button 
+              onClick={() => window.location.href = '/admin/academic/modules'}
+              className="mt-4 text-sm text-blue-400 hover:text-blue-300 transition-colors flex items-center"
+            >
+              Go to module management
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
           </div>
         </div>
 
@@ -389,7 +403,7 @@ export default function FilieresManagement() {
         )}
 
         {/* Delete Confirmation Modal */}
-        {deleteFilireId && (
+        {deleteFilereId && (
           <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-50">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -404,7 +418,7 @@ export default function FilieresManagement() {
                 <h2 className="text-xl font-bold">Delete Filière</h2>
               </div>
               <p className="text-gray-300 mb-6">
-                Are you sure you want to delete this filière? This action cannot be undone and may affect modules and resources.
+                Are you sure you want to delete this filière? This action cannot be undone and may affect modules and resources associated with this filière.
               </p>
               <div className="flex justify-end space-x-4">
                 <button

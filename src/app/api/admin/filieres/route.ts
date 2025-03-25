@@ -30,7 +30,7 @@ export async function POST(request: Request) {
 
     if (!name) {
       return NextResponse.json(
-        { message: 'Filière name is required' },
+        { message: 'Filiere name is required' },
         { status: 400 }
       );
     }
@@ -62,7 +62,7 @@ export async function PUT(request: Request) {
 
     if (!id || !name) {
       return NextResponse.json(
-        { message: 'Filière ID and name are required' },
+        { message: 'Filiere ID and name are required' },
         { status: 400 }
       );
     }
@@ -95,13 +95,29 @@ export async function DELETE(request: Request) {
 
     if (!id) {
       return NextResponse.json(
-        { message: 'Filière ID is required' },
+        { message: 'Filiere ID is required' },
         { status: 400 }
       );
     }
 
     const supabaseAdmin = createAdminClient();
     
+    // Check if filiere is used in module_filiere
+    const { data: usedInModules, error: checkError } = await supabaseAdmin
+      .from('module_filiere')
+      .select('id')
+      .eq('filiere_id', id)
+      .limit(1);
+    
+    if (checkError) throw checkError;
+    
+    if (usedInModules && usedInModules.length > 0) {
+      return NextResponse.json(
+        { message: 'Cannot delete filiere because it is assigned to one or more modules' },
+        { status: 400 }
+      );
+    }
+
     const { error } = await supabaseAdmin
       .from('filieres')
       .delete()
@@ -109,7 +125,7 @@ export async function DELETE(request: Request) {
 
     if (error) throw error;
 
-    return NextResponse.json({ message: 'Filière deleted successfully' });
+    return NextResponse.json({ message: 'Filiere deleted successfully' });
   } catch (error: any) {
     console.error('Error deleting filiere:', error);
     return NextResponse.json(
