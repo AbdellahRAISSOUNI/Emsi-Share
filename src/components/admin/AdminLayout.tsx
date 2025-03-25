@@ -46,9 +46,9 @@ export default function AdminLayout({ children, title = 'Admin Dashboard' }: Adm
     <div className="flex min-h-screen bg-gray-900 text-white">
       <AdminSidebar />
       
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 flex flex-col overflow-hidden ml-72">
         {/* Header */}
-        <header className="bg-gray-800 border-b border-gray-700 shadow-md px-6 py-4">
+        <header className="bg-gray-800 border-b border-gray-700 shadow-md px-6 py-4 sticky top-0 z-10">
           <h2 className="text-xl font-semibold">{title}</h2>
         </header>
 
