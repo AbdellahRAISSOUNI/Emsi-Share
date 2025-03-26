@@ -191,6 +191,7 @@ const Hero = () => {
   return (
     <section 
       ref={heroRef}
+      id="home"
       className="relative min-h-screen flex items-center overflow-hidden bg-gray-50 pt-24 pb-16"
     >
       {/* Particle background */}
@@ -549,7 +550,7 @@ const Hero = () => {
           </motion.h1>
           
           <motion.h2
-            className="text-xl md:text-2xl font-medium text-gray-600 mb-6"
+            className="text-xl md:text-2xl font-black text-gray-900 mb-6"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.15 }}

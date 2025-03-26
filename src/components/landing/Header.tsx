@@ -9,12 +9,12 @@ const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const headerRef = useRef(null);
 
-  // Navigation links
+  // Updated navigation links to match the page sections
   const navLinks = [
-    { name: 'Home', href: '/' },
+    { name: 'Home', href: '#home' },
     { name: 'Features', href: '#features' },
-    { name: 'About', href: '#about' },
-    { name: 'Contact', href: '#contact' },
+    { name: 'About', href: '#about-me' },
+    { name: 'Get Started', href: '#cta' },
   ];
 
   // Check scroll position to change header style
@@ -31,6 +31,32 @@ const Header = () => {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  // Handle smooth scrolling for anchor links
+  const handleAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    // Only apply to anchor links that start with #
+    if (href.startsWith('#')) {
+      e.preventDefault();
+      const targetId = href.substring(1);
+      const targetElement = document.getElementById(targetId);
+      
+      if (targetElement) {
+        // Close mobile menu if open
+        if (isMobileMenuOpen) {
+          setIsMobileMenuOpen(false);
+        }
+        
+        // Scroll to the element
+        targetElement.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+        
+        // Update URL without reload
+        window.history.pushState({}, '', href);
+      }
+    }
+  };
 
   // Variants for animations
   const mobileMenuVariants = {
@@ -92,7 +118,11 @@ const Header = () => {
             whileHover="hover"
             variants={logoVariants}
           >
-            <Link href="/" className="flex items-center">
+            <a 
+              href="#home"
+              onClick={(e) => handleAnchorClick(e, '#home')}
+              className="flex items-center"
+            >
               <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-400 rounded-lg flex items-center justify-center text-white font-bold text-xl shadow-lg">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M7 18.5V13.5M17 18.5V13.5M3 5.5H21M4 5.5V18.5C4 19.0304 4.21071 19.5391 4.58579 19.9142C4.96086 20.2893 5.46957 20.5 6 20.5H18C18.5304 20.5 19.0391 20.2893 19.4142 19.9142C19.7893 19.5391 20 19.0304 20 18.5V5.5M8 5.5V3.5C8 2.96957 8.21071 2.46086 8.58579 2.08579C8.96086 1.71071 9.46957 1.5 10 1.5H14C14.5304 1.5 15.0391 1.71071 15.4142 2.08579C15.7893 2.46086 16 2.96957 16 3.5V5.5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -106,7 +136,7 @@ const Header = () => {
                   {isScrolled ? 'Secure File Sharing' : ''}
                 </span>
               </div>
-            </Link>
+            </a>
           </motion.div>
 
           {/* Desktop Navigation */}
@@ -119,8 +149,9 @@ const Header = () => {
                   whileTap={{ scale: 0.95 }}
                   className="relative"
                 >
-                  <Link 
+                  <a 
                     href={link.href}
+                    onClick={(e) => handleAnchorClick(e, link.href)}
                     className={`px-4 py-1.5 rounded-full font-medium text-sm transition-colors duration-300 inline-block ${
                       isScrolled 
                         ? 'hover:bg-green-50 text-gray-700 hover:text-green-600' 
@@ -128,7 +159,7 @@ const Header = () => {
                     }`}
                   >
                     {link.name}
-                  </Link>
+                  </a>
                 </motion.div>
               ))}
             </div>
@@ -169,32 +200,27 @@ const Header = () => {
           <div className="md:hidden">
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className={`flex items-center justify-center w-10 h-10 rounded-lg transition-colors duration-300 ${
-                isScrolled
-                  ? 'text-gray-700 hover:bg-gray-100'
+              className={`w-10 h-10 flex flex-col items-center justify-center rounded-lg transition-colors ${
+                isScrolled 
+                  ? 'text-gray-800 hover:bg-gray-100' 
                   : 'text-white hover:bg-white/10'
               }`}
-              aria-expanded={isMobileMenuOpen}
             >
-              <span className="sr-only">{isMobileMenuOpen ? 'Close menu' : 'Open menu'}</span>
-              {/* Animated hamburger icon */}
-              <div className="relative w-6 h-5">
-                <span 
-                  className={`absolute h-0.5 w-6 rounded-full transition-all duration-300 ${isScrolled ? 'bg-gray-700' : 'bg-white'} ${isMobileMenuOpen ? 'rotate-45 top-2.5' : 'top-0'}`}>
-                </span>
-                <span 
-                  className={`absolute h-0.5 w-6 rounded-full transition-all duration-300 ${isScrolled ? 'bg-gray-700' : 'bg-white'} ${isMobileMenuOpen ? 'opacity-0' : 'opacity-100'} top-2`}>
-                </span>
-                <span 
-                  className={`absolute h-0.5 w-6 rounded-full transition-all duration-300 ${isScrolled ? 'bg-gray-700' : 'bg-white'} ${isMobileMenuOpen ? '-rotate-45 top-2.5' : 'top-4'}`}>
-                </span>
-              </div>
+              <span className="sr-only">Toggle menu</span>
+              {isMobileMenuOpen ? (
+                <svg width="24" height="24" fill="none" viewBox="0 0 24 24">
+                  <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+              ) : (
+                <svg width="24" height="24" fill="none" viewBox="0 0 24 24">
+                  <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+              )}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Menu */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
@@ -211,13 +237,13 @@ const Header = () => {
                   variants={itemVariants}
                   whileTap={{ scale: 0.95 }}
                 >
-                  <Link 
+                  <a 
                     href={link.href}
+                    onClick={(e) => handleAnchorClick(e, link.href)}
                     className="flex items-center px-4 py-3 rounded-xl font-medium text-gray-700 hover:text-green-600 hover:bg-green-50/80 transition-colors duration-300"
-                    onClick={() => setIsMobileMenuOpen(false)}
                   >
                     {link.name}
-                  </Link>
+                  </a>
                 </motion.div>
               ))}
               

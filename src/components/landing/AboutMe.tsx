@@ -32,6 +32,9 @@ const AboutMe = () => {
   
   // Custom green color
   const customGreen = "#049434";
+  // Background gradient colors
+  const customBgLight = "#f0f9f1"; // Subtle green tint
+  const customBgMedium = "#e8f5ea"; // Subtle green tint
 
   const fadeInUpVariants = {
     hidden: { opacity: 0, y: 30 },
@@ -98,43 +101,76 @@ const AboutMe = () => {
   ];
 
   return (
-    <section ref={sectionRef} id="about" className="relative py-24 overflow-hidden bg-white">
+    <section
+      ref={sectionRef}
+      id="about-me"
+      className="py-20 md:py-32 relative overflow-hidden"
+      style={{ 
+        background: `linear-gradient(to bottom, ${customBgLight}, ${customBgMedium})` 
+      }}
+    >
       {/* Background elements */}
-      <motion.div style={{ y: translateY, opacity }} className="absolute top-20 left-0 w-96 h-96 bg-green-100 rounded-full opacity-30 blur-3xl -z-10"></motion.div>
-      <motion.div style={{ y: translateY, opacity }} className="absolute bottom-40 right-0 w-96 h-96 bg-emerald-100 rounded-full opacity-30 blur-3xl -z-10"></motion.div>
+      <motion.div style={{ y: translateY, opacity }} className="absolute top-20 left-0 w-[40rem] h-[40rem] bg-green-100 rounded-full opacity-60 blur-[100px] -z-10"></motion.div>
+      <motion.div style={{ y: translateY, opacity }} className="absolute bottom-40 right-0 w-[40rem] h-[40rem] bg-emerald-100 rounded-full opacity-60 blur-[100px] -z-10"></motion.div>
       
       {/* Grid pattern overlay */}
       <div className="absolute inset-0 bg-dots-pattern opacity-5 -z-5"></div>
       
       {/* Enhanced background elements */}
-      <div className="absolute inset-0 bg-grid-pattern opacity-[0.04] -z-5"></div>
+      <div className="absolute inset-0 bg-grid-pattern opacity-[0.07] -z-5"></div>
       
+      {/* Enhanced green background lights and gradients - MORE VISIBLE NOW */}
       <motion.div 
-        className="absolute -top-40 -left-40 w-[30rem] h-[30rem] rounded-full opacity-30 blur-[80px] -z-10 animate-pulse-slow"
+        className="absolute -top-20 -left-20 w-[50rem] h-[50rem] rounded-full opacity-70 blur-[100px] -z-10 animate-pulse-slow"
         style={{ 
-          background: `radial-gradient(circle, ${customGreen}30 0%, ${customGreen}10 60%, transparent 100%)`,
+          background: `radial-gradient(circle, ${customGreen}90 0%, ${customGreen}50 60%, transparent 100%)`,
           y: translateY
         }}
       ></motion.div>
       
       <motion.div 
-        className="absolute -bottom-20 -right-20 w-[25rem] h-[25rem] rounded-full opacity-25 blur-[90px] -z-10 animate-pulse-slow-reverse"
+        className="absolute -bottom-20 -right-20 w-[45rem] h-[45rem] rounded-full opacity-60 blur-[120px] -z-10 animate-pulse-slow-reverse"
         style={{ 
-          background: `radial-gradient(circle, ${customGreen}20 0%, ${customGreen}05 70%, transparent 100%)`,
+          background: `radial-gradient(circle, ${customGreen}80 0%, ${customGreen}40 70%, transparent 100%)`,
           y: translateY
         }}
       ></motion.div>
       
-      <div className="absolute top-1/4 right-1/4 w-64 h-64 rounded-full opacity-10 blur-[50px] -z-10 animate-float-slow"
-           style={{ background: `radial-gradient(circle, rgba(157, 214, 255, 0.3) 0%, ${customGreen}20 70%, transparent 100%)` }}>
+      <div className="absolute top-1/4 right-1/4 w-[35rem] h-[35rem] rounded-full opacity-70 blur-[80px] -z-10 animate-float-slow"
+           style={{ background: `radial-gradient(circle, ${customGreen}90 0%, ${customGreen}60 70%, transparent 100%)` }}>
       </div>
       
-      <div className="absolute bottom-1/3 left-1/4 w-48 h-48 rounded-full opacity-15 blur-[60px] -z-10 animate-float-slow-reverse"
-           style={{ background: `radial-gradient(circle, rgba(255, 246, 189, 0.3) 0%, ${customGreen}10 70%, transparent 100%)` }}>
+      <div className="absolute bottom-1/3 left-1/4 w-[30rem] h-[30rem] rounded-full opacity-65 blur-[90px] -z-10 animate-float-slow-reverse"
+           style={{ background: `radial-gradient(circle, ${customGreen}80 0%, ${customGreen}45 70%, transparent 100%)` }}>
+      </div>
+      
+      {/* Additional green light effects - MORE INTENSE */}
+      <div className="absolute top-1/2 right-0 w-[40rem] h-[40rem] rounded-full opacity-60 blur-[100px] -z-10 animate-pulse-slow-medium"
+           style={{ background: `radial-gradient(circle, ${customGreen}95 0%, ${customGreen}60 60%, transparent 100%)` }}>
+      </div>
+      
+      <div className="absolute bottom-0 left-1/3 w-[38rem] h-[38rem] rounded-full opacity-70 blur-[110px] -z-10 animate-float-slow-medium"
+           style={{ background: `radial-gradient(circle, ${customGreen}85 0%, ${customGreen}50 70%, transparent 100%)` }}>
+      </div>
+      
+      {/* Moving light streaks - BRIGHTER */}
+      <div className="absolute inset-0 overflow-hidden opacity-80 -z-5">
+        <div className="light-streak light-streak-1" style={{ background: `linear-gradient(90deg, transparent, ${customGreen}, transparent)`, height: "5px", filter: "blur(8px)" }}></div>
+        <div className="light-streak light-streak-2" style={{ background: `linear-gradient(90deg, transparent, ${customGreen}, transparent)`, height: "5px", filter: "blur(8px)" }}></div>
+        <div className="light-streak light-streak-3" style={{ background: `linear-gradient(90deg, transparent, ${customGreen}, transparent)`, height: "5px", filter: "blur(8px)" }}></div>
+      </div>
+      
+      {/* Extra pulsing orbs */}
+      <div className="absolute top-1/3 left-1/3 w-24 h-24 rounded-full opacity-80 blur-md -z-10 animate-pulse-slow"
+           style={{ background: customGreen }}>
+      </div>
+      
+      <div className="absolute bottom-1/4 right-1/4 w-16 h-16 rounded-full opacity-80 blur-md -z-10 animate-pulse-slow-reverse"
+           style={{ background: customGreen }}>
       </div>
       
       {/* Animated grid lines */}
-      <div className="absolute inset-0 overflow-hidden opacity-5 -z-5">
+      <div className="absolute inset-0 overflow-hidden opacity-8 -z-5">
         <div className="absolute inset-0 bg-grid-lines"></div>
       </div>
       

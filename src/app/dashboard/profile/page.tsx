@@ -453,7 +453,7 @@ export default function ProfilePage() {
 
   return (
     <AuthGuard>
-      <div className="space-y-6">
+      <div className="p-4 sm:p-6 lg:p-8 space-y-6">
         <div className="bg-gradient-to-r from-green-50 to-green-100 rounded-xl shadow-sm p-6 border border-green-200">
           <h1 className="text-2xl font-bold text-gray-900">Profile Settings</h1>
           <p className="mt-1 text-sm text-gray-600">

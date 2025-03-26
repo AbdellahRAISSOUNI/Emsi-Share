@@ -242,7 +242,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
       {/* Main content */}
       <main className="flex flex-col min-h-screen lg:pl-64">
-        <div className="flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</div>
+        <div className="flex-1">{children}</div>
       </main>
     </div>
   );

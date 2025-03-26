@@ -90,7 +90,11 @@ const CallToAction = () => {
   };
 
   return (
-    <section ref={sectionRef} className="w-full py-32 relative overflow-hidden bg-gradient-to-b from-white to-green-50">
+    <section
+      ref={sectionRef}
+      id="cta"
+      className="py-16 md:py-24 relative overflow-hidden"
+    >
       {/* Background elements */}
       <div className="absolute inset-0 bg-grid-pattern opacity-5 z-0"></div>
       

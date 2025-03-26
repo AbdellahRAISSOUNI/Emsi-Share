@@ -15,7 +15,7 @@ export default function SharedFilesPage() {
 
   return (
     <AuthGuard>
-      <div className="space-y-6">
+      <div className="p-4 sm:p-6 lg:p-8 space-y-6">
         <div className="bg-gradient-to-r from-green-50 to-green-100 rounded-xl shadow-sm p-6 border border-green-200">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between">
             <div>
