@@ -191,7 +191,7 @@ const Hero = () => {
   return (
     <section 
       ref={heroRef}
-      className="relative min-h-screen flex items-center overflow-hidden bg-white pt-24 pb-16"
+      className="relative min-h-screen flex items-center overflow-hidden bg-gray-50 pt-24 pb-16"
     >
       {/* Particle background */}
       <canvas 
@@ -200,11 +200,330 @@ const Hero = () => {
       />
       
       {/* Background grid and lights */}
-      <div className="absolute inset-0 bg-grid-pattern opacity-[0.03] -z-5"></div>
-      <div className="absolute top-1/3 left-0 w-96 h-96 bg-green-100 rounded-full opacity-40 blur-3xl -z-10"></div>
-      <div className="absolute bottom-1/4 right-0 w-96 h-96 bg-emerald-100 rounded-full opacity-30 blur-3xl -z-10"></div>
-      <div className="absolute top-1/2 left-1/4 w-64 h-64 bg-blue-100 rounded-full opacity-20 blur-3xl -z-10"></div>
-      <div className="absolute top-1/4 right-1/3 w-48 h-48 bg-yellow-100 rounded-full opacity-20 blur-3xl -z-10"></div>
+      <div className="absolute inset-0 bg-grid-pattern opacity-[0.1] -z-5"></div>
+      <div className="absolute top-1/3 left-0 w-96 h-96 bg-green-100 rounded-full opacity-70 blur-3xl -z-10"></div>
+      <div className="absolute bottom-1/4 right-0 w-96 h-96 bg-emerald-200 rounded-full opacity-60 blur-3xl -z-10"></div>
+      <div className="absolute top-1/2 left-1/4 w-64 h-64 bg-blue-100 rounded-full opacity-50 blur-3xl -z-10"></div>
+      <div className="absolute top-1/4 right-1/3 w-48 h-48 bg-yellow-100 rounded-full opacity-50 blur-3xl -z-10"></div>
+
+      {/* Enhanced background elements */}
+      <div className="absolute inset-0 bg-[url('/images/grid-pattern.svg')] bg-center opacity-[0.1] -z-5"></div>
+      <div 
+        className="absolute -top-20 -left-20 w-[60rem] h-[60rem] rounded-full opacity-60 blur-[120px] -z-10 animate-pulse-slow"
+        style={{ background: `radial-gradient(circle, ${customGreen}80 0%, ${customGreen}30 70%, transparent 100%)` }}
+      ></div>
+      <div 
+        className="absolute -bottom-32 -right-20 w-[50rem] h-[50rem] rounded-full opacity-50 blur-[120px] -z-10 animate-pulse-slow-reverse"
+        style={{ background: `radial-gradient(circle, ${customGreen}70 0%, ${customGreen}25 70%, transparent 100%)` }}
+      ></div>
+      <div 
+        className="absolute top-1/3 right-1/4 w-[35rem] h-[35rem] rounded-full opacity-50 blur-[120px] -z-10 animate-float-slow"
+        style={{ background: `radial-gradient(circle, ${customGreen}60 0%, rgba(157, 214, 255, 0.4) 70%, transparent 100%)` }}
+      ></div>
+      <div 
+        className="absolute bottom-1/4 left-1/3 w-[30rem] h-[30rem] rounded-full opacity-40 blur-[100px] -z-10 animate-float-slow-reverse"
+        style={{ background: `radial-gradient(circle, rgba(255, 220, 157, 0.5) 0%, ${customGreen}35 70%, transparent 100%)` }}
+      ></div>
+      
+      {/* Additional animated gradient lights */}
+      <div 
+        className="absolute top-20 right-10 w-[40rem] h-[40rem] rounded-full opacity-45 blur-[120px] -z-10 animate-float-slow-medium"
+        style={{ background: `radial-gradient(circle, ${customGreen}40 0%, rgba(223, 255, 157, 0.35) 50%, transparent 100%)` }}
+      ></div>
+      <div 
+        className="absolute top-1/2 left-10 w-[38rem] h-[38rem] rounded-full opacity-45 blur-[120px] -z-10 animate-pulse-slow-medium"
+        style={{ background: `radial-gradient(circle, rgba(157, 243, 255, 0.5) 0%, ${customGreen}35 60%, transparent 100%)` }}
+      ></div>
+      <div 
+        className="absolute -bottom-10 left-1/4 w-[45rem] h-[45rem] rounded-full opacity-50 blur-[150px] -z-10 animate-float-slow-reverse-medium"
+        style={{ background: `radial-gradient(circle, ${customGreen}65 0%, rgba(255, 200, 157, 0.3) 60%, transparent 100%)` }}
+      ></div>
+      <div 
+        className="absolute bottom-1/3 right-1/3 w-[35rem] h-[35rem] rounded-full opacity-45 blur-[120px] -z-10 animate-pulse-slow-medium"
+        style={{ background: `radial-gradient(circle, rgba(157, 255, 213, 0.6) 0%, ${customGreen}30 50%, transparent 100%)` }}
+      ></div>
+      
+      {/* Moving light streaks */}
+      <div className="absolute inset-0 overflow-hidden opacity-60 -z-5">
+        <div className="light-streak light-streak-1"></div>
+        <div className="light-streak light-streak-2"></div>
+        <div className="light-streak light-streak-3"></div>
+      </div>
+
+      {/* Animated grid lines */}
+      <div className="absolute inset-0 overflow-hidden -z-5">
+        <div className="absolute inset-0 bg-grid-lines opacity-[0.07]"></div>
+      </div>
+
+      {/* Decorative floating elements to fill empty spaces */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {/* Top left decorative elements */}
+        <motion.div 
+          className="absolute top-24 left-16 opacity-70"
+          animate={{ 
+            y: [0, -10, 0],
+            rotate: [0, 5, 0]
+          }}
+          transition={{
+            duration: 6,
+            repeat: Infinity,
+            ease: "easeInOut"
+          }}
+        >
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" 
+               className="text-green-500" style={{ color: `${customGreen}70` }}>
+            <path d="M21 8V21H3V8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M23 3H1V8H23V3Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M10 12H14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </motion.div>
+        
+        <motion.div 
+          className="absolute top-44 left-32 opacity-60"
+          animate={{ 
+            y: [0, 10, 0],
+            rotate: [0, -5, 0]
+          }}
+          transition={{
+            duration: 7,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: 1
+          }}
+        >
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" 
+               className="text-green-600" style={{ color: `${customGreen}80` }}>
+            <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M12 16V12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M12 8H12.01" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </motion.div>
+        
+        {/* Top right decorative elements */}
+        <motion.div 
+          className="absolute top-32 right-28 opacity-70"
+          animate={{ 
+            y: [0, 12, 0],
+            x: [0, -5, 0]
+          }}
+          transition={{
+            duration: 8,
+            repeat: Infinity,
+            ease: "easeInOut"
+          }}
+        >
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" 
+               className="text-emerald-500" style={{ color: `${customGreen}90` }}>
+            <path d="M9 11L12 14L22 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M21 12V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </motion.div>
+        
+        <motion.div 
+          className="absolute top-56 right-48 opacity-60"
+          animate={{ 
+            y: [0, -15, 0],
+            rotate: [0, 8, 0]
+          }}
+          transition={{
+            duration: 9,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: 2
+          }}
+        >
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" 
+               className="text-green-500" style={{ color: `${customGreen}70` }}>
+            <path d="M17 7L7 17" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M17 17H7V7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </motion.div>
+        
+        {/* Bottom left area */}
+        <motion.div 
+          className="absolute bottom-40 left-24 opacity-70"
+          animate={{ 
+            y: [0, 10, 0],
+            x: [0, 5, 0], 
+            rotate: [0, -5, 0]
+          }}
+          transition={{
+            duration: 7,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: 1.5
+          }}
+        >
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" 
+               className="text-green-600" style={{ color: `${customGreen}80` }}>
+            <path d="M7 10V8C7 5.23858 9.23858 3 12 3C14.7614 3 17 5.23858 17 8V10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M12 14V17" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M19 10H5C3.89543 10 3 10.8954 3 12V20C3 21.1046 3.89543 22 5 22H19C20.1046 22 21 21.1046 21 20V12C21 10.8954 20.1046 10 19 10Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </motion.div>
+        
+        <motion.div 
+          className="absolute bottom-24 left-40 opacity-60"
+          animate={{ 
+            y: [0, -8, 0],
+            rotate: [0, 10, 0]
+          }}
+          transition={{
+            duration: 8,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: 3
+          }}
+        >
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" 
+               className="text-emerald-600" style={{ color: `${customGreen}` }}>
+            <path d="M4 16L8.586 11.414C8.96106 11.0391 9.46967 10.8284 10 10.8284C10.5303 10.8284 11.0389 11.0391 11.414 11.414L16 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M14 14L15.586 12.414C15.9611 12.0391 16.4697 11.8284 17 11.8284C17.5303 11.8284 18.0389 12.0391 18.414 12.414L20 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </motion.div>
+        
+        {/* Bottom right area */}
+        <motion.div 
+          className="absolute bottom-32 right-36 opacity-70"
+          animate={{ 
+            y: [0, -12, 0],
+            x: [0, -6, 0]
+          }}
+          transition={{
+            duration: 10,
+            repeat: Infinity,
+            ease: "easeInOut"
+          }}
+        >
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" 
+               className="text-green-500" style={{ color: `${customGreen}70` }}>
+            <path d="M18 8H17C16.4477 8 16 8.44772 16 9V21C16 21.5523 16.4477 22 17 22H18C18.5523 22 19 21.5523 19 21V9C19 8.44772 18.5523 8 18 8Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M12 2H11C10.4477 2 10 2.44772 10 3V21C10 21.5523 10.4477 22 11 22H12C12.5523 22 13 21.5523 13 21V3C13 2.44772 12.5523 2 12 2Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M6 14H5C4.44772 14 4 14.4477 4 15V21C4 21.5523 4.44772 22 5 22H6C6.55228 22 7 21.5523 7 21V15C7 14.4477 6.55228 14 6 14Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </motion.div>
+        
+        <motion.div 
+          className="absolute bottom-16 right-16 opacity-60"
+          animate={{ 
+            y: [0, 15, 0],
+            rotate: [0, -8, 0]
+          }}
+          transition={{
+            duration: 9,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: 2.5
+          }}
+        >
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" 
+               className="text-emerald-500" style={{ color: `${customGreen}90` }}>
+            <path d="M21 15V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M7 10L12 15L17 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M12 15V3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </motion.div>
+        
+        {/* Additional decorative dots */}
+        <motion.div
+          className="absolute top-40 left-56 w-4 h-4 rounded-full"
+          style={{ background: `${customGreen}50` }}
+          animate={{ scale: [1, 1.2, 1] }}
+          transition={{ duration: 5, repeat: Infinity }}
+        ></motion.div>
+        
+        <motion.div
+          className="absolute top-16 right-64 w-3 h-3 rounded-full"
+          style={{ background: `${customGreen}40` }}
+          animate={{ scale: [1, 1.3, 1] }}
+          transition={{ duration: 4, repeat: Infinity, delay: 1 }}
+        ></motion.div>
+        
+        <motion.div
+          className="absolute bottom-24 left-96 w-5 h-5 rounded-full"
+          style={{ background: `${customGreen}30` }}
+          animate={{ scale: [1, 1.4, 1] }}
+          transition={{ duration: 6, repeat: Infinity, delay: 2 }}
+        ></motion.div>
+        
+        <motion.div
+          className="absolute bottom-56 right-96 w-4 h-4 rounded-full"
+          style={{ background: `${customGreen}60` }}
+          animate={{ scale: [1, 1.2, 1] }}
+          transition={{ duration: 7, repeat: Infinity, delay: 3 }}
+        ></motion.div>
+        
+        {/* Abstract geometric shapes */}
+        <motion.div 
+          className="absolute top-72 left-72 w-20 h-1 rounded-full opacity-40"
+          style={{ background: `linear-gradient(90deg, transparent, ${customGreen}, transparent)` }}
+          animate={{ scaleX: [1, 1.5, 1], opacity: [0.4, 0.7, 0.4] }}
+          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+        ></motion.div>
+        
+        <motion.div 
+          className="absolute top-1/3 right-20 w-16 h-16 rounded-full opacity-20"
+          style={{ 
+            background: `conic-gradient(from 180deg at 50% 50%, ${customGreen}20, ${customGreen}80, ${customGreen}20)`,
+            border: `1px solid ${customGreen}30` 
+          }}
+          animate={{ rotate: [0, 360] }}
+          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+        ></motion.div>
+        
+        <motion.div 
+          className="absolute bottom-40 right-1/4 w-24 h-4 rounded-lg opacity-30"
+          style={{ background: `linear-gradient(90deg, ${customGreen}40, transparent)` }}
+          animate={{ x: [0, 30, 0], opacity: [0.3, 0.5, 0.3] }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+        ></motion.div>
+        
+        <motion.div
+          className="absolute top-1/2 left-16 w-6 h-6 opacity-20"
+          style={{ border: `2px solid ${customGreen}60` }}
+          animate={{ rotate: [0, 90], scale: [1, 1.2, 1] }}
+          transition={{ duration: 9, repeat: Infinity }}
+        ></motion.div>
+        
+        <motion.div
+          className="absolute bottom-1/3 left-1/3 w-12 h-12 opacity-30"
+          style={{ 
+            borderTop: `3px solid ${customGreen}70`,
+            borderRight: `3px solid transparent`,
+            borderRadius: '50%'
+          }}
+          animate={{ rotate: [0, 360] }}
+          transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
+        ></motion.div>
+        
+        <motion.div
+          className="absolute bottom-20 right-40 opacity-20"
+          animate={{ rotate: [0, 360], scale: [0.9, 1.1, 0.9] }}
+          transition={{ duration: 10, repeat: Infinity }}
+        >
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="10" stroke={`${customGreen}80`} strokeWidth="1" strokeDasharray="40" strokeDashoffset="0" />
+          </svg>
+        </motion.div>
+        
+        <motion.div
+          className="absolute top-28 right-1/3 opacity-30"
+          animate={{ rotate: [0, 180, 0] }}
+          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="12,2 15,22 12,18 9,22" stroke={`${customGreen}90`} strokeWidth="1" fill="none" />
+          </svg>
+        </motion.div>
+        
+        <motion.div
+          className="absolute top-40 right-1/2 w-10 h-10 opacity-20"
+          style={{ background: `radial-gradient(circle, ${customGreen}50 0%, transparent 70%)` }}
+          animate={{ scale: [1, 1.5, 1], opacity: [0.2, 0.4, 0.2] }}
+          transition={{ duration: 8, repeat: Infinity }}
+        ></motion.div>
+      </div>
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col lg:flex-row items-center">
         {/* Main content */}
@@ -258,14 +577,14 @@ const Hero = () => {
                 variants={buttonVariants}
                 whileHover="hover"
                 whileTap="tap"
-                className="px-8 py-4 text-white font-medium rounded-lg inline-flex items-center justify-center gap-2 transition-all duration-300"
+                className="px-8 py-4 text-white font-medium rounded-lg inline-flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer hover:shadow-lg"
                 style={{ 
                   background: `linear-gradient(135deg, ${customGreen} 0%, #06802e 100%)`,
                   boxShadow: '0 4px 14px 0 rgba(4, 148, 52, 0.25)'
                 }}
               >
                 <span>Get Started</span>
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg className="w-5 h-5 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                 </svg>
               </motion.button>
@@ -276,7 +595,7 @@ const Hero = () => {
                 variants={buttonVariants}
                 whileHover="hover"
                 whileTap="tap"
-                className="px-8 py-4 bg-white text-gray-700 font-medium rounded-lg inline-flex items-center justify-center gap-2 transition-all duration-300"
+                className="px-8 py-4 bg-white text-gray-700 font-medium rounded-lg inline-flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer hover:shadow-md hover:bg-gray-50"
                 style={{ 
                   boxShadow: '0 4px 14px 0 rgba(0, 0, 0, 0.05)',
                   border: '1px solid rgba(4, 148, 52, 0.15)'
@@ -297,7 +616,7 @@ const Hero = () => {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.4 }}
           >
-            <div className="bg-gradient-to-br from-white to-green-50 p-4 rounded-xl shadow-sm border border-green-100 hover:shadow-md transition-shadow duration-300">
+            <div className="bg-gradient-to-br from-white to-green-50 p-4 rounded-xl shadow-sm border border-green-100 hover:shadow-md transition-shadow duration-300 cursor-pointer">
               <div className="mb-2 text-green-600" style={{ color: customGreen }}>
                 <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -305,7 +624,7 @@ const Hero = () => {
               </div>
               <h3 className="font-semibold text-gray-900">End-to-End Encryption</h3>
             </div>
-            <div className="bg-gradient-to-br from-white to-green-50 p-4 rounded-xl shadow-sm border border-green-100 hover:shadow-md transition-shadow duration-300">
+            <div className="bg-gradient-to-br from-white to-green-50 p-4 rounded-xl shadow-sm border border-green-100 hover:shadow-md transition-shadow duration-300 cursor-pointer">
               <div className="mb-2 text-green-600" style={{ color: customGreen }}>
                 <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -313,7 +632,7 @@ const Hero = () => {
               </div>
               <h3 className="font-semibold text-gray-900">Automatic Expiry</h3>
             </div>
-            <div className="bg-gradient-to-br from-white to-green-50 p-4 rounded-xl shadow-sm border border-green-100 hover:shadow-md transition-shadow duration-300">
+            <div className="bg-gradient-to-br from-white to-green-50 p-4 rounded-xl shadow-sm border border-green-100 hover:shadow-md transition-shadow duration-300 cursor-pointer">
               <div className="mb-2 text-green-600" style={{ color: customGreen }}>
                 <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />

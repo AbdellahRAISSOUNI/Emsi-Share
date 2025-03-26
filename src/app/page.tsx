@@ -25,7 +25,7 @@ export default function Home() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
+  
   // Scroll to top function
   const scrollToTop = () => {
     window.scrollTo({
@@ -35,9 +35,9 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen relative bg-white">
+    <main className="min-h-screen relative bg-gray-50">
       {/* Background pattern */}
-      <div className="absolute inset-0 bg-grid-pattern opacity-[0.03] pointer-events-none"></div>
+      <div className="absolute inset-0 bg-grid-pattern opacity-[0.05] pointer-events-none"></div>
       
       {/* Main Content */}
       <Header />
@@ -61,7 +61,7 @@ export default function Home() {
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M12 19V5M12 5L5 12M12 5L19 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
+                </svg>
           </motion.button>
         )}
       </AnimatePresence>

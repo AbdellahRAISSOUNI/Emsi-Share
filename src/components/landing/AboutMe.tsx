@@ -106,6 +106,38 @@ const AboutMe = () => {
       {/* Grid pattern overlay */}
       <div className="absolute inset-0 bg-dots-pattern opacity-5 -z-5"></div>
       
+      {/* Enhanced background elements */}
+      <div className="absolute inset-0 bg-grid-pattern opacity-[0.04] -z-5"></div>
+      
+      <motion.div 
+        className="absolute -top-40 -left-40 w-[30rem] h-[30rem] rounded-full opacity-30 blur-[80px] -z-10 animate-pulse-slow"
+        style={{ 
+          background: `radial-gradient(circle, ${customGreen}30 0%, ${customGreen}10 60%, transparent 100%)`,
+          y: translateY
+        }}
+      ></motion.div>
+      
+      <motion.div 
+        className="absolute -bottom-20 -right-20 w-[25rem] h-[25rem] rounded-full opacity-25 blur-[90px] -z-10 animate-pulse-slow-reverse"
+        style={{ 
+          background: `radial-gradient(circle, ${customGreen}20 0%, ${customGreen}05 70%, transparent 100%)`,
+          y: translateY
+        }}
+      ></motion.div>
+      
+      <div className="absolute top-1/4 right-1/4 w-64 h-64 rounded-full opacity-10 blur-[50px] -z-10 animate-float-slow"
+           style={{ background: `radial-gradient(circle, rgba(157, 214, 255, 0.3) 0%, ${customGreen}20 70%, transparent 100%)` }}>
+      </div>
+      
+      <div className="absolute bottom-1/3 left-1/4 w-48 h-48 rounded-full opacity-15 blur-[60px] -z-10 animate-float-slow-reverse"
+           style={{ background: `radial-gradient(circle, rgba(255, 246, 189, 0.3) 0%, ${customGreen}10 70%, transparent 100%)` }}>
+      </div>
+      
+      {/* Animated grid lines */}
+      <div className="absolute inset-0 overflow-hidden opacity-5 -z-5">
+        <div className="absolute inset-0 bg-grid-lines"></div>
+      </div>
+      
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="text-center mb-12">
           <motion.div 
