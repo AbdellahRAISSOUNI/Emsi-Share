@@ -15,24 +15,25 @@ export async function GET() {
       filiereCount: 0,
       moduleCount: 0,
       resourceTypeCount: 0,
-      campusCount: 0,
-      totalDownloads: 0,
-      totalViews: 0
+      campusCount: 0
     };
     
-    const resourceTypeStats: Record<string, number> = {};
+    // Initialize additional data arrays
     let recentActivity: any[] = [];
+    let resourceTypeDistribution: any[] = [];
+    let moduleDistribution: any[] = [];
     
-    // Fetch total user count - use a different approach to ensure accurate counts
+    // Fetch total user count from profiles table instead of users
     try {
-      // First try using a full count
-      const { data, error } = await supabase
-        .from('users')
-        .select('*');
+      const { data, error, count } = await supabase
+        .from('profiles')
+        .select('*', { count: 'exact' });
       
-      if (!error && data) {
-        stats.userCount = data.length;
-        console.log('User count:', data.length);
+      if (!error) {
+        stats.userCount = count || (data ? data.length : 0);
+        console.log('User count from profiles:', stats.userCount);
+      } else {
+        console.error('Error fetching profiles:', error);
       }
     } catch (err) {
       console.error('Error fetching user count:', err);
@@ -40,19 +41,15 @@ export async function GET() {
     
     // Fetch total resources count
     try {
-      const { data, error } = await supabase
+      const { data, error, count } = await supabase
         .from('resources')
-        .select('*');
+        .select('*', { count: 'exact' });
       
-      if (!error && data) {
-        stats.resourceCount = data.length;
-        
-        // Calculate total downloads and views from resources
-        const totalDownloads = data.reduce((sum, resource) => sum + (resource.download_count || 0), 0);
-        const totalViews = data.reduce((sum, resource) => sum + (resource.view_count || 0), 0);
-        
-        stats.totalDownloads = totalDownloads;
-        stats.totalViews = totalViews;
+      if (!error) {
+        stats.resourceCount = count || (data ? data.length : 0);
+        console.log('Resource count:', stats.resourceCount);
+      } else {
+        console.error('Error fetching resource count:', error);
       }
     } catch (err) {
       console.error('Error fetching resource count:', err);
@@ -60,12 +57,12 @@ export async function GET() {
     
     // Fetch total filière count
     try {
-      const { data, error } = await supabase
+      const { data, error, count } = await supabase
         .from('filieres')
-        .select('*');
+        .select('*', { count: 'exact' });
       
-      if (!error && data) {
-        stats.filiereCount = data.length;
+      if (!error) {
+        stats.filiereCount = count || (data ? data.length : 0);
       }
     } catch (err) {
       console.error('Error fetching filiere count:', err);
@@ -73,12 +70,12 @@ export async function GET() {
     
     // Fetch total module count
     try {
-      const { data, error } = await supabase
+      const { data, error, count } = await supabase
         .from('modules')
-        .select('*');
+        .select('*', { count: 'exact' });
       
-      if (!error && data) {
-        stats.moduleCount = data.length;
+      if (!error) {
+        stats.moduleCount = count || (data ? data.length : 0);
       }
     } catch (err) {
       console.error('Error fetching module count:', err);
@@ -86,12 +83,12 @@ export async function GET() {
     
     // Fetch resource type count
     try {
-      const { data, error } = await supabase
+      const { data, error, count } = await supabase
         .from('resource_types')
-        .select('*');
+        .select('*', { count: 'exact' });
       
-      if (!error && data) {
-        stats.resourceTypeCount = data.length;
+      if (!error) {
+        stats.resourceTypeCount = count || (data ? data.length : 0);
       }
     } catch (err) {
       console.error('Error fetching resource type count:', err);
@@ -99,172 +96,296 @@ export async function GET() {
     
     // Fetch campus count
     try {
-      const { data, error } = await supabase
+      const { data, error, count } = await supabase
         .from('campuses')
-        .select('*');
+        .select('*', { count: 'exact' });
       
-      if (!error && data) {
-        stats.campusCount = data.length;
+      if (!error) {
+        stats.campusCount = count || (data ? data.length : 0);
       }
     } catch (err) {
       console.error('Error fetching campus count:', err);
     }
     
-    // Fetch recent activity (last 10 uploads)
+    // First let's check the resource schema to understand the relationship fields
     try {
+      console.log('Checking resource schema...');
+      
+      // Get a single resource to inspect its structure
+      const { data: sampleResource, error: sampleError } = await supabase
+        .from('resources')
+        .select('*')
+        .limit(1)
+        .single();
+      
+      if (sampleError) {
+        console.error('Error fetching sample resource:', sampleError);
+      } else if (sampleResource) {
+        console.log('Sample resource fields:', Object.keys(sampleResource));
+        
+        // Check what foreign key fields we have
+        const foreignKeyFields = [
+          { name: 'user_id', exists: 'user_id' in sampleResource },
+          { name: 'author_id', exists: 'author_id' in sampleResource },
+          { name: 'resource_type_id', exists: 'resource_type_id' in sampleResource },
+          { name: 'type_id', exists: 'type_id' in sampleResource },
+          { name: 'module_id', exists: 'module_id' in sampleResource },
+          { name: 'filiere_id', exists: 'filiere_id' in sampleResource }
+        ];
+        
+        console.log('Foreign key fields:', foreignKeyFields.filter(f => f.exists).map(f => f.name));
+      }
+    } catch (err) {
+      console.error('Error checking resource schema:', err);
+    }
+    
+    // Fetch recent activity (last 10 uploads) with more details
+    try {
+      console.log('Fetching recent resources...');
+      
+      // Try a flexible approach to fetch resources with their relationships
+      // based on the field names we might have in our schema
+      const query = `
+        id,
+        title,
+        description,
+        created_at,
+        user_id,
+        author_id,
+        resource_type_id,
+        type_id,
+        module_id,
+        filiere_id,
+        user:user_id (*),
+        author:author_id (*),
+        profile:user_id (*),
+        profiles:user_id (*),
+        resource_type:resource_type_id (*),
+        resource_types:resource_type_id (*),
+        type:type_id (*),
+        module:module_id (*),
+        modules:module_id (*),
+        filiere:filiere_id (*),
+        filieres:filiere_id (*)
+      `;
+      
       const { data, error } = await supabase
         .from('resources')
-        .select(`
-          id,
-          title,
-          user_id,
-          created_at,
-          download_count,
-          view_count,
-          users:user_id (
-            first_name,
-            last_name
-          )
-        `)
+        .select(query)
         .order('created_at', { ascending: false })
         .limit(10);
       
-      if (!error && data) {
-        recentActivity = data;
+      if (error) {
+        console.error('Error fetching recent activity with relations:', error);
+      } else {
+        console.log(`Successfully fetched ${data?.length || 0} resources with relations`);
+        
+        if (data && data.length > 0) {
+          // Log a sample resource to help debug the structure
+          console.log('Sample resource with relations:', JSON.stringify(data[0], null, 2));
+          
+          // Map to expected format and ensure the structure is consistent
+          recentActivity = data.map(item => {
+            // Determine which relation fields are actually present
+            const userProfile = item.profiles || item.profile || item.user || item.author || {};
+            const resourceType = item.resource_types || item.resource_type || item.type || {};
+            const module = item.modules || item.module || {};
+            const filiere = item.filieres || item.filiere || {};
+            
+            return {
+              id: item.id,
+              title: item.title || 'Untitled Resource',
+              description: item.description,
+              created_at: item.created_at,
+              // Map nested objects to expected format, with fallbacks for null values
+              profiles: userProfile,
+              resource_type: resourceType,
+              module: module,
+              filiere: filiere,
+              // Keep the users field for backward compatibility
+              users: userProfile
+            };
+          });
+          
+          console.log(`Processed ${recentActivity.length} resources for display`);
+        } else {
+          console.log('No resources found or resources data is empty');
+        }
       }
     } catch (err) {
-      console.error('Error fetching recent activity:', err);
+      console.error('Exception in fetching recent activity:', err);
     }
     
-    // Get resource type distribution
+    // Fallback: If the relationships approach failed, try a direct approach
+    if (recentActivity.length === 0) {
+      try {
+        console.log('Trying direct resource fetch without relations...');
+        
+        const { data, error } = await supabase
+          .from('resources')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(10);
+        
+        if (error) {
+          console.error('Error fetching resources directly:', error);
+        } else if (data && data.length > 0) {
+          console.log(`Successfully fetched ${data.length} basic resources`);
+          
+          // Create basic resource objects without relation data
+          recentActivity = data.map(item => ({
+            id: item.id,
+            title: item.title || 'Untitled Resource',
+            description: item.description,
+            created_at: item.created_at,
+            // Provide empty objects for relations so the UI doesn't break
+            profiles: { first_name: "Unknown", last_name: "User" },
+            resource_type: { name: "Unknown Type" },
+            module: { name: "Unknown Module" },
+            filiere: { name: "Unknown Filière" },
+            users: { first_name: "Unknown", last_name: "User" }
+          }));
+          
+          console.log('Created basic resource objects for display');
+          
+          // Fetch the relation data individually for each resource
+          await Promise.all(recentActivity.map(async (resource, index) => {
+            const resourceItem = data[index];
+            
+            // Try to fetch user details
+            if (resourceItem.user_id) {
+              const { data: userData } = await supabase
+                .from('profiles')
+                .select('first_name, last_name')
+                .eq('id', resourceItem.user_id)
+                .single();
+                
+              if (userData) {
+                resource.profiles = userData;
+                resource.users = userData;
+              }
+            }
+            
+            // Try to fetch resource type details
+            if (resourceItem.resource_type_id) {
+              const { data: typeData } = await supabase
+                .from('resource_types')
+                .select('name')
+                .eq('id', resourceItem.resource_type_id)
+                .single();
+                
+              if (typeData) {
+                resource.resource_type = typeData;
+              }
+            }
+            
+            // Try to fetch module details
+            if (resourceItem.module_id) {
+              const { data: moduleData } = await supabase
+                .from('modules')
+                .select('name')
+                .eq('id', resourceItem.module_id)
+                .single();
+                
+              if (moduleData) {
+                resource.module = moduleData;
+              }
+            }
+            
+            // Try to fetch filière details
+            if (resourceItem.filiere_id) {
+              const { data: filiereData } = await supabase
+                .from('filieres')
+                .select('name')
+                .eq('id', resourceItem.filiere_id)
+                .single();
+                
+              if (filiereData) {
+                resource.filiere = filiereData;
+              }
+            }
+          }));
+          
+          console.log('Enriched resources with relation data');
+        }
+      } catch (err) {
+        console.error('Error in fallback resource fetching:', err);
+      }
+    }
+    
+    // Fetch resource type distribution
     try {
-      // Get resource types
       const { data: resourceTypes, error: resourceTypesError } = await supabase
         .from('resource_types')
         .select('id, name');
-        
-      if (!resourceTypesError && resourceTypes) {
-        // Initialize resource type stats
-        resourceTypes.forEach(type => {
-          resourceTypeStats[type.name] = 0;
-        });
-        
-        // Get resources
-        const { data: resources, error: resourcesError } = await supabase
-          .from('resources')
-          .select('resource_type_id');
-          
-        if (!resourcesError && resources) {
-          // Count resources by type
-          resources.forEach(resource => {
-            const resourceType = resourceTypes.find(type => type.id === resource.resource_type_id);
-            if (resourceType) {
-              resourceTypeStats[resourceType.name]++;
-            }
-          });
-        }
-      }
-    } catch (err) {
-      console.error('Error processing resource type stats:', err);
-    }
-    
-    // Fetch user roles distribution
-    let userRolesStats: Record<string, number> = {};
-    try {
-      const { data, error } = await supabase
-        .from('users')
-        .select('role');
-        
-      if (!error && data) {
-        // Count users by role
-        userRolesStats = data.reduce((acc, user) => {
-          const role = user.role || 'unknown';
-          acc[role] = (acc[role] || 0) + 1;
-          return acc;
-        }, {} as Record<string, number>);
-      }
-    } catch (err) {
-      console.error('Error fetching user roles distribution:', err);
-    }
-    
-    // Fetch upload statistics by month (last 6 months)
-    let uploadsByMonth: any[] = [];
-    try {
-      const sixMonthsAgo = new Date();
-      sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
       
-      const { data, error } = await supabase
-        .from('resources')
-        .select('created_at')
-        .gte('created_at', sixMonthsAgo.toISOString());
+      if (!resourceTypesError && resourceTypes) {
+        // Get resource counts for each type
+        const counts = await Promise.all(
+          resourceTypes.map(async (type) => {
+            const { count } = await supabase
+              .from('resources')
+              .select('*', { count: 'exact' })
+              .eq('resource_type_id', type.id);
+            
+            return {
+              name: type.name,
+              count: count || 0
+            };
+          })
+        );
         
-      if (!error && data) {
-        // Group uploads by month
-        const uploadCounts: Record<string, number> = {};
-        data.forEach(resource => {
-          const date = new Date(resource.created_at);
-          const yearMonth = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-          uploadCounts[yearMonth] = (uploadCounts[yearMonth] || 0) + 1;
-        });
-        
-        // Create sorted array of last 6 months
-        const months = [];
-        for (let i = 0; i < 6; i++) {
-          const date = new Date();
-          date.setMonth(date.getMonth() - i);
-          const yearMonth = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-          months.unshift(yearMonth);
-        }
-        
-        // Format data for chart
-        uploadsByMonth = months.map(month => ({
-          month: month,
-          count: uploadCounts[month] || 0
-        }));
+        // Sort by count in descending order
+        resourceTypeDistribution = counts.sort((a, b) => b.count - a.count);
       }
     } catch (err) {
-      console.error('Error fetching uploads by month:', err);
+      console.error('Error fetching resource type distribution:', err);
     }
     
-    // Fetch top resources by downloads
-    let topResources: any[] = [];
+    // Fetch module distribution
     try {
-      const { data, error } = await supabase
-        .from('resources')
-        .select(`
-          id,
-          title,
-          download_count,
-          view_count,
-          users:user_id (
-            first_name,
-            last_name
-          )
-        `)
-        .order('download_count', { ascending: false })
-        .limit(5);
+      const { data: modules, error: modulesError } = await supabase
+        .from('modules')
+        .select('id, name');
+      
+      if (!modulesError && modules) {
+        // Get resource counts for each module
+        const counts = await Promise.all(
+          modules.map(async (module) => {
+            const { count } = await supabase
+              .from('resources')
+              .select('*', { count: 'exact' })
+              .eq('module_id', module.id);
+            
+            return {
+              name: module.name,
+              count: count || 0
+            };
+          })
+        );
         
-      if (!error && data) {
-        topResources = data;
+        // Sort by count in descending order and take top modules
+        moduleDistribution = counts
+          .filter(item => item.count > 0)
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 8);
       }
     } catch (err) {
-      console.error('Error fetching top resources:', err);
+      console.error('Error fetching module distribution:', err);
     }
     
-    return NextResponse.json({ 
+    // Log final output summary
+    console.log(`Returning data with: ${recentActivity.length} recent resources, ${resourceTypeDistribution.length} resource types, ${moduleDistribution.length} modules`);
+    
+    return NextResponse.json({
       stats,
       recentActivity,
-      resourceTypeStats,
-      userRolesStats,
-      uploadsByMonth,
-      topResources
+      resourceTypeDistribution,
+      moduleDistribution
     });
     
-  } catch (error) {
-    console.error('Statistics API Error:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch statistics' },
-      { status: 500 }
-    );
+  } catch (err) {
+    console.error('Error generating statistics:', err);
+    return NextResponse.json({ error: 'Failed to generate statistics' }, { status: 500 });
   }
 } 

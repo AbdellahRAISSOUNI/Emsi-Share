@@ -12,6 +12,13 @@ interface FilterProps {
   searchTerm: string;
   setViewMode: (mode: 'list' | 'grid') => void;
   viewMode: 'list' | 'grid';
+  resourceTypes: { id: string, name: string }[];
+  sortField: string;
+  sortDirection: 'asc' | 'desc';
+  onSortFieldChange: (field: string) => void;
+  onSortDirectionChange: (direction: 'asc' | 'desc') => void;
+  showStats: boolean;
+  onToggleStats: () => void;
 }
 
 export default function ResourceFilters({
@@ -21,151 +28,133 @@ export default function ResourceFilters({
   searchTerm,
   setViewMode,
   viewMode,
+  resourceTypes,
+  sortField,
+  sortDirection,
+  onSortFieldChange,
+  onSortDirectionChange,
+  showStats,
+  onToggleStats,
 }: FilterProps) {
-  const [isSearchFocused, setIsSearchFocused] = useState(false);
-  const searchRef = useRef<HTMLInputElement>(null);
-  const searchContainerRef = useRef<HTMLDivElement>(null);
-
-  // Reset search
-  const resetSearch = () => {
+  // Reset all filters
+  const resetFilters = () => {
     onSearch('');
-    if (searchRef.current) {
-      searchRef.current.value = '';
-    }
-  };
-
-  // Handle search input change
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onSearch(e.target.value);
-  };
-
-  // Focus the search input when clicking on the search container
-  const handleSearchContainerClick = () => {
-    if (searchRef.current) {
-      searchRef.current.focus();
-    }
+    onFilterChange({ resource_type_id: '' });
+    onSortFieldChange('title');
+    onSortDirectionChange('asc');
   };
 
   return (
-    <div className="mb-6 bg-gray-800 rounded-lg shadow-lg overflow-hidden transition-all duration-300">
-      <div className="p-4">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          {/* Enhanced Search bar with animation */}
-          <div 
-            ref={searchContainerRef}
-            className={`relative flex-1 w-full sm:w-auto transition-all duration-300 ease-in-out ${isSearchFocused ? 'ring-2 ring-blue-500' : ''}`}
-            onClick={handleSearchContainerClick}
-          >
-            <div className={`relative bg-gray-700 rounded-lg border border-gray-600 flex items-center transition-all duration-300 ${isSearchFocused ? 'border-blue-500' : 'hover:border-gray-500'}`}>
-              <svg
-                className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
-              <input
-                ref={searchRef}
-                type="text"
-                placeholder="Search resources by title, description..."
-                value={searchTerm}
-                onChange={handleSearchChange}
-                onFocus={() => setIsSearchFocused(true)}
-                onBlur={() => setIsSearchFocused(false)}
-                className="w-full pl-10 pr-4 py-3 bg-transparent rounded-lg text-white focus:outline-none"
-              />
-              {searchTerm && (
-                <button
-                  onClick={() => onSearch('')}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white transition"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-                  </svg>
-                </button>
-              )}
-            </div>
+    <div>
+      {/* Header with Search and Filters */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div className="flex-1">
+          <h1 className="text-2xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent mb-2">
+            Resource Management
+          </h1>
+          <p className="text-gray-400">
+            Manage resources, files and links shared on the platform
+          </p>
+        </div>
+        
+        {/* Search Bar */}
+        <div className="relative w-full sm:w-72">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <svg className="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+              <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
+            </svg>
           </div>
+          <input
+            type="text"
+            placeholder="Search resources..."
+            value={searchTerm}
+            onChange={(e) => onSearch(e.target.value)}
+            className="pl-10 w-full px-4 py-2.5 bg-gray-800/50 border border-gray-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all"
+          />
+        </div>
+        
+        {/* View Toggles */}
+        <div className="flex items-center space-x-2">
+          <button
+            onClick={() => setViewMode('list')}
+            className={`p-2 rounded-lg ${viewMode === 'list' 
+              ? 'bg-blue-600 text-white' 
+              : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
+            aria-label="List view"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+            </svg>
+          </button>
+          <button
+            onClick={() => setViewMode('grid')}
+            className={`p-2 rounded-lg ${viewMode === 'grid' 
+              ? 'bg-blue-600 text-white' 
+              : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
+            aria-label="Grid view"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+          </button>
+        </div>
+      </div>
 
-          {/* View mode toggle only */}
+      {/* Filter Controls */}
+      <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-gray-800/50 p-3 rounded-xl border border-gray-700/50 mb-6">
+        <div className="flex flex-wrap items-center gap-3 w-full">
           <div className="flex items-center space-x-2">
-            <div className="flex bg-gray-700 p-1 rounded-lg">
-              <button
-                onClick={() => setViewMode('list')}
-                className={`p-2 rounded-md transition-all ${
-                  viewMode === 'list'
-                    ? 'bg-blue-600 text-white'
-                    : 'text-gray-400 hover:text-white'
-                }`}
-                aria-label="List view"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-5 w-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                </svg>
-              </button>
-              <button
-                onClick={() => setViewMode('grid')}
-                className={`p-2 rounded-md transition-all ${
-                  viewMode === 'grid'
-                    ? 'bg-blue-600 text-white'
-                    : 'text-gray-400 hover:text-white'
-                }`}
-                aria-label="Grid view"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-5 w-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
-                  />
-                </svg>
-              </button>
-            </div>
-            
-            <button
-              onClick={resetSearch}
-              className="inline-flex items-center px-3 py-2 text-sm font-medium border border-gray-600 rounded-lg bg-gray-700 text-white hover:bg-gray-600 transition"
+            <select
+              id="filter-resource-type"
+              value={filters.resource_type_id}
+              onChange={(e) => onFilterChange({ ...filters, resource_type_id: e.target.value })}
+              className="bg-gray-700 border border-gray-600 text-white rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-4 w-4 mr-2"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                />
+              <option value="">All Types</option>
+              {resourceTypes.map((type) => (
+                <option key={type.id} value={type.id}>{type.name}</option>
+              ))}
+            </select>
+            
+            <select
+              id="sort-field"
+              value={sortField}
+              onChange={(e) => onSortFieldChange(e.target.value)}
+              className="bg-gray-700 border border-gray-600 text-white rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50"
+            >
+              <option value="title">Sort by Title</option>
+              <option value="created_at">Sort by Date</option>
+              <option value="views_count">Sort by Views</option>
+              <option value="likes_count">Sort by Likes</option>
+            </select>
+            
+            <select
+              id="sort-direction"
+              value={sortDirection}
+              onChange={(e) => onSortDirectionChange(e.target.value as 'asc' | 'desc')}
+              className="bg-gray-700 border border-gray-600 text-white rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50"
+            >
+              <option value="asc">↑ Ascending</option>
+              <option value="desc">↓ Descending</option>
+            </select>
+          </div>
+          
+          <div className="ml-auto">
+            <button 
+              onClick={resetFilters}
+              className="px-3 py-1.5 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors text-sm"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 inline mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
               Reset
+            </button>
+            
+            <button
+              onClick={onToggleStats}
+              className="px-3 py-1.5 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors text-sm ml-2"
+            >
+              {showStats ? 'Hide Stats' : 'Show Stats'}
             </button>
           </div>
         </div>

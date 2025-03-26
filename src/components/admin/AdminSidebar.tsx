@@ -20,7 +20,8 @@ const sidebarItems = [
       { name: 'Filières', href: '/admin/academic/filieres' },
       { name: 'Modules', href: '/admin/academic/modules' },
       { name: 'Semesters', href: '/admin/academic/semesters' },
-      { name: 'Academic Years', href: '/admin/academic/years' }
+      { name: 'Academic Years', href: '/admin/academic/years' },
+      { name: 'Tree', href: '/admin/academic/tree' }
     ]
   },
   { 

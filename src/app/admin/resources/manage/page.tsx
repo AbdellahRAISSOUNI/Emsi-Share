@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { toast } from 'react-hot-toast';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { motion } from 'framer-motion';
@@ -20,6 +20,11 @@ interface Resource {
   updated_at: string;
   resource_type: { id: string; name: string } | null;
   owner_id: string | null;
+  owner: {
+    id: string;
+    first_name: string | null;
+    last_name: string | null;
+  } | null;
 }
 
 export default function ResourceManagement() {
@@ -37,6 +42,10 @@ export default function ResourceManagement() {
     offset: 0,
     total: 0
   });
+  const [sortField, setSortField] = useState<string>('title');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+  const [resourceTypes, setResourceTypes] = useState<{id: string, name: string}[]>([]);
+  const [showStats, setShowStats] = useState(true);
 
   // Fetch resources with specified filters
   const fetchResources = async (resetPagination = false) => {
@@ -63,11 +72,43 @@ export default function ResourceManagement() {
       }
       
       const data = await response.json();
-      setResources(data.resources);
+      
+      // Ensure resource_count is a number for all users and include owner info
+      const processedResources = (data.resources || []).map((resource: any) => ({
+        ...resource,
+        likes_count: typeof resource.likes_count === 'number' ? resource.likes_count : parseInt(resource.likes_count) || 0,
+        views_count: typeof resource.views_count === 'number' ? resource.views_count : parseInt(resource.views_count) || 0,
+        owner: resource.owner || {
+          id: resource.owner_id,
+          first_name: null,
+          last_name: null
+        }
+      }));
+      
+      setResources(processedResources);
+      
+      // Extract unique resource types if available
+      if (data.resource_types) {
+        setResourceTypes(data.resource_types);
+      } else if (data.resources.length > 0) {
+        const uniqueTypesMap = new Map<string, {id: string, name: string}>();
+        
+        data.resources.forEach((resource: Resource) => {
+          if (resource.resource_type) {
+            uniqueTypesMap.set(resource.resource_type.id, resource.resource_type);
+          }
+        });
+        
+        const uniqueTypes = Array.from(uniqueTypesMap.values())
+          .sort((a, b) => a.name.localeCompare(b.name));
+        
+        setResourceTypes(uniqueTypes);
+      }
+      
       setPagination({
         ...pagination,
         offset: resetPagination ? 0 : pagination.offset,
-        total: data.count || 0
+        total: data.total || data.count || processedResources.length
       });
     } catch (error: any) {
       toast.error(error.message || 'Failed to fetch resources');
@@ -135,6 +176,64 @@ export default function ResourceManagement() {
     }
   };
 
+  // Handle sort change
+  const handleSortChange = (field: string) => {
+    if (sortField === field) {
+      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortField(field);
+      setSortDirection('asc');
+    }
+  };
+
+  // Sort indicator component
+  const SortIndicator = ({ field }: { field: string }) => {
+    if (sortField !== field) {
+      return <span className="text-gray-400 ml-1">↕</span>;
+    }
+    return sortDirection === 'asc' 
+      ? <span className="text-white ml-1">↑</span> 
+      : <span className="text-white ml-1">↓</span>;
+  };
+
+  // Filtered and sorted resources
+  const filteredResources = useMemo(() => {
+    return resources.sort((a, b) => {
+      // Sort based on the selected field and direction
+      if (sortField === 'title') {
+        const titleA = a.title || '';
+        const titleB = b.title || '';
+        return sortDirection === 'asc' 
+          ? titleA.localeCompare(titleB)
+          : titleB.localeCompare(titleA);
+      }
+      
+      if (sortField === 'created_at') {
+        return sortDirection === 'asc'
+          ? new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+          : new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      }
+      
+      if (sortField === 'views_count') {
+        const viewsA = a.views_count || 0;
+        const viewsB = b.views_count || 0;
+        return sortDirection === 'asc'
+          ? viewsA - viewsB
+          : viewsB - viewsA;
+      }
+      
+      if (sortField === 'likes_count') {
+        const likesA = a.likes_count || 0;
+        const likesB = b.likes_count || 0;
+        return sortDirection === 'asc'
+          ? likesA - likesB
+          : likesB - likesA;
+      }
+      
+      return 0;
+    });
+  }, [resources, sortField, sortDirection]);
+
   // Animation variants
   const container = {
     hidden: { opacity: 0 },
@@ -182,7 +281,119 @@ export default function ResourceManagement() {
           searchTerm={searchTerm}
           setViewMode={setViewMode}
           viewMode={viewMode}
+          resourceTypes={resourceTypes}
+          sortField={sortField}
+          sortDirection={sortDirection}
+          onSortFieldChange={handleSortChange}
+          onSortDirectionChange={setSortDirection}
+          showStats={showStats}
+          onToggleStats={() => setShowStats(!showStats)}
         />
+
+        {/* Stats Summary */}
+        {showStats && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bg-gradient-to-br from-gray-800/90 to-gray-900/90 backdrop-blur-sm rounded-2xl shadow-xl p-6 border border-gray-700/50 hover:border-blue-500/30 transition-all group"
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-400">Total Resources</p>
+                  <p className="text-2xl font-bold text-white mt-1">{pagination.total}</p>
+                </div>
+                <div className="p-3 bg-blue-500/10 rounded-xl group-hover:bg-blue-500/20 transition-all">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                  </svg>
+                </div>
+              </div>
+              <div className="mt-4">
+                <div className="h-1 w-full bg-gray-700 rounded-full overflow-hidden">
+                  <div className="h-full bg-gradient-to-r from-blue-500 to-blue-400 rounded-full transition-all duration-500" style={{ width: '100%' }}></div>
+                </div>
+              </div>
+            </motion.div>
+
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0, transition: { delay: 0.1 } }}
+              className="bg-gradient-to-br from-gray-800/90 to-gray-900/90 backdrop-blur-sm rounded-2xl shadow-xl p-6 border border-gray-700/50 hover:border-purple-500/30 transition-all group"
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-400">Most Popular</p>
+                  <p className="text-2xl font-bold text-white mt-1">
+                    {resources.length > 0 ? 
+                      (() => {
+                        const mostViewed = [...resources].sort((a, b) => 
+                          (b.views_count || 0) - (a.views_count || 0)
+                        )[0];
+                        return mostViewed.title.length > 15 ? 
+                          mostViewed.title.substring(0, 15) + '...' : 
+                          mostViewed.title;
+                      })() 
+                      : 'None'
+                    }
+                  </p>
+                  <p className="text-sm text-gray-400 mt-1">
+                    {resources.length > 0 ? 
+                      `${[...resources].sort((a, b) => 
+                        (b.views_count || 0) - (a.views_count || 0)
+                      )[0].views_count || 0} views` 
+                      : ''
+                    }
+                  </p>
+                </div>
+                <div className="p-3 bg-purple-500/10 rounded-xl group-hover:bg-purple-500/20 transition-all">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                </div>
+              </div>
+            </motion.div>
+
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0, transition: { delay: 0.2 } }}
+              className="bg-gradient-to-br from-gray-800/90 to-gray-900/90 backdrop-blur-sm rounded-2xl shadow-xl p-6 border border-gray-700/50 hover:border-green-500/30 transition-all group"
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-400">Most Liked</p>
+                  <p className="text-2xl font-bold text-white mt-1">
+                    {resources.length > 0 ? 
+                      (() => {
+                        const mostLiked = [...resources].sort((a, b) => 
+                          (b.likes_count || 0) - (a.likes_count || 0)
+                        )[0];
+                        return mostLiked.title.length > 15 ? 
+                          mostLiked.title.substring(0, 15) + '...' : 
+                          mostLiked.title;
+                      })() 
+                      : 'None'
+                    }
+                  </p>
+                  <p className="text-sm text-gray-400 mt-1">
+                    {resources.length > 0 ? 
+                      `${[...resources].sort((a, b) => 
+                        (b.likes_count || 0) - (a.likes_count || 0)
+                      )[0].likes_count || 0} likes` 
+                      : ''
+                    }
+                  </p>
+                </div>
+                <div className="p-3 bg-green-500/10 rounded-xl group-hover:bg-green-500/20 transition-all">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" />
+                  </svg>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
 
         {/* Content area */}
         <div className="bg-gray-800 rounded-lg shadow overflow-hidden">
@@ -215,19 +426,19 @@ export default function ResourceManagement() {
                 // List view with enhanced styling and more data columns
                 <div className="overflow-x-auto">
                   <table className="min-w-full divide-y divide-gray-700">
-                    <thead className="bg-gray-700">
+                    <thead className="bg-gray-700/50">
                       <tr>
                         <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
-                          Resource
+                          Resource <button onClick={() => handleSortChange('title')} className="ml-1 focus:outline-none"><SortIndicator field="title" /></button>
                         </th>
                         <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
                           Type
                         </th>
                         <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
-                          Date
+                          Date <button onClick={() => handleSortChange('created_at')} className="ml-1 focus:outline-none"><SortIndicator field="created_at" /></button>
                         </th>
                         <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
-                          Stats
+                          Stats <button onClick={() => handleSortChange('views_count')} className="ml-1 focus:outline-none"><SortIndicator field="views_count" /></button>
                         </th>
                         <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
                           Owner
@@ -241,14 +452,14 @@ export default function ResourceManagement() {
                       variants={container}
                       initial="hidden"
                       animate="show"
-                      className="bg-gray-800 divide-y divide-gray-700"
+                      className="bg-transparent divide-y divide-gray-700/50"
                     >
-                      {resources.map((resource) => (
+                      {filteredResources.map((resource) => (
                         <motion.tr 
                           key={resource.id} 
                           variants={item}
                           whileHover={{ backgroundColor: 'rgba(75, 85, 99, 0.4)' }}
-                          className="hover:bg-gray-700 transition-colors"
+                          className="bg-gray-800/50 backdrop-blur-sm hover:bg-gray-700/50 transition-colors"
                         >
                           <td className="px-6 py-4 whitespace-nowrap">
                             <div className="flex items-center">
@@ -287,7 +498,7 @@ export default function ResourceManagement() {
                             </div>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-900 text-blue-300">
+                            <span className="px-2 py-1 text-xs rounded-full bg-blue-900/50 text-blue-300 border border-blue-700/50">
                               {resource.resource_type?.name || 'N/A'}
                             </span>
                           </td>
@@ -319,18 +530,24 @@ export default function ResourceManagement() {
                             </div>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="text-sm text-gray-300 truncate max-w-[150px]" title={resource.owner_id || 'Unknown'}>
-                              {resource.owner_id || 'Unknown'}
+                            <div className="text-sm text-gray-300 truncate max-w-[150px]" title={
+                              resource.owner && (resource.owner.first_name || resource.owner.last_name) 
+                                ? `${resource.owner.first_name || ''} ${resource.owner.last_name || ''}`.trim() 
+                                : 'Unknown'
+                            }>
+                              {resource.owner && (resource.owner.first_name || resource.owner.last_name) 
+                                ? `${resource.owner.first_name || ''} ${resource.owner.last_name || ''}`.trim() 
+                                : 'Unknown'}
                             </div>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm">
-                            <div className="flex space-x-2">
+                            <div className="flex items-center space-x-2">
                               <button
                                 onClick={() => setSelectedResource(resource)}
-                                className="text-blue-400 hover:text-blue-300 focus:outline-none p-1 hover:bg-blue-900 hover:bg-opacity-30 rounded-full transition-colors"
+                                className="flex items-center justify-center p-1.5 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white rounded-lg transition-all cursor-pointer shadow-md shadow-blue-500/20"
                                 title="View details"
                               >
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                 </svg>
@@ -339,19 +556,19 @@ export default function ResourceManagement() {
                                 href={resource.resource_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-green-400 hover:text-green-300 focus:outline-none p-1 hover:bg-green-900 hover:bg-opacity-30 rounded-full transition-colors"
+                                className="flex items-center justify-center p-1.5 bg-gradient-to-r from-green-600 to-green-500 hover:from-green-700 hover:to-green-600 text-white rounded-lg transition-all cursor-pointer shadow-md shadow-green-500/20"
                                 title="Open resource"
                               >
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                                 </svg>
                               </a>
                               <button
                                 onClick={() => setConfirmDelete(resource.id)}
-                                className="text-red-400 hover:text-red-300 focus:outline-none p-1 hover:bg-red-900 hover:bg-opacity-30 rounded-full transition-colors"
+                                className="flex items-center justify-center p-1.5 bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white rounded-lg transition-all cursor-pointer shadow-md shadow-red-500/20"
                                 title="Delete"
                               >
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                 </svg>
                               </button>
@@ -370,12 +587,12 @@ export default function ResourceManagement() {
                   animate="show"
                   className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
                 >
-                  {resources.map((resource) => (
+                  {filteredResources.map((resource) => (
                     <motion.div
                       key={resource.id}
                       variants={item}
                       whileHover={{ y: -5 }}
-                      className="bg-gray-800 rounded-lg overflow-hidden shadow-lg border border-gray-700 hover:border-blue-400 transition-all duration-300"
+                      className="bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden shadow-lg border border-gray-700/50 hover:border-blue-400/50 transition-all duration-300"
                     >
                       <div className="relative h-40 bg-gray-700">
                         {resource.is_drive_link ? (
@@ -401,7 +618,7 @@ export default function ResourceManagement() {
                           </div>
                         )}
                         <div className="absolute top-3 right-3 space-x-2 flex">
-                          <span className="px-2 py-1 inline-flex text-xs leading-4 font-medium rounded-full bg-blue-900 text-blue-300">
+                          <span className="px-2 py-1 inline-flex text-xs leading-4 font-medium rounded-full bg-blue-900 text-blue-300 border border-blue-700/50">
                             {resource.resource_type?.name || 'N/A'}
                           </span>
                         </div>
@@ -417,8 +634,14 @@ export default function ResourceManagement() {
                           <div>
                             Created: {formatDate(resource.created_at)}
                           </div>
-                          <div className="truncate max-w-[100px]" title={resource.owner_id || 'Unknown'}>
-                            By: {resource.owner_id || 'Unknown'}
+                          <div className="truncate max-w-[100px]" title={
+                            resource.owner && (resource.owner.first_name || resource.owner.last_name) 
+                              ? `${resource.owner.first_name || ''} ${resource.owner.last_name || ''}`.trim() 
+                              : 'Unknown'
+                          }>
+                            By: {resource.owner && (resource.owner.first_name || resource.owner.last_name) 
+                              ? `${resource.owner.first_name || ''} ${resource.owner.last_name || ''}`.trim() 
+                              : 'Unknown'}
                           </div>
                         </div>
                         <div className="flex justify-between items-center">
@@ -440,10 +663,10 @@ export default function ResourceManagement() {
                           <div className="flex space-x-2">
                             <button
                               onClick={() => setSelectedResource(resource)}
-                              className="text-blue-400 hover:text-blue-300 focus:outline-none p-1 hover:bg-blue-900 hover:bg-opacity-30 rounded-full transition-colors"
+                              className="flex items-center justify-center p-1.5 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white rounded-lg transition-all cursor-pointer shadow-md shadow-blue-500/20"
                               title="View details"
                             >
-                              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                               </svg>
@@ -452,19 +675,19 @@ export default function ResourceManagement() {
                               href={resource.resource_url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-green-400 hover:text-green-300 focus:outline-none p-1 hover:bg-green-900 hover:bg-opacity-30 rounded-full transition-colors"
+                              className="flex items-center justify-center p-1.5 bg-gradient-to-r from-green-600 to-green-500 hover:from-green-700 hover:to-green-600 text-white rounded-lg transition-all cursor-pointer shadow-md shadow-green-500/20"
                               title="Open resource"
                             >
-                              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                               </svg>
                             </a>
                             <button
                               onClick={() => setConfirmDelete(resource.id)}
-                              className="text-red-400 hover:text-red-300 focus:outline-none p-1 hover:bg-red-900 hover:bg-opacity-30 rounded-full transition-colors"
+                              className="flex items-center justify-center p-1.5 bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white rounded-lg transition-all cursor-pointer shadow-md shadow-red-500/20"
                               title="Delete"
                             >
-                              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                               </svg>
                             </button>
@@ -491,10 +714,10 @@ export default function ResourceManagement() {
               <button
                 onClick={handlePrevPage}
                 disabled={pagination.offset === 0}
-                className={`inline-flex items-center px-3 py-2 border border-gray-700 text-sm leading-4 font-medium rounded-md focus:outline-none transition-colors ${
+                className={`inline-flex items-center px-3 py-2 text-sm font-medium rounded-lg focus:outline-none transition-all ${
                   pagination.offset === 0
-                    ? "bg-gray-800 text-gray-500 cursor-not-allowed"
-                    : "bg-gray-800 text-gray-300 hover:bg-gray-700 focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 focus:ring-offset-gray-900"
+                    ? "bg-gray-800/70 text-gray-500 cursor-not-allowed border border-gray-700"
+                    : "bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 text-white border border-gray-600 shadow-lg hover:shadow-xl"
                 }`}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -525,10 +748,10 @@ export default function ResourceManagement() {
                           });
                           fetchResources(false);
                         }}
-                        className={`inline-flex items-center justify-center w-8 h-8 border text-sm font-medium rounded-md focus:outline-none ${
+                        className={`inline-flex items-center justify-center w-8 h-8 text-sm font-medium rounded-lg focus:outline-none transition-all ${
                           currentPage === pageNumber
-                            ? "bg-blue-600 text-white border-blue-500"
-                            : "bg-gray-800 text-gray-300 border-gray-700 hover:bg-gray-700"
+                            ? "bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-500/20"
+                            : "bg-gray-800/70 text-gray-300 border border-gray-700 hover:bg-gray-700"
                         }`}
                       >
                         {pageNumber}
@@ -554,10 +777,10 @@ export default function ResourceManagement() {
               <button
                 onClick={handleNextPage}
                 disabled={pagination.offset + pagination.limit >= pagination.total}
-                className={`inline-flex items-center px-3 py-2 border border-gray-700 text-sm leading-4 font-medium rounded-md focus:outline-none transition-colors ${
+                className={`inline-flex items-center px-3 py-2 text-sm font-medium rounded-lg focus:outline-none transition-all ${
                   pagination.offset + pagination.limit >= pagination.total
-                    ? "bg-gray-800 text-gray-500 cursor-not-allowed"
-                    : "bg-gray-800 text-gray-300 hover:bg-gray-700 focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 focus:ring-offset-gray-900"
+                    ? "bg-gray-800/70 text-gray-500 cursor-not-allowed border border-gray-700"
+                    : "bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 text-white border border-gray-600 shadow-lg hover:shadow-xl"
                 }`}
               >
                 Next
