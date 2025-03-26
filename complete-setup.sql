@@ -56,6 +56,9 @@ CREATE TABLE IF NOT EXISTS public.campuses (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   name TEXT NOT NULL UNIQUE,
   description TEXT,
+  ville TEXT,
+  location TEXT,
+  phone TEXT,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
 );
 
@@ -703,11 +706,11 @@ VALUES
 ON CONFLICT (name) DO NOTHING;
 
 -- Insert initial campuses if they don't exist
-INSERT INTO public.campuses (id, name, description)
+INSERT INTO public.campuses (id, name, description, ville, location, phone)
 VALUES 
-  (uuid_generate_v4(), 'Campus A', 'Main campus'),
-  (uuid_generate_v4(), 'Campus B', 'Secondary campus'),
-  (uuid_generate_v4(), 'Campus C', 'Engineering campus')
+  (uuid_generate_v4(), 'Campus A', 'Main campus', 'Casablanca', 'Rue Mohammed El Jazouli', '+212 522-000000'),
+  (uuid_generate_v4(), 'Campus B', 'Secondary campus', 'Rabat', 'Avenue Hassan II', '+212 537-000000'),
+  (uuid_generate_v4(), 'Campus C', 'Engineering campus', 'Marrakech', 'Boulevard Mohammed VI', '+212 524-000000')
 ON CONFLICT (name) DO NOTHING;
 
 -- Insert initial filieres if they don't exist
