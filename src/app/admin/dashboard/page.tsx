@@ -321,47 +321,42 @@ export default function AdminDashboard() {
         </div>
 
         {/* Dashboard Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {dashboardCards.map((card, index) => (
-            <motion.div 
-              key={card.title}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 + index * 0.1 }}
-              className="bg-gradient-to-br from-gray-800 to-gray-700 rounded-xl shadow-lg overflow-hidden border border-gray-700"
+            <div
+              key={index}
+              className="bg-gradient-to-r from-gray-800/90 to-gray-700/90 backdrop-blur-sm rounded-xl shadow-lg p-6 border border-gray-700/50"
             >
-              <div className="p-6">
-                <div className="flex items-center mb-4">
-                  <div className="mr-4">
-                    {card.icon}
-                  </div>
-                  <h2 className="text-xl font-bold">{card.title}</h2>
+              <div className="flex items-center mb-4">
+                <div className="mr-4">
+                  {card.icon}
                 </div>
-                <p className="text-gray-400 mb-6">{card.description}</p>
-                
-                <div className="space-y-3">
-                  {card.items.map((item) => (
-                    <Link 
-                      key={item.name}
-                      href={item.href}
-                      className="flex items-center justify-between p-3 bg-gray-700 rounded-lg hover:bg-gray-600 transition-colors"
-                    >
-                      <span>{item.name}</span>
-                      <div className="flex items-center">
-                        <span className="bg-gray-800 text-gray-300 px-2 py-1 rounded text-xs mr-2">
-                          {item.countKey && stats[item.countKey as keyof Stats] ? 
-                            stats[item.countKey as keyof Stats] : 
-                            item.count}
-                        </span>
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                        </svg>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
+                <h2 className="text-xl font-bold">{card.title}</h2>
               </div>
-            </motion.div>
+              <p className="text-gray-400 mb-6">{card.description}</p>
+              
+              <div className="space-y-3">
+                {card.items.map((item) => (
+                  <Link 
+                    key={item.name}
+                    href={item.href}
+                    className="flex items-center justify-between p-3 bg-gray-700/80 backdrop-blur-sm rounded-lg p-4 hover:bg-gray-600/80 transition-all cursor-pointer"
+                  >
+                    <span>{item.name}</span>
+                    <div className="flex items-center">
+                      <span className="bg-gray-800 text-gray-300 px-2 py-1 rounded text-xs mr-2">
+                        {item.countKey && stats[item.countKey as keyof Stats] ? 
+                          stats[item.countKey as keyof Stats] : 
+                          item.count}
+                      </span>
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      </svg>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
 

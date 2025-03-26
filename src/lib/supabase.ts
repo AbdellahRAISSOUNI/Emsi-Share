@@ -1,6 +1,7 @@
 "use client";
 
 import { createClient } from '@supabase/supabase-js';
+import { Database } from '@/types/supabase';
 
 // These environment variables are set during build
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
@@ -18,13 +19,14 @@ if (!supabaseUrl || !supabaseAnonKey) {
 // Create a single supabase client for the entire app with error handling
 let supabaseInstance;
 try {
-  supabaseInstance = createClient(
+  supabaseInstance = createClient<Database>(
     supabaseUrl || fallbackUrl,
     supabaseAnonKey || fallbackKey,
     {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
+        detectSessionInUrl: true
       },
     }
   );

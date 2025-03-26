@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { toast } from 'react-hot-toast';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { motion } from 'framer-motion';
@@ -23,6 +23,8 @@ export default function CampusManagement() {
     description: ''
   });
   const [searchTerm, setSearchTerm] = useState('');
+  const modalRef = useRef<HTMLDivElement>(null);
+  const deleteModalRef = useRef<HTMLDivElement>(null);
 
   // Fetch campuses
   useEffect(() => {
@@ -127,6 +129,23 @@ export default function CampusManagement() {
     }
   };
 
+  // Handle click outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (showCreateForm && modalRef.current && !modalRef.current.contains(event.target as Node)) {
+        setShowCreateForm(false);
+        setEditingCampus(null);
+        setFormData({ name: '', description: '' });
+      }
+      if (deleteCampusId && deleteModalRef.current && !deleteModalRef.current.contains(event.target as Node)) {
+        setDeleteCampusId(null);
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showCreateForm, deleteCampusId]);
+
   if (loading) {
     return (
       <AdminLayout title="Campus Management">
@@ -165,7 +184,7 @@ export default function CampusManagement() {
               setFormData({ name: '', description: '' });
               setShowCreateForm(true);
             }}
-            className="flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+            className="flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors cursor-pointer"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -176,7 +195,7 @@ export default function CampusManagement() {
 
         {/* Stats Summary */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-          <div className="bg-gradient-to-r from-gray-800 to-gray-700 rounded-xl shadow-lg p-6">
+          <div className="bg-gradient-to-r from-gray-800/90 to-gray-700/90 backdrop-blur-sm rounded-xl shadow-lg p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-400">Total Campuses</p>
@@ -195,7 +214,7 @@ export default function CampusManagement() {
             </div>
           </div>
 
-          <div className="bg-gradient-to-r from-gray-800 to-gray-700 rounded-xl shadow-lg p-6">
+          <div className="bg-gradient-to-r from-gray-800/90 to-gray-700/90 backdrop-blur-sm rounded-xl shadow-lg p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-400">Recently Added</p>
@@ -214,7 +233,7 @@ export default function CampusManagement() {
             </p>
           </div>
 
-          <div className="bg-gradient-to-r from-gray-800 to-gray-700 rounded-xl shadow-lg p-6">
+          <div className="bg-gradient-to-r from-gray-800/90 to-gray-700/90 backdrop-blur-sm rounded-xl shadow-lg p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-400">System Status</p>
@@ -235,7 +254,7 @@ export default function CampusManagement() {
           variants={containerVariants}
           initial="hidden"
           animate="visible"
-          className="bg-gray-800 rounded-xl shadow-lg overflow-hidden border border-gray-700"
+          className="bg-gray-800/90 backdrop-blur-sm rounded-xl shadow-lg overflow-hidden border border-gray-700"
         >
           <div className="overflow-x-auto">
             <table className="w-full">
@@ -284,7 +303,7 @@ export default function CampusManagement() {
                       <td className="px-6 py-4 whitespace-nowrap text-right">
                         <button
                           onClick={() => handleEdit(campus)}
-                          className="inline-flex items-center px-3 py-1 bg-gray-700 text-green-400 hover:bg-gray-600 rounded mr-2 transition-colors"
+                          className="inline-flex items-center px-3 py-1 bg-gray-700 text-green-400 hover:bg-gray-600 rounded mr-2 transition-colors cursor-pointer"
                         >
                           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -293,7 +312,7 @@ export default function CampusManagement() {
                         </button>
                         <button
                           onClick={() => setDeleteCampusId(campus.id)}
-                          className="inline-flex items-center px-3 py-1 bg-gray-700 text-red-400 hover:bg-gray-600 rounded transition-colors"
+                          className="inline-flex items-center px-3 py-1 bg-gray-700 text-red-400 hover:bg-gray-600 rounded transition-colors cursor-pointer"
                         >
                           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -317,85 +336,127 @@ export default function CampusManagement() {
 
         {/* Create/Edit Form Modal */}
         {showCreateForm && (
-          <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-50">
+          <div className="fixed inset-0 backdrop-blur-sm flex items-center justify-center p-4 z-50">
             <motion.div
+              ref={modalRef}
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
-              className="bg-gray-800 rounded-xl p-6 w-full max-w-md border border-gray-700 shadow-xl"
+              className="bg-gradient-to-b from-gray-800/95 to-gray-900/95 rounded-2xl w-full max-w-md border border-gray-700/50 shadow-xl"
             >
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-bold text-white">
-                  {editingCampus ? 'Edit Campus' : 'Create New Campus'}
-                </h2>
-                <button
-                  onClick={() => {
-                    setShowCreateForm(false);
-                    setEditingCampus(null);
-                  }}
-                  className="text-gray-400 hover:text-white"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-1">
-                    Name
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-green-500"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-1">
-                    Description
-                  </label>
-                  <textarea
-                    value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-green-500"
-                    rows={3}
-                  />
-                </div>
-                <div className="flex justify-end space-x-4 pt-4">
+              {/* Modal Header */}
+              <div className="px-6 py-4 border-b border-gray-700/50">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
+                      {editingCampus ? 'Edit Campus' : 'Create New Campus'}
+                    </h2>
+                    <p className="text-sm text-gray-400 mt-1">
+                      {editingCampus ? 'Update campus information' : 'Add a new campus to the system'}
+                    </p>
+                  </div>
                   <button
-                    type="button"
                     onClick={() => {
                       setShowCreateForm(false);
                       setEditingCampus(null);
-                      setFormData({ name: '', description: '' });
                     }}
-                    className="px-4 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors"
+                    className="text-gray-400 hover:text-white cursor-pointer p-1 hover:bg-gray-700/50 rounded-full transition-colors"
                   >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
-                  >
-                    {editingCampus ? 'Update' : 'Create'}
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
                   </button>
                 </div>
-              </form>
+              </div>
+
+              {/* Modal Body */}
+              <div className="p-6">
+                <form onSubmit={handleSubmit} className="space-y-5">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-1.5">
+                      Campus Name
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                        </svg>
+                      </div>
+                      <input
+                        type="text"
+                        value={formData.name}
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        className="w-full pl-10 pr-4 py-2.5 bg-gray-700/50 border border-gray-600 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
+                        placeholder="Enter campus name"
+                        required
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-1.5">
+                      Description
+                    </label>
+                    <div className="relative">
+                      <div className="absolute top-3 left-3 flex items-start pointer-events-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h7" />
+                        </svg>
+                      </div>
+                      <textarea
+                        value={formData.description}
+                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                        className="w-full pl-10 pr-4 py-2.5 bg-gray-700/50 border border-gray-600 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all resize-none"
+                        rows={4}
+                        placeholder="Enter campus description"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Action Buttons */}
+                  <div className="flex justify-end space-x-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowCreateForm(false);
+                        setEditingCampus(null);
+                        setFormData({ name: '', description: '' });
+                      }}
+                      className="px-4 py-2.5 bg-gray-700/50 text-gray-300 rounded-xl hover:bg-gray-600/50 transition-colors cursor-pointer flex items-center"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="px-4 py-2.5 bg-gradient-to-r from-green-600 to-green-500 text-white rounded-xl hover:from-green-700 hover:to-green-600 transition-all cursor-pointer flex items-center shadow-lg shadow-green-500/20"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        {editingCampus ? (
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                        ) : (
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                        )}
+                      </svg>
+                      {editingCampus ? 'Update Campus' : 'Create Campus'}
+                    </button>
+                  </div>
+                </form>
+              </div>
             </motion.div>
           </div>
         )}
 
         {/* Delete Confirmation Modal */}
         {deleteCampusId && (
-          <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-50">
+          <div className="fixed inset-0 backdrop-blur-sm flex items-center justify-center p-4 z-50">
             <motion.div
+              ref={deleteModalRef}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 20 }}
-              className="bg-gray-800 rounded-xl p-6 w-full max-w-md border border-gray-700 shadow-xl"
+              className="bg-gray-800/95 rounded-xl p-6 w-full max-w-md border border-gray-700 shadow-xl"
             >
               <div className="flex items-center text-red-500 mb-4">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -409,13 +470,13 @@ export default function CampusManagement() {
               <div className="flex justify-end space-x-4">
                 <button
                   onClick={() => setDeleteCampusId(null)}
-                  className="px-4 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors"
+                  className="px-4 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleDelete}
-                  className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors flex items-center"
+                  className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors flex items-center cursor-pointer"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />

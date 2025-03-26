@@ -38,6 +38,13 @@ export default function UploadPage() {
   const { user } = useAuth();
   const router = useRouter();
 
+  // Add useEffect to check authentication status
+  useEffect(() => {
+    if (!user) {
+      router.push('/login');
+    }
+  }, [user, router]);
+
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -68,12 +75,22 @@ export default function UploadPage() {
   useEffect(() => {
     async function loadOptions() {
       try {
+        // Check if user is authenticated
+        if (!user) {
+          router.push('/login');
+          return;
+        }
+
         // Fetch resource types
         const { data: resourceTypesData, error: resourceTypesError } = await supabase
           .from("resource_types")
           .select("id, name");
         
         if (resourceTypesError) {
+          if (resourceTypesError.message.includes('Invalid Refresh Token')) {
+            router.push('/login');
+            return;
+          }
           console.error("Error fetching resource types:", resourceTypesError);
         } else {
           setResourceTypes(Array.isArray(resourceTypesData) ? resourceTypesData : []);
@@ -137,7 +154,7 @@ export default function UploadPage() {
     }
 
     loadOptions();
-  }, []);
+  }, [user, router]);
 
   // Fetch modules when filiere changes
   useEffect(() => {
@@ -269,7 +286,8 @@ export default function UploadPage() {
 
     try {
       if (!user) {
-        throw new Error("You must be logged in to share resources");
+        router.push('/login');
+        return;
       }
 
       // Create resource record in the database
@@ -289,12 +307,15 @@ export default function UploadPage() {
       console.log("Submitting resource data:", resourceData);
 
       try {
-        // Simpler approach to avoid TypeScript errors 
         const { error } = await supabase
           .from('resources')
           .insert([resourceData]);
           
         if (error) {
+          if (error.message.includes('Invalid Refresh Token')) {
+            router.push('/login');
+            return;
+          }
           console.error("Supabase error details:", error);
           throw new Error(error.message || "Failed to save resource");
         }
