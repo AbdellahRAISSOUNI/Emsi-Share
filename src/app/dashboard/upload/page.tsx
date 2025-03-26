@@ -126,15 +126,15 @@ export default function UploadPage() {
         if (academicYearsError) {
           console.error("Error fetching academic years:", academicYearsError);
         } else {
-          // Map the response to match the DropdownOption interface
+        // Map the response to match the DropdownOption interface
           const formattedYears = Array.isArray(academicYearsData) 
             ? academicYearsData.map(year => ({
-                id: year.id,
-                name: year.year_range
+          id: year.id,
+          name: year.year_range
               }))
             : [];
-          
-          setAcademicYears(formattedYears);
+        
+        setAcademicYears(formattedYears);
         }
 
         // Fetch campuses
@@ -308,39 +308,39 @@ export default function UploadPage() {
 
       try {
         const { error } = await supabase
-          .from('resources')
+        .from('resources')
           .insert([resourceData]);
-          
-        if (error) {
+
+      if (error) {
           if (error.message.includes('Invalid Refresh Token')) {
             router.push('/login');
             return;
           }
-          console.error("Supabase error details:", error);
-          throw new Error(error.message || "Failed to save resource");
-        }
-        
+        console.error("Supabase error details:", error);
+        throw new Error(error.message || "Failed to save resource");
+      }
+
         // Success! (No need to query the inserted data since we don't use it)
-        setSuccessMessage("Resource shared successfully!");
-        
+      setSuccessMessage("Resource shared successfully!");
+      
         // Reset form and hide confirmation
-        setFormData({
-          title: "",
-          description: "",
-          resourceTypeId: "",
-          filiereId: "",
-          moduleId: "",
-          semesterId: "",
-          academicYearId: "",
-          campusId: "",
-          driveLink: "",
-        });
+      setFormData({
+        title: "",
+        description: "",
+        resourceTypeId: "",
+        filiereId: "",
+        moduleId: "",
+        semesterId: "",
+        academicYearId: "",
+        campusId: "",
+        driveLink: "",
+      });
         setShowConfirmation(false);
 
-        // Redirect to the resource page after a short delay
-        setTimeout(() => {
-          router.push('/dashboard/files');
-        }, 2000);
+      // Redirect to the resource page after a short delay
+      setTimeout(() => {
+        router.push('/dashboard/files');
+      }, 2000);
       } catch (dbError: any) {
         console.error("Database operation error:", dbError);
         throw new Error(dbError.message || "Database error. Please try again.");
@@ -640,28 +640,28 @@ export default function UploadPage() {
                   Basic Information
                 </h3>
                 <div className="space-y-4">
-                  {/* Title */}
-                  <div>
-                    <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-1">
-                      Title <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      id="title"
-                      name="title"
-                      type="text"
-                      required
-                      value={formData.title}
-                      onChange={handleInputChange}
+          {/* Title */}
+          <div>
+            <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-1">
+              Title <span className="text-red-500">*</span>
+            </label>
+            <input
+              id="title"
+              name="title"
+              type="text"
+              required
+              value={formData.title}
+              onChange={handleInputChange}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200 shadow-sm hover:border-green-300"
-                      placeholder="E.g., Web Development Course Notes"
-                    />
-                  </div>
+              placeholder="E.g., Web Development Course Notes"
+            />
+          </div>
 
-                  {/* Google Drive Link */}
-                  <div>
-                    <label htmlFor="driveLink" className="block text-sm font-medium text-gray-700 mb-1">
-                      Google Drive Link <span className="text-red-500">*</span>
-                    </label>
+          {/* Google Drive Link */}
+          <div>
+            <label htmlFor="driveLink" className="block text-sm font-medium text-gray-700 mb-1">
+              Google Drive Link <span className="text-red-500">*</span>
+            </label>
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <svg className="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
@@ -669,44 +669,44 @@ export default function UploadPage() {
                           <path d="M5 5a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2v-3a1 1 0 10-2 0v3H5V7h3a1 1 0 000-2H5z" />
                         </svg>
                       </div>
-                      <input
-                        id="driveLink"
-                        name="driveLink"
-                        type="url"
-                        required
-                        value={formData.driveLink}
-                        onChange={handleInputChange}
+            <input
+              id="driveLink"
+              name="driveLink"
+              type="url"
+              required
+              value={formData.driveLink}
+              onChange={handleInputChange}
                         className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200 shadow-sm hover:border-green-300"
-                        placeholder="https://drive.google.com/file/d/..."
-                      />
+              placeholder="https://drive.google.com/file/d/..."
+            />
                     </div>
                     <p className="mt-2 text-sm text-gray-500 flex items-center">
                       <svg className="h-4 w-4 mr-1 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
                       </svg>
                       Enter a Google Drive link that allows others to view or download the resource
-                    </p>
-                  </div>
-                
-                  {/* Description */}
-                  <div>
-                    <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
-                      Description
-                    </label>
-                    <textarea
-                      id="description"
-                      name="description"
-                      rows={3}
-                      value={formData.description}
-                      onChange={handleInputChange}
+            </p>
+          </div>
+
+          {/* Description */}
+          <div>
+            <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
+              Description
+            </label>
+            <textarea
+              id="description"
+              name="description"
+              rows={3}
+              value={formData.description}
+              onChange={handleInputChange}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200 shadow-sm hover:border-green-300 scrollbar-thin scrollbar-thumb-green-200 scrollbar-track-transparent"
-                      placeholder="Briefly describe this resource..."
-                    />
+              placeholder="Briefly describe this resource..."
+            />
                   </div>
                 </div>
-              </div>
+          </div>
 
-              {/* Resource Type */}
+          {/* Resource Type */}
               <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-xl shadow-sm border border-blue-100 hover:shadow-md transition-all duration-300">
                 <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
                   <div className="p-1.5 rounded-md bg-blue-100 text-blue-600 mr-3">
@@ -717,27 +717,27 @@ export default function UploadPage() {
                   Resource Type
                 </h3>
                 <div className="space-y-4">
-                  <div>
-                    <label htmlFor="resourceTypeId" className="block text-sm font-medium text-gray-700 mb-1">
-                      Resource Type <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      id="resourceTypeId"
-                      name="resourceTypeId"
-                      required
-                      value={formData.resourceTypeId}
-                      onChange={handleInputChange}
+          <div>
+            <label htmlFor="resourceTypeId" className="block text-sm font-medium text-gray-700 mb-1">
+              Resource Type <span className="text-red-500">*</span>
+            </label>
+            <select
+              id="resourceTypeId"
+              name="resourceTypeId"
+              required
+              value={formData.resourceTypeId}
+              onChange={handleInputChange}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 shadow-sm appearance-none bg-white bg-no-repeat bg-right hover:border-blue-300"
                       style={{ backgroundImage: "url(\"data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e\")", backgroundSize: "1.5em 1.5em", paddingRight: "2.5rem" }}
-                    >
-                      <option value="">Select resource type</option>
-                      {resourceTypes.map(type => (
-                        <option key={type.id} value={type.id}>{type.name}</option>
-                      ))}
-                    </select>
+            >
+              <option value="">Select resource type</option>
+              {resourceTypes.map(type => (
+                <option key={type.id} value={type.id}>{type.name}</option>
+              ))}
+            </select>
                   </div>
                 </div>
-              </div>
+          </div>
 
               {/* Academic Info */}
               <div className="bg-gradient-to-r from-purple-50 to-violet-50 p-6 rounded-xl shadow-sm border border-purple-100 hover:shadow-md transition-all duration-300">
@@ -750,46 +750,46 @@ export default function UploadPage() {
                   Academic Information
                 </h3>
                 <div className="space-y-4">
-                  {/* Filiere (Department) */}
-                  <div>
-                    <label htmlFor="filiereId" className="block text-sm font-medium text-gray-700 mb-1">
-                      Department
-                    </label>
-                    <select
-                      id="filiereId"
-                      name="filiereId"
-                      value={formData.filiereId}
-                      onChange={handleInputChange}
+          {/* Filiere (Department) */}
+          <div>
+            <label htmlFor="filiereId" className="block text-sm font-medium text-gray-700 mb-1">
+              Department
+            </label>
+            <select
+              id="filiereId"
+              name="filiereId"
+              value={formData.filiereId}
+              onChange={handleInputChange}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 shadow-sm"
-                    >
-                      <option value="">Select department</option>
-                      {filieres.map(filiere => (
-                        <option key={filiere.id} value={filiere.id}>{filiere.name}</option>
-                      ))}
-                    </select>
-                  </div>
+            >
+              <option value="">Select department</option>
+              {filieres.map(filiere => (
+                <option key={filiere.id} value={filiere.id}>{filiere.name}</option>
+              ))}
+            </select>
+          </div>
 
-                  {/* Module (Subject) */}
-                  <div>
-                    <label htmlFor="moduleId" className="block text-sm font-medium text-gray-700 mb-1">
-                      Module
-                    </label>
-                    <select
-                      id="moduleId"
-                      name="moduleId"
-                      value={formData.moduleId}
-                      onChange={handleInputChange}
+          {/* Module (Subject) */}
+          <div>
+            <label htmlFor="moduleId" className="block text-sm font-medium text-gray-700 mb-1">
+              Module
+            </label>
+            <select
+              id="moduleId"
+              name="moduleId"
+              value={formData.moduleId}
+              onChange={handleInputChange}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 shadow-sm"
-                      disabled={!formData.filiereId}
-                    >
-                      <option value="">Select module</option>
-                      {modules.map(module => (
-                        <option key={module.id} value={module.id}>{module.name}</option>
-                      ))}
-                    </select>
+              disabled={!formData.filiereId}
+            >
+              <option value="">Select module</option>
+              {modules.map(module => (
+                <option key={module.id} value={module.id}>{module.name}</option>
+              ))}
+            </select>
                   </div>
                 </div>
-              </div>
+          </div>
 
               {/* Additional Info */}
               <div className="bg-gradient-to-r from-orange-50 to-amber-50 p-6 rounded-xl shadow-sm border border-orange-100 hover:shadow-md transition-all duration-300">
@@ -802,73 +802,73 @@ export default function UploadPage() {
                   Additional Details
                 </h3>
                 <div className="space-y-4">
-                  {/* Semester */}
-                  <div>
-                    <label htmlFor="semesterId" className="block text-sm font-medium text-gray-700 mb-1">
-                      Semester
-                    </label>
-                    <select
-                      id="semesterId"
-                      name="semesterId"
-                      value={formData.semesterId}
-                      onChange={handleInputChange}
+          {/* Semester */}
+          <div>
+            <label htmlFor="semesterId" className="block text-sm font-medium text-gray-700 mb-1">
+              Semester
+            </label>
+            <select
+              id="semesterId"
+              name="semesterId"
+              value={formData.semesterId}
+              onChange={handleInputChange}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200 shadow-sm"
-                    >
-                      <option value="">Select semester</option>
-                      {semesters.map(semester => (
-                        <option key={semester.id} value={semester.id}>{semester.name}</option>
-                      ))}
-                    </select>
-                  </div>
+            >
+              <option value="">Select semester</option>
+              {semesters.map(semester => (
+                <option key={semester.id} value={semester.id}>{semester.name}</option>
+              ))}
+            </select>
+          </div>
 
                   <div className="grid grid-cols-2 gap-4">
-                    {/* Academic Year */}
-                    <div>
-                      <label htmlFor="academicYearId" className="block text-sm font-medium text-gray-700 mb-1">
-                        Academic Year
-                      </label>
-                      <select
-                        id="academicYearId"
-                        name="academicYearId"
-                        value={formData.academicYearId}
-                        onChange={handleInputChange}
+          {/* Academic Year */}
+          <div>
+            <label htmlFor="academicYearId" className="block text-sm font-medium text-gray-700 mb-1">
+              Academic Year
+            </label>
+            <select
+              id="academicYearId"
+              name="academicYearId"
+              value={formData.academicYearId}
+              onChange={handleInputChange}
                         className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200 shadow-sm"
-                      >
+            >
                         <option value="">Select year</option>
-                        {academicYears.map(year => (
-                          <option key={year.id} value={year.id}>{year.name}</option>
-                        ))}
-                      </select>
-                    </div>
+              {academicYears.map(year => (
+                <option key={year.id} value={year.id}>{year.name}</option>
+              ))}
+            </select>
+          </div>
 
-                    {/* Campus */}
-                    <div>
-                      <label htmlFor="campusId" className="block text-sm font-medium text-gray-700 mb-1">
-                        Campus
-                      </label>
-                      <select
-                        id="campusId"
-                        name="campusId"
-                        value={formData.campusId}
-                        onChange={handleInputChange}
+          {/* Campus */}
+          <div>
+            <label htmlFor="campusId" className="block text-sm font-medium text-gray-700 mb-1">
+              Campus
+            </label>
+            <select
+              id="campusId"
+              name="campusId"
+              value={formData.campusId}
+              onChange={handleInputChange}
                         className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200 shadow-sm"
-                      >
-                        <option value="">Select campus</option>
-                        {campuses.map(campus => (
-                          <option key={campus.id} value={campus.id}>{campus.name}</option>
-                        ))}
-                      </select>
+            >
+              <option value="">Select campus</option>
+              {campuses.map(campus => (
+                <option key={campus.id} value={campus.id}>{campus.name}</option>
+              ))}
+            </select>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
+          </div>
 
-            {/* Submit Button */}
+          {/* Submit Button */}
             <div className="mt-10">
-              <button
-                type="submit"
-                disabled={isLoading}
+            <button
+              type="submit"
+              disabled={isLoading}
                 className={`relative w-full py-4 px-6 bg-gradient-to-r from-green-600 via-teal-500 to-emerald-500 text-white font-medium text-lg rounded-xl hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-green-300 transform transition-all duration-300 overflow-hidden ${isLoading ? 'opacity-70 cursor-not-allowed' : 'hover:scale-[1.02] active:scale-[0.98]'}`}
               >
                 <span className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/30 to-white/0 opacity-0 hover:opacity-100 animate-shine"></span>
@@ -878,7 +878,7 @@ export default function UploadPage() {
                   </svg>
                   Review & Share Resource
                 </span>
-              </button>
+            </button>
               <p className="text-center text-xs text-gray-500 mt-3">By sharing resources, you help fellow students succeed</p>
             </div>
           </form>
