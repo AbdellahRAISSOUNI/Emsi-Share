@@ -552,20 +552,39 @@ export default function FeedPage() {
     
     try {
       if (savedResources.includes(resourceId)) {
+        console.log(`Removing resource ${resourceId} from saved resources for user ${user.id}`);
+        
         // Remove from saved
-        await supabase
+        const { error } = await supabase
           .from('saved_resources')
           .delete()
           .eq('user_id', user.id)
           .eq('resource_id', resourceId);
-          
+        
+        if (error) {
+          console.error('Error removing from saved:', error);
+          throw error;
+        }
+        
+        console.log('Successfully removed from saved resources');
         setSavedResources(prev => prev.filter(id => id !== resourceId));
       } else {
+        console.log(`Adding resource ${resourceId} to saved resources for user ${user.id}`);
+        
         // Add to saved
-        await supabase
+        const { error } = await supabase
           .from('saved_resources')
-          .insert([{ user_id: user.id, resource_id: resourceId }]);
-          
+          .insert([{ 
+            user_id: user.id, 
+            resource_id: resourceId 
+          }]);
+        
+        if (error) {
+          console.error('Error adding to saved:', error);
+          throw error;
+        }
+        
+        console.log('Successfully added to saved resources');
         setSavedResources(prev => [...prev, resourceId]);
       }
     } catch (err) {

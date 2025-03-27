@@ -453,391 +453,752 @@ export default function ProfilePage() {
 
   return (
     <AuthGuard>
-      <div className="p-4 sm:p-6 lg:p-8 space-y-6">
-        <div className="bg-gradient-to-r from-green-50 to-green-100 rounded-xl shadow-sm p-6 border border-green-200">
-          <h1 className="text-2xl font-bold text-gray-900">Profile Settings</h1>
-          <p className="mt-1 text-sm text-gray-600">
-            Manage your account settings and profile information
-          </p>
-        </div>
-
-        {/* Success/Error Messages */}
-        {successMessage && (
-          <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg">
-            {successMessage}
-          </div>
-        )}
-        
-        {errorMessage && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
-            {errorMessage}
-          </div>
-        )}
-
-        {/* Profile Avatar */}
-        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-          <h2 className="text-lg font-medium text-gray-900 mb-4">Profile Picture</h2>
-          <div className="flex items-center space-x-6">
-            <div className="relative h-24 w-24 rounded-full overflow-hidden bg-gray-100">
-              {avatarUrl ? (
-                <Image 
-                  src={avatarUrl}
-                  alt="Profile"
-                  className="object-cover"
-                  fill
-                />
-              ) : (
-                <div className="h-full w-full flex items-center justify-center bg-green-50 text-green-500">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
-                  </svg>
-                </div>
-              )}
-            </div>
-            <div>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={uploadAvatar}
-                ref={fileInputRef}
-                className="hidden"
-              />
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={uploading}
-                className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
-              >
-                {uploading ? 'Uploading...' : 'Upload New Picture'}
-              </button>
-              <p className="mt-1 text-xs text-gray-500">
-                JPG, PNG or GIF, max 2MB
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Profile Information */}
-        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-          <h2 className="text-lg font-medium text-gray-900 mb-4">Personal Information</h2>
-          <form onSubmit={handleUpdateProfile} className="space-y-6">
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              <div>
-                <label htmlFor="firstName" className="block text-sm font-medium text-gray-700">
-                  First Name
-                </label>
-                <input
-                  type="text"
-                  id="firstName"
-                  name="firstName"
-                  value={profileForm.firstName}
-                  onChange={handleProfileChange}
-                  className="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
-                />
-              </div>
-              <div>
-                <label htmlFor="lastName" className="block text-sm font-medium text-gray-700">
-                  Last Name
-                </label>
-                <input
-                  type="text"
-                  id="lastName"
-                  name="lastName"
-                  value={profileForm.lastName}
-                  onChange={handleProfileChange}
-                  className="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
-                />
-              </div>
-              <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  className="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md bg-gray-50"
-                  readOnly
-                  value={user?.email || ''}
-                />
-                <p className="mt-1 text-xs text-gray-500">Your email address cannot be changed</p>
-              </div>
-              <div>
-                <label htmlFor="company" className="block text-sm font-medium text-gray-700">
-                  Company/Organization
-                </label>
-                <input
-                  type="text"
-                  id="company"
-                  name="company"
-                  value={profileForm.company}
-                  onChange={handleProfileChange}
-                  className="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
-                />
-              </div>
-              <div className="sm:col-span-2">
-                <label htmlFor="bio" className="block text-sm font-medium text-gray-700">
-                  Bio
-                </label>
-                <textarea
-                  id="bio"
-                  name="bio"
-                  rows={3}
-                  value={profileForm.bio}
-                  onChange={handleProfileChange}
-                  className="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
-                  placeholder="Tell us a bit about yourself"
-                />
-              </div>
-            </div>
-
-            <div className="border-t border-gray-200 pt-6">
-              <h3 className="text-md font-medium text-gray-900 mb-4">Academic Information</h3>
-              {dataError && (
-                <div className="mb-4 bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-sm">
-                  {dataError}
-                </div>
-              )}
-              
-              {isLoadingData ? (
-                <div className="text-center py-4">
-                  <div className="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-green-500"></div>
-                  <p className="mt-2 text-sm text-gray-500">Loading academic information...</p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                  <div>
-                    <label htmlFor="campusId" className="block text-sm font-medium text-gray-700">
-                      Campus <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      id="campusId"
-                      name="campusId"
-                      value={profileForm.campusId}
-                      onChange={handleProfileChange}
-                      className="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm"
-                      required
-                    >
-                      <option value="">Select your campus</option>
-                      {campuses.map((campus) => (
-                        <option key={campus.id} value={campus.id}>{campus.name}</option>
-                      ))}
-                    </select>
-                  </div>
-                  
-                  <div>
-                    <label htmlFor="filiereId" className="block text-sm font-medium text-gray-700">
-                      Major / Filière <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      id="filiereId"
-                      name="filiereId"
-                      value={profileForm.filiereId}
-                      onChange={handleProfileChange}
-                      className="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm"
-                      required
-                    >
-                      <option value="">Select your major</option>
-                      {filieres.map((filiere) => (
-                        <option key={filiere.id} value={filiere.id}>{filiere.name}</option>
-                      ))}
-                    </select>
-                  </div>
-                  
-                  <div>
-                    <label htmlFor="graduationYearId" className="block text-sm font-medium text-gray-700">
-                      Graduation Year <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      id="graduationYearId"
-                      name="graduationYearId"
-                      value={profileForm.graduationYearId}
-                      onChange={handleProfileChange}
-                      className="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm"
-                      required
-                    >
-                      <option value="">Select your graduation year</option>
-                      {academicYears.map((year) => (
-                        <option key={year.id} value={year.id}>{year.year_range}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="flex justify-end">
-              <button
-                type="submit"
-                disabled={isLoading || isLoadingData}
-                className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50"
-              >
-                {isLoading ? 'Saving...' : 'Save Changes'}
-              </button>
-            </div>
-          </form>
-        </div>
-
-        {/* Account Security */}
-        <div className="bg-gradient-to-r from-white to-green-50 rounded-xl shadow-sm p-6 border border-green-100">
-          <h2 className="text-lg font-medium text-gray-900 mb-4">Account Security</h2>
-          
-          {!isChangingPassword ? (
-            <div className="space-y-4">
-              <p className="text-sm text-gray-600">
-                Ensure your account is using a strong password and stays secure
-              </p>
-              <button 
-                type="button"
-                onClick={() => setIsChangingPassword(true)}
-                className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
-              >
-                Change Password
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={handleChangePassword} className="space-y-6">
-              {passwordError && (
-                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
-                  {passwordError}
-                </div>
-              )}
-            
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="currentPassword" className="block text-sm font-medium text-gray-700">
-                    Current Password
-                  </label>
-                  <input
-                    type="password"
-                    id="currentPassword"
-                    name="currentPassword"
-                    value={passwordForm.currentPassword}
-                    onChange={handlePasswordChange}
-                    required
-                    className="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
-                  />
-                </div>
-                <div className="sm:col-span-2 h-0" />
-                <div>
-                  <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700">
-                    New Password
-                  </label>
-                  <input
-                    type="password"
-                    id="newPassword"
-                    name="newPassword"
-                    value={passwordForm.newPassword}
-                    onChange={handlePasswordChange}
-                    required
-                    className="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
-                  />
-                  <p className="mt-1 text-xs text-gray-500">
-                    Password must be at least 6 characters
-                  </p>
-                </div>
-                <div>
-                  <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
-                    Confirm New Password
-                  </label>
-                  <input
-                    type="password"
-                    id="confirmPassword"
-                    name="confirmPassword"
-                    value={passwordForm.confirmPassword}
-                    onChange={handlePasswordChange}
-                    required
-                    className="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
-                  />
-                </div>
-              </div>
-              <div className="flex space-x-3">
-                <button 
-                  type="submit"
-                  disabled={isLoading}
-                  className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
-                >
-                  {isLoading ? 'Updating...' : 'Update Password'}
-                </button>
-                <button 
-                  type="button"
-                  onClick={() => setIsChangingPassword(false)}
-                  className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
-          )}
-        </div>
-
-        {/* Delete Account */}
-        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-          <div className="space-y-4">
-            <div className="sm:flex sm:items-start">
-              <div className="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      <div className="min-h-screen bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          {/* Header */}
+          <div className="bg-white rounded-2xl shadow-sm overflow-hidden mb-8">
+            <div className="relative bg-gradient-to-r from-emerald-500 to-teal-600 px-8 py-10">
+              <div className="absolute inset-0 opacity-10">
+                <svg className="h-full w-full" viewBox="0 0 150 150" preserveAspectRatio="none">
+                  <defs>
+                    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="white" strokeWidth="0.5" />
+                    </pattern>
+                    <linearGradient id="fade" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="white" stopOpacity="0.1" />
+                      <stop offset="100%" stopColor="white" stopOpacity="0.05" />
+                    </linearGradient>
+                  </defs>
+                  <rect x="0" y="0" width="100%" height="100%" fill="url(#grid)" />
+                  <circle cx="20" cy="20" r="40" fill="url(#fade)" />
+                  <circle cx="120" cy="120" r="40" fill="url(#fade)" />
                 </svg>
               </div>
-              <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
-                <h3 className="text-lg leading-6 font-medium text-gray-900">
-                  Delete Account
-                </h3>
-                <div className="mt-2">
-                  <p className="text-sm text-gray-600">
-                    Once you delete your account, all of your data will be permanently removed.
-                    This action cannot be undone.
+              <div className="relative flex items-center justify-between">
+                <div>
+                  <h1 className="text-3xl font-bold text-white">Profile Settings</h1>
+                  <p className="mt-2 text-emerald-50 max-w-2xl">
+                    Manage your personal information, academic details, and account preferences
                   </p>
+                </div>
+                {avatarUrl ? (
+                  <div className="relative h-28 w-28 rounded-full overflow-hidden border-4 border-white shadow-lg">
+                    <Image 
+                      src={avatarUrl}
+                      alt="Profile"
+                      className="object-cover"
+                      fill
+                    />
+                  </div>
+                ) : (
+                  <div className="relative h-28 w-28 rounded-full overflow-hidden border-4 border-white shadow-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-14 w-14" viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Tabs Navigation */}
+            <div className="px-6 py-3 border-b border-gray-200">
+              <div className="flex flex-wrap space-x-6">
+                <a href="#profile" className="px-1 py-3 text-sm font-medium text-emerald-600 border-b-2 border-emerald-600 whitespace-nowrap transition-colors hover:text-emerald-700">
+                  Personal Info
+                </a>
+                <a href="#academics" className="px-1 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-b-2 hover:border-gray-300 whitespace-nowrap transition-colors">
+                  Academic Details
+                </a>
+                <a href="#avatar" className="px-1 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-b-2 hover:border-gray-300 whitespace-nowrap transition-colors">
+                  Profile Picture
+                </a>
+                <a href="#security" className="px-1 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-b-2 hover:border-gray-300 whitespace-nowrap transition-colors">
+                  Security
+                </a>
+                <a href="#account" className="px-1 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-b-2 hover:border-gray-300 whitespace-nowrap transition-colors">
+                  Account
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Success/Error Messages */}
+          {successMessage && (
+            <div className="flex items-center p-4 mb-6 text-green-800 rounded-lg bg-green-50 shadow-sm border border-green-200" role="alert">
+              <svg className="flex-shrink-0 w-5 h-5 mr-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5Zm3.707 8.207-4 4a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L9 10.586l3.293-3.293a1 1 0 0 1 1.414 1.414Z"/>
+              </svg>
+              <span className="font-medium">{successMessage}</span>
+              <button 
+                type="button" 
+                className="ml-auto -mx-1.5 -my-1.5 text-green-500 hover:text-green-800 focus:ring-2 focus:ring-green-400 p-1.5 inline-flex items-center justify-center h-8 w-8 rounded-lg"
+                onClick={() => setSuccessMessage('')}
+              >
+                <span className="sr-only">Close</span>
+                <svg className="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                  <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                </svg>
+              </button>
+            </div>
+          )}
+          
+          {errorMessage && (
+            <div className="flex items-center p-4 mb-6 text-red-800 rounded-lg bg-red-50 shadow-sm border border-red-200" role="alert">
+              <svg className="flex-shrink-0 w-5 h-5 mr-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM10 15a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm1-4a1 1 0 0 1-2 0V6a1 1 0 0 1 2 0v5Z"/>
+              </svg>
+              <span className="font-medium">{errorMessage}</span>
+              <button 
+                type="button" 
+                className="ml-auto -mx-1.5 -my-1.5 text-red-500 hover:text-red-800 focus:ring-2 focus:ring-red-400 p-1.5 inline-flex items-center justify-center h-8 w-8 rounded-lg"
+                onClick={() => setErrorMessage('')}
+              >
+                <span className="sr-only">Close</span>
+                <svg className="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                  <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                </svg>
+              </button>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+            {/* Left Sidebar - Navigation */}
+            <div className="md:col-span-1">
+              <div className="bg-white rounded-lg shadow-sm">
+                <nav className="divide-y divide-gray-100">
+                  <a href="#profile" className="flex items-center px-4 py-3.5 text-sm font-medium text-emerald-600 bg-emerald-50 hover:bg-emerald-100 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-3" viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                    </svg>
+                    Profile Information
+                  </a>
+                  <a href="#academics" className="flex items-center px-4 py-3.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-3" viewBox="0 0 20 20" fill="currentColor">
+                      <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z" />
+                    </svg>
+                    Academic Information
+                  </a>
+                  <a href="#avatar" className="flex items-center px-4 py-3.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-3" viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clipRule="evenodd" />
+                    </svg>
+                    Profile Picture
+                  </a>
+                  <a href="#security" className="flex items-center px-4 py-3.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-3" viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                    </svg>
+                    Security
+                  </a>
+                  <a href="#account" className="flex items-center px-4 py-3.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-3" viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clipRule="evenodd" />
+                    </svg>
+                    Account
+                  </a>
+                </nav>
+              </div>
+              
+              {/* User actions card */}
+              <div className="bg-white rounded-lg shadow-sm p-5 mt-6">
+                <div className="text-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="mx-auto h-10 w-10 text-emerald-500 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
+                  </svg>
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">Need Help?</h3>
+                  <p className="text-sm text-gray-600 mb-4">
+                    Having trouble with your account settings? Our support team is ready to assist you.
+                  </p>
+                  <a href="/dashboard/help" className="w-full flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500">
+                    Contact Support
+                  </a>
                 </div>
               </div>
             </div>
-            <div className="mt-5 sm:mt-4">
-              {!showDeleteConfirmation ? (
-                <button
-                  type="button"
-                  onClick={() => setShowDeleteConfirmation(true)}
-                  className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
-                >
-                  Delete Account
-                </button>
-              ) : (
-                <div className="space-y-4 p-4 border border-red-200 rounded-lg bg-red-50">
-                  <p className="text-sm text-red-600 font-medium">
-                    Please type your email address to confirm account deletion:
-                  </p>
-                  <input
-                    type="email"
-                    value={deleteConfirmText}
-                    onChange={(e) => setDeleteConfirmText(e.target.value)}
-                    placeholder={user?.email}
-                    className="mt-1 focus:ring-red-500 focus:border-red-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
-                  />
-                  <div className="flex space-x-3">
-                    <button
-                      type="button"
-                      onClick={handleDeleteAccount}
-                      disabled={isLoading || deleteConfirmText !== user?.email}
-                      className={`inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white ${
-                        deleteConfirmText === user?.email
-                          ? 'bg-red-600 hover:bg-red-700'
-                          : 'bg-red-300 cursor-not-allowed'
-                      } focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500`}
-                    >
-                      {isLoading ? 'Processing...' : 'Confirm Delete'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowDeleteConfirmation(false);
-                        setDeleteConfirmText('');
-                      }}
-                      className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
-                    >
-                      Cancel
-                    </button>
+
+            {/* Right Content Area - Main Content */}
+            <div className="md:col-span-3 space-y-6">
+              
+              {/* Profile Information Section */}
+              <div id="profile" className="bg-white rounded-lg shadow-sm overflow-hidden">
+                <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                  <div>
+                    <h3 className="text-lg font-medium text-gray-900">Personal Information</h3>
+                    <p className="mt-1 text-sm text-gray-500">Update your name and personal details</p>
+                  </div>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                    Required
+                  </span>
+                </div>
+                <div className="p-6">
+                  <form onSubmit={handleUpdateProfile}>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-1">
+                          First Name
+                        </label>
+                        <input
+                          type="text"
+                          id="firstName"
+                          name="firstName"
+                          value={profileForm.firstName}
+                          onChange={handleProfileChange}
+                          className="shadow-sm focus:ring-emerald-500 focus:border-emerald-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-1">
+                          Last Name
+                        </label>
+                        <input
+                          type="text"
+                          id="lastName"
+                          name="lastName"
+                          value={profileForm.lastName}
+                          onChange={handleProfileChange}
+                          className="shadow-sm focus:ring-emerald-500 focus:border-emerald-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                          required
+                        />
+                      </div>
+                      <div className="md:col-span-2">
+                        <label htmlFor="bio" className="block text-sm font-medium text-gray-700 mb-1">
+                          Bio
+                        </label>
+                        <textarea
+                          id="bio"
+                          name="bio"
+                          rows={3}
+                          value={profileForm.bio}
+                          onChange={handleProfileChange}
+                          className="shadow-sm focus:ring-emerald-500 focus:border-emerald-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                          placeholder="Tell us a bit about yourself"
+                        />
+                        <p className="mt-1 text-xs text-gray-500">
+                          Brief description for your profile. URLs are hyperlinked.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="mt-6 flex justify-end">
+                      <button
+                        type="submit"
+                        disabled={isLoading}
+                        className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      >
+                        {isLoading ? (
+                          <>
+                            <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Saving...
+                          </>
+                        ) : (
+                          'Save Changes'
+                        )}
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+              
+              {/* Academic Information Section */}
+              <div id="academics" className="bg-white rounded-lg shadow-sm overflow-hidden">
+                <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                  <div>
+                    <h3 className="text-lg font-medium text-gray-900">Academic Information</h3>
+                    <p className="mt-1 text-sm text-gray-500">Update your campus, major, and graduation year</p>
+                  </div>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                    Required
+                  </span>
+                </div>
+                <div className="p-6">
+                  {isLoadingData ? (
+                    <div className="py-4 text-center">
+                      <svg className="animate-spin h-8 w-8 text-emerald-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      <p className="mt-2 text-sm text-gray-500">Loading academic information...</p>
+                    </div>
+                  ) : dataError ? (
+                    <div className="py-4 text-center">
+                      <div className="bg-red-50 rounded-lg p-4 border border-red-100">
+                        <p className="text-sm text-red-600">{dataError}</p>
+                        <button
+                          type="button"
+                          onClick={fetchReferenceData}
+                          className="mt-2 inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded text-red-700 bg-red-100 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                        >
+                          Try Again
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleUpdateProfile} className="space-y-6">
+                      <div>
+                        <label htmlFor="campusId" className="block text-sm font-medium text-gray-700 mb-1">
+                          Campus
+                        </label>
+                        <div className="relative">
+                          <select
+                            id="campusId"
+                            name="campusId"
+                            value={profileForm.campusId}
+                            onChange={handleProfileChange}
+                            className="shadow-sm focus:ring-emerald-500 focus:border-emerald-500 block w-full sm:text-sm border-gray-300 rounded-md pl-10 py-2 appearance-none"
+                            required
+                          >
+                            <option value="">Select a campus</option>
+                            {campuses.map((campus) => (
+                              <option key={campus.id} value={campus.id}>
+                                {campus.name}
+                              </option>
+                            ))}
+                          </select>
+                          <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                            </svg>
+                          </div>
+                          <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                              <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                            </svg>
+                          </div>
+                        </div>
+                      </div>
+                      <div>
+                        <label htmlFor="filiereId" className="block text-sm font-medium text-gray-700 mb-1">
+                          Major (Filière)
+                        </label>
+                        <div className="relative">
+                          <select
+                            id="filiereId"
+                            name="filiereId"
+                            value={profileForm.filiereId}
+                            onChange={handleProfileChange}
+                            className="shadow-sm focus:ring-emerald-500 focus:border-emerald-500 block w-full sm:text-sm border-gray-300 rounded-md pl-10 py-2 appearance-none"
+                            required
+                          >
+                            <option value="">Select a major</option>
+                            {filieres.map((filiere) => (
+                              <option key={filiere.id} value={filiere.id}>
+                                {filiere.name}
+                              </option>
+                            ))}
+                          </select>
+                          <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path d="M12 14l9-5-9-5-9 5 9 5z" />
+                              <path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" />
+                            </svg>
+                          </div>
+                          <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                              <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                            </svg>
+                          </div>
+                        </div>
+                      </div>
+                      <div>
+                        <label htmlFor="graduationYearId" className="block text-sm font-medium text-gray-700 mb-1">
+                          Graduation Year
+                        </label>
+                        <div className="relative">
+                          <select
+                            id="graduationYearId"
+                            name="graduationYearId"
+                            value={profileForm.graduationYearId}
+                            onChange={handleProfileChange}
+                            className="shadow-sm focus:ring-emerald-500 focus:border-emerald-500 block w-full sm:text-sm border-gray-300 rounded-md pl-10 py-2 appearance-none"
+                            required
+                          >
+                            <option value="">Select a graduation year</option>
+                            {academicYears.map((year) => (
+                              <option key={year.id} value={year.id}>
+                                {year.year_range}
+                              </option>
+                            ))}
+                          </select>
+                          <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                          </div>
+                          <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                              <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                            </svg>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex justify-end">
+                        <button
+                          type="submit"
+                          disabled={isLoading}
+                          className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                          {isLoading ? 'Saving...' : 'Save Changes'}
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </div>
+              </div>
+              
+              {/* Profile Picture Section */}
+              <div id="avatar" className="bg-white rounded-lg shadow-sm overflow-hidden">
+                <div className="px-6 py-4 border-b border-gray-200">
+                  <h3 className="text-lg font-medium text-gray-900">Profile Picture</h3>
+                  <p className="mt-1 text-sm text-gray-500">Upload a new profile picture or update your existing one</p>
+                </div>
+                <div className="p-6">
+                  <div className="flex flex-col sm:flex-row items-center">
+                    <div className="mb-6 sm:mb-0 sm:mr-8">
+                      <div className="relative h-36 w-36 rounded-full overflow-hidden bg-gray-100 border-2 border-gray-200 shadow-md">
+                        {avatarUrl ? (
+                          <Image 
+                            src={avatarUrl} 
+                            alt="Profile" 
+                            fill
+                            className="object-cover"
+                          />
+                        ) : (
+                          <div className="flex items-center justify-center h-full w-full bg-gray-100 text-gray-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16" viewBox="0 0 20 20" fill="currentColor">
+                              <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                            </svg>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="text-md font-medium text-gray-900 mb-2">Change your profile picture</h4>
+                      <p className="text-sm text-gray-500 mb-4">
+                        Upload a clear photo of yourself to personalize your profile. Recommended size: 400x400 pixels.
+                      </p>
+                      <div className="space-y-4">
+                        <div className="flex flex-wrap gap-3">
+                          <button
+                            type="button"
+                            onClick={() => fileInputRef.current?.click()}
+                            disabled={uploading}
+                            className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                          >
+                            {uploading ? (
+                              <>
+                                <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                                Uploading...
+                              </>
+                            ) : (
+                              <>
+                                <svg xmlns="http://www.w3.org/2000/svg" className="-ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0l-4 4m4-4v12" />
+                                </svg>
+                                Upload New Image
+                              </>
+                            )}
+                          </button>
+                          {avatarUrl && (
+                            <button
+                              type="button"
+                              className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-colors"
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" className="-ml-1 mr-2 h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                              </svg>
+                              Remove
+                            </button>
+                          )}
+                        </div>
+                        
+                        <div className="text-xs text-gray-500">
+                          <p>Supported formats: JPG, PNG, GIF</p>
+                          <p>Maximum file size: 5MB</p>
+                        </div>
+                      </div>
+                      <input
+                        type="file"
+                        ref={fileInputRef}
+                        onChange={uploadAvatar}
+                        accept="image/*"
+                        className="hidden"
+                      />
+                    </div>
                   </div>
                 </div>
-              )}
+              </div>
+              
+              {/* Security Section */}
+              <div id="security" className="bg-white rounded-lg shadow-sm overflow-hidden">
+                <div className="px-6 py-4 border-b border-gray-200">
+                  <h3 className="text-lg font-medium text-gray-900">Security</h3>
+                  <p className="mt-1 text-sm text-gray-500">Manage your password and account security settings</p>
+                </div>
+                <div className="p-6">
+                  {!isChangingPassword ? (
+                    <div className="flex flex-col sm:flex-row items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200">
+                      <div className="mb-4 sm:mb-0">
+                        <div className="flex items-center">
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                          </svg>
+                          <h4 className="text-md font-medium text-gray-900">Password</h4>
+                        </div>
+                        <p className="text-sm text-gray-500 mt-1">
+                          Set a strong password to protect your account. We recommend using a combination of letters, numbers, and special characters.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setIsChangingPassword(true)}
+                        className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-colors"
+                      >
+                        Change Password
+                      </button>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleChangePassword} className="bg-gray-50 rounded-lg border border-gray-200 p-5">
+                      <h4 className="text-md font-medium text-gray-900 mb-4 flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                        Update Password
+                      </h4>
+                      
+                      {passwordError && (
+                        <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-800">
+                          <div className="flex">
+                            <svg className="h-5 w-5 text-red-400 mr-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                            </svg>
+                            {passwordError}
+                          </div>
+                        </div>
+                      )}
+                      
+                      <div className="space-y-4">
+                        <div>
+                          <label htmlFor="currentPassword" className="block text-sm font-medium text-gray-700 mb-1">
+                            Current Password
+                          </label>
+                          <input
+                            type="password"
+                            id="currentPassword"
+                            name="currentPassword"
+                            value={passwordForm.currentPassword}
+                            onChange={handlePasswordChange}
+                            className="shadow-sm focus:ring-emerald-500 focus:border-emerald-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                            required
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700 mb-1">
+                            New Password
+                          </label>
+                          <input
+                            type="password"
+                            id="newPassword"
+                            name="newPassword"
+                            value={passwordForm.newPassword}
+                            onChange={handlePasswordChange}
+                            className="shadow-sm focus:ring-emerald-500 focus:border-emerald-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                            required
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-1">
+                            Confirm New Password
+                          </label>
+                          <input
+                            type="password"
+                            id="confirmPassword"
+                            name="confirmPassword"
+                            value={passwordForm.confirmPassword}
+                            onChange={handlePasswordChange}
+                            className="shadow-sm focus:ring-emerald-500 focus:border-emerald-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                            required
+                          />
+                        </div>
+                      </div>
+                      
+                      <div className="mt-6 flex items-center justify-end space-x-3">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsChangingPassword(false);
+                            setPasswordForm({
+                              currentPassword: '',
+                              newPassword: '',
+                              confirmPassword: '',
+                            });
+                            setPasswordError('');
+                          }}
+                          className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-colors"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={isLoading}
+                          className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                          {isLoading ? (
+                            <>
+                              <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                              </svg>
+                              Updating...
+                            </>
+                          ) : (
+                            'Update Password'
+                          )}
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </div>
+              </div>
+              
+              {/* Account Section */}
+              <div id="account" className="bg-white rounded-lg shadow-sm overflow-hidden">
+                <div className="px-6 py-4 border-b border-gray-200">
+                  <h3 className="text-lg font-medium text-gray-900">Account</h3>
+                  <p className="mt-1 text-sm text-gray-500">View your account details and manage your account settings</p>
+                </div>
+                <div className="p-6 space-y-6">
+                  <div>
+                    <h4 className="text-md font-medium text-gray-900 mb-3">Account Information</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                      <div className="bg-gray-50 p-4 rounded-md">
+                        <div className="flex">
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                          </svg>
+                          <span className="text-gray-500">Email</span>
+                        </div>
+                        <p className="font-medium text-gray-900 mt-1">{user?.email}</p>
+                      </div>
+                      <div className="bg-gray-50 p-4 rounded-md">
+                        <div className="flex">
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
+                          </svg>
+                          <span className="text-gray-500">User ID</span>
+                        </div>
+                        <p className="font-medium text-gray-900 mt-1 truncate">{user?.id}</p>
+                      </div>
+                      <div className="bg-gray-50 p-4 rounded-md">
+                        <div className="flex">
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                          </svg>
+                          <span className="text-gray-500">Created At</span>
+                        </div>
+                        <p className="font-medium text-gray-900 mt-1">
+                          {user?.created_at ? new Date(user.created_at).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric',
+                          }) : 'N/A'}
+                        </p>
+                      </div>
+                      <div className="bg-gray-50 p-4 rounded-md">
+                        <div className="flex">
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                          </svg>
+                          <span className="text-gray-500">Last Sign In</span>
+                        </div>
+                        <p className="font-medium text-gray-900 mt-1">
+                          {user?.last_sign_in_at ? new Date(user.last_sign_in_at).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric',
+                          }) : 'N/A'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="border-t border-gray-200 pt-6">
+                    <h4 className="text-red-600 font-medium mb-3 flex items-center">
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                        <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                      </svg>
+                      Danger Zone
+                    </h4>
+                    <div className="bg-red-50 rounded-lg border border-red-200 p-4">
+                      <p className="text-sm text-red-700 mb-4">
+                        Once you delete your account, all of your data will be permanently removed. This action cannot be undone.
+                      </p>
+                      {!showDeleteConfirmation ? (
+                        <button
+                          type="button"
+                          onClick={() => setShowDeleteConfirmation(true)}
+                          className="inline-flex items-center px-4 py-2 border border-red-300 rounded-md shadow-sm text-sm font-medium text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" className="-ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                          Delete Account
+                        </button>
+                      ) : (
+                        <div className="border border-red-300 rounded-md p-4 bg-white">
+                          <p className="text-sm text-red-800 mb-3">
+                            Please type your email address to confirm deletion: <strong>{user?.email}</strong>
+                          </p>
+                          <input
+                            type="text"
+                            value={deleteConfirmText}
+                            onChange={(e) => setDeleteConfirmText(e.target.value)}
+                            className="shadow-sm focus:ring-red-500 focus:border-red-500 block w-full sm:text-sm border-gray-300 rounded-md mb-3"
+                            placeholder="Enter your email"
+                          />
+                          <div className="flex space-x-3">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowDeleteConfirmation(false);
+                                setDeleteConfirmText('');
+                                setErrorMessage('');
+                              }}
+                              className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-colors"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleDeleteAccount}
+                              disabled={isLoading || deleteConfirmText !== user?.email}
+                              className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            >
+                              {isLoading ? (
+                                <>
+                                  <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                  </svg>
+                                  Processing...
+                                </>
+                              ) : (
+                                'Permanently Delete Account'
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
