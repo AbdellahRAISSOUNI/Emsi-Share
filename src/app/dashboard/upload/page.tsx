@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
@@ -33,6 +33,248 @@ interface ModuleFiliere {
   module_id: string;
   filiere_id: string;
 }
+
+// Field Selection Component
+const FieldSelection = ({ 
+  id, 
+  name, 
+  value, 
+  onChange, 
+  options, 
+  icon, 
+  label, 
+  required = false, 
+  disabled = false,
+  color = "purple"
+}: { 
+  id: string; 
+  name: string; 
+  value: string; 
+  onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void; 
+  options: DropdownOption[]; 
+  icon: React.ReactNode;
+  label: string;
+  required?: boolean;
+  disabled?: boolean;
+  color?: "blue" | "purple" | "orange" | "green";
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+  
+  const colorClasses = {
+    blue: {
+      text: "text-blue-600",
+      bgLight: "bg-blue-50",
+      bg: "bg-blue-500",
+      border: "border-blue-100",
+      icon: "text-blue-500",
+      hover: "hover:border-blue-300",
+      focus: "focus:border-blue-500 focus:ring-blue-500",
+      selected: "bg-blue-50 text-blue-700",
+      highlight: "from-blue-500 to-indigo-600"
+    },
+    purple: {
+      text: "text-purple-600",
+      bgLight: "bg-purple-50",
+      bg: "bg-purple-500",
+      border: "border-purple-100",
+      icon: "text-purple-500",
+      hover: "hover:border-purple-300",
+      focus: "focus:border-purple-500 focus:ring-purple-500",
+      selected: "bg-purple-50 text-purple-700",
+      highlight: "from-purple-500 to-violet-600"
+    },
+    orange: {
+      text: "text-orange-500",
+      bgLight: "bg-orange-50",
+      bg: "bg-orange-500",
+      border: "border-orange-100",
+      icon: "text-orange-500",
+      hover: "hover:border-orange-300",
+      focus: "focus:border-orange-500 focus:ring-orange-500",
+      selected: "bg-orange-50 text-orange-700",
+      highlight: "from-orange-500 to-amber-600"
+    },
+    green: {
+      text: "text-green-600",
+      bgLight: "bg-green-50",
+      bg: "bg-green-500",
+      border: "border-green-100",
+      icon: "text-green-500",
+      hover: "hover:border-green-300",
+      focus: "focus:border-green-500 focus:ring-green-500",
+      selected: "bg-green-50 text-green-700",
+      highlight: "from-green-500 to-emerald-600"
+    }
+  };
+  
+  const selectedOption = options.find(opt => opt.id === value);
+  
+  // Filter options based on search query
+  const filteredOptions = searchQuery.trim() === "" 
+    ? options 
+    : options.filter(opt => 
+        opt.name.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+      
+  // Handle option selection and trigger the original onChange event
+  const handleSelectOption = (optionId: string) => {
+    const syntheticEvent = {
+      target: {
+        name,
+        value: optionId
+      }
+    } as React.ChangeEvent<HTMLSelectElement>;
+    
+    onChange(syntheticEvent);
+    setIsOpen(false);
+    setSearchQuery("");
+  };
+  
+  return (
+    <div className="mb-3">
+      <label htmlFor={id} className="block text-sm font-medium text-gray-700 mb-1.5">
+        {label} {required && <span className="text-red-500">*</span>}
+      </label>
+      
+      <div className="relative" ref={dropdownRef}>
+        <div
+          onClick={() => !disabled && setIsOpen(!isOpen)}
+          className={`w-full flex items-center p-3 border ${colorClasses[color].border} ${isOpen ? 'border-opacity-0' : 'border-opacity-100'} rounded-lg transition-all duration-200 shadow-sm cursor-pointer ${colorClasses[color].hover} ${disabled ? 'bg-gray-50 cursor-not-allowed opacity-70' : 'bg-white'} 
+          ${isOpen ? 'ring-2 ring-offset-0 ' + colorClasses[color].focus.replace('focus:', '') : ''}`}
+        >
+          {selectedOption && (
+            <div className={`absolute h-full w-1.5 left-0 top-0 bottom-0 rounded-l-lg bg-gradient-to-b ${colorClasses[color].highlight} opacity-70`}></div>
+          )}
+          
+          <div className={`flex-shrink-0 mr-2.5 group-hover:scale-110 transition-transform duration-200 ${colorClasses[color].icon}`}>
+            {icon}
+          </div>
+          
+          <div className="flex-grow truncate text-sm text-gray-900">
+            {selectedOption ? (
+              <span className="font-medium">{selectedOption.name}</span>
+            ) : (
+              <span className="text-gray-400">{`Select ${label.toLowerCase()}`}</span>
+            )}
+          </div>
+          
+          <div className="flex-shrink-0 ml-1.5">
+            <svg 
+              className={`h-5 w-5 transition-transform duration-200 ease-in-out ${isOpen ? 'rotate-180 text-blue-500' : 'text-gray-400'}`} 
+              fill="none" 
+              viewBox="0 0 24 24" 
+              stroke="currentColor"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+        
+        {isOpen && (
+          <div 
+            className="absolute z-50 w-full mt-1 bg-white rounded-lg shadow-xl border border-gray-200 overflow-hidden animate-fadeIn"
+            style={{ maxWidth: '100%', minWidth: '250px' }}
+          >
+            <div className="sticky top-0 z-10 bg-white p-2 border-b border-gray-100">
+              <div className="relative">
+                <input
+                  type="text"
+                  className="w-full pl-8 pr-3 py-2 text-sm border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-blue-400"
+                  placeholder={`Search ${label.toLowerCase()}...`}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onClick={(e) => e.stopPropagation()}
+                  autoFocus
+                />
+                <div className="absolute inset-y-0 left-0 flex items-center pl-2.5">
+                  <svg className="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0118 0z" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            
+            <div className="max-h-60 overflow-y-auto pt-1 pb-2">
+              {filteredOptions.length === 0 ? (
+                <div className="px-3 py-3 text-sm text-gray-500 italic text-center">
+                  No matching options found
+                </div>
+              ) : (
+                <>
+                  <div 
+                    className={`px-3 py-2.5 text-sm cursor-pointer hover:bg-gray-50 transition-colors duration-150 ${value === "" ? colorClasses[color].selected : ""}`}
+                    onClick={() => handleSelectOption("")}
+                  >
+                    None
+                  </div>
+                  
+                  {filteredOptions.map((option, index) => (
+                    <div
+                      key={option.id}
+                      className={`px-3 py-2.5 text-sm cursor-pointer transition-colors duration-150 flex items-center 
+                        ${option.id === value 
+                          ? colorClasses[color].selected 
+                          : "hover:bg-gray-50"}`}
+                      onClick={() => handleSelectOption(option.id)}
+                      style={{
+                        animationDelay: `${index * 30}ms`
+                      }}
+                    >
+                      {option.id === value && (
+                        <span className="mr-2 flex-shrink-0">
+                          <svg className={`h-4 w-4 ${colorClasses[color].icon}`} viewBox="0 0 20 20" fill="currentColor">
+                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                          </svg>
+                        </span>
+                      )}
+                      <span className={option.id === value ? "font-medium" : ""}>{option.name}</span>
+                    </div>
+                  ))}
+                </>
+              )}
+            </div>
+            
+            {filteredOptions.length > 5 && (
+              <div className="p-2 border-t border-gray-100 bg-gray-50 text-xs text-gray-500 text-center">
+                {filteredOptions.length} options available
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+      
+      {/* Hidden select for form submission */}
+      <select
+        id={id}
+        name={name}
+        value={value}
+        onChange={onChange}
+        required={required}
+        disabled={disabled}
+        className="sr-only"
+      >
+        <option value="">Select {label.toLowerCase()}</option>
+        {options.map(option => (
+          <option key={option.id} value={option.id}>{option.name}</option>
+        ))}
+      </select>
+    </div>
+  );
+};
 
 export default function UploadPage() {
   const { user } = useAuth();
@@ -388,6 +630,16 @@ export default function UploadPage() {
             opacity: 1;
           }
         }
+        @keyframes fadeIn {
+          from {
+            opacity: 0;
+            transform: translateY(-5px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
         .animate-shine {
           background-size: 200px 100%;
           background-repeat: no-repeat;
@@ -398,6 +650,9 @@ export default function UploadPage() {
         }
         .animate-fade-in {
           animation: fade-in 0.5s ease-in-out;
+        }
+        .animate-fadeIn {
+          animation: fadeIn 0.2s ease-out forwards;
         }
       `}</style>
       <div className="max-w-5xl mx-auto">
@@ -455,7 +710,7 @@ export default function UploadPage() {
             <div className="flex">
               <div className="flex-shrink-0">
                 <svg className="h-5 w-5 text-red-500" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293-1.293a1 1 0 00-1.414-1.414L10 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586l1.293 1.293a1 1 0 001.414 0z" clipRule="evenodd" />
                 </svg>
               </div>
               <div className="ml-3">
@@ -630,10 +885,10 @@ export default function UploadPage() {
           <form onSubmit={handleShowConfirmation} className="p-6 sm:p-8 relative">
             <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-green-200 via-teal-200 to-emerald-200"></div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="md:col-span-2 bg-gradient-to-r from-emerald-50 to-teal-50 p-6 rounded-xl shadow-sm border border-emerald-100 hover:shadow-md transition-all duration-300">
-                <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-                  <div className="p-1.5 rounded-md bg-green-100 text-green-600 mr-3">
-                    <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+              <div className="col-span-1 md:col-span-2 bg-gradient-to-r from-emerald-50 to-teal-50 p-4 rounded-xl shadow-sm border border-emerald-100 hover:shadow-md transition-all duration-300">
+                <h3 className="text-base font-semibold text-gray-800 mb-3 flex items-center">
+                  <div className="p-1.5 rounded-md bg-green-100 text-green-600 mr-2">
+                    <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
                     </svg>
                   </div>
@@ -707,165 +962,190 @@ export default function UploadPage() {
           </div>
 
           {/* Resource Type */}
-              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-xl shadow-sm border border-blue-100 hover:shadow-md transition-all duration-300">
-                <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-                  <div className="p-1.5 rounded-md bg-blue-100 text-blue-600 mr-3">
+              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-5 rounded-xl shadow-sm border border-blue-100 hover:shadow-md transition-all duration-300">
+                <div className="flex items-center mb-4">
+                  <div className="p-2 rounded-md bg-blue-100 text-blue-600 mr-3">
                     <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
                       <path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z" />
                     </svg>
                   </div>
-                  Resource Type
-                </h3>
+                  <h3 className="text-base font-semibold text-gray-800">Resource Type</h3>
+                </div>
                 <div className="space-y-4">
-          <div>
-            <label htmlFor="resourceTypeId" className="block text-sm font-medium text-gray-700 mb-1">
-              Resource Type <span className="text-red-500">*</span>
-            </label>
-            <select
-              id="resourceTypeId"
-              name="resourceTypeId"
-              required
-              value={formData.resourceTypeId}
-              onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 shadow-sm appearance-none bg-white bg-no-repeat bg-right hover:border-blue-300"
-                      style={{ backgroundImage: "url(\"data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e\")", backgroundSize: "1.5em 1.5em", paddingRight: "2.5rem" }}
-            >
-              <option value="">Select resource type</option>
-              {resourceTypes.map(type => (
-                <option key={type.id} value={type.id}>{type.name}</option>
-              ))}
-            </select>
-                  </div>
+          <FieldSelection
+            id="resourceTypeId"
+            name="resourceTypeId"
+            value={formData.resourceTypeId}
+            onChange={handleInputChange}
+            options={resourceTypes}
+            required
+            color="blue"
+            label="Resource Type"
+            icon={
+              <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z" />
+              </svg>
+            }
+          />
                 </div>
           </div>
 
               {/* Academic Info */}
-              <div className="bg-gradient-to-r from-purple-50 to-violet-50 p-6 rounded-xl shadow-sm border border-purple-100 hover:shadow-md transition-all duration-300">
-                <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-                  <div className="p-1.5 rounded-md bg-purple-100 text-purple-600 mr-3">
+              <div className="bg-gradient-to-r from-purple-50 to-violet-50 p-5 rounded-xl shadow-sm border border-purple-100 hover:shadow-md transition-all duration-300">
+                <div className="flex items-center mb-4">
+                  <div className="p-2 rounded-md bg-purple-100 text-purple-600 mr-3">
                     <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
                       <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z" />
                     </svg>
                   </div>
-                  Academic Information
-                </h3>
+                  <h3 className="text-base font-semibold text-gray-800">Academic Information</h3>
+                </div>
                 <div className="space-y-4">
           {/* Filiere (Department) */}
-          <div>
-            <label htmlFor="filiereId" className="block text-sm font-medium text-gray-700 mb-1">
-              Department
-            </label>
-            <select
-              id="filiereId"
-              name="filiereId"
-              value={formData.filiereId}
-              onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 shadow-sm"
-            >
-              <option value="">Select department</option>
-              {filieres.map(filiere => (
-                <option key={filiere.id} value={filiere.id}>{filiere.name}</option>
-              ))}
-            </select>
-          </div>
+          <FieldSelection
+            id="filiereId"
+            name="filiereId"
+            value={formData.filiereId}
+            onChange={handleInputChange}
+            options={filieres}
+            color="purple"
+            label="Filière"
+            icon={
+              <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M3 5a2 2 0 012-2h10a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V5zm11 1H6v8l4-2 4 2V6z" clipRule="evenodd" />
+              </svg>
+            }
+          />
 
           {/* Module (Subject) */}
-          <div>
-            <label htmlFor="moduleId" className="block text-sm font-medium text-gray-700 mb-1">
-              Module
-            </label>
-            <select
-              id="moduleId"
-              name="moduleId"
-              value={formData.moduleId}
-              onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 shadow-sm"
-              disabled={!formData.filiereId}
-            >
-              <option value="">Select module</option>
-              {modules.map(module => (
-                <option key={module.id} value={module.id}>{module.name}</option>
-              ))}
-            </select>
-                  </div>
+          <FieldSelection
+            id="moduleId"
+            name="moduleId"
+            value={formData.moduleId}
+            onChange={handleInputChange}
+            options={modules}
+            disabled={!formData.filiereId}
+            color="purple"
+            label="Module"
+            icon={
+              <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z" />
+              </svg>
+            }
+          />
                 </div>
           </div>
 
               {/* Additional Info */}
-              <div className="bg-gradient-to-r from-orange-50 to-amber-50 p-6 rounded-xl shadow-sm border border-orange-100 hover:shadow-md transition-all duration-300">
-                <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-                  <div className="p-1.5 rounded-md bg-orange-100 text-orange-600 mr-3">
+              <div className="bg-gradient-to-r from-orange-50 to-amber-50 p-5 rounded-xl shadow-sm border border-orange-100 hover:shadow-md transition-all duration-300">
+                <div className="flex items-center mb-4">
+                  <div className="p-2 rounded-md bg-orange-100 text-orange-600 mr-3">
                     <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M5 2a2 2 0 00-2 2v14l3.5-2 3.5 2 3.5-2 3.5 2V4a2 2 0 00-2-2H5zm4.707 3.707a1 1 0 00-1.414-1.414l-3 3a1 1 0 000 1.414l3 3a1 1 0 001.414-1.414L8.414 9H10a3 3 0 013 3v1a1 1 0 102 0v-1a5 5 0 00-5-5H8.414l1.293-1.293z" clipRule="evenodd" />
+                      <path fillRule="evenodd" d="M5 2a2 2 0 00-2 2v14l3.5-2 3.5 2 3.5-2 3.5 2V4a2 2 0 00-2-2H5zm4.707 3.707a1 1 0 00-1.414-1.414l-3 3a1 1 0 000 1.414l3 3a1 1 0 001.414-1.414L9.414 10l1.293-1.293a1 1 0 000-1.414z" clipRule="evenodd" />
                     </svg>
                   </div>
-                  Additional Details
-                </h3>
+                  <h3 className="text-base font-semibold text-gray-800">Additional Details</h3>
+                </div>
                 <div className="space-y-4">
           {/* Semester */}
-          <div>
-            <label htmlFor="semesterId" className="block text-sm font-medium text-gray-700 mb-1">
-              Semester
-            </label>
-            <select
-              id="semesterId"
-              name="semesterId"
-              value={formData.semesterId}
-              onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200 shadow-sm"
-            >
-              <option value="">Select semester</option>
-              {semesters.map(semester => (
-                <option key={semester.id} value={semester.id}>{semester.name}</option>
-              ))}
-            </select>
-          </div>
+          <FieldSelection
+            id="semesterId"
+            name="semesterId"
+            value={formData.semesterId}
+            onChange={handleInputChange}
+            options={semesters}
+            color="orange"
+            label="Semester"
+            icon={
+              <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M5 2a1 1 0 011 1v1h8V3a1 1 0 112 0v1h1a2 2 0 012 2v10a2 2 0 01-2 2H3a2 2 0 01-2-2V6a2 2 0 012-2h1V3a1 1 0 011-1zm2 3a1 1 0 00-1 1v1h8V6a1 1 0 00-1-1H7zm9 5a1 1 0 00-1-1H5a1 1 0 00-1 1v5a1 1 0 001 1h10a1 1 0 001-1v-5z" clipRule="evenodd" />
+              </svg>
+            }
+          />
 
                   <div className="grid grid-cols-2 gap-4">
           {/* Academic Year */}
-          <div>
-            <label htmlFor="academicYearId" className="block text-sm font-medium text-gray-700 mb-1">
-              Academic Year
-            </label>
-            <select
-              id="academicYearId"
-              name="academicYearId"
-              value={formData.academicYearId}
-              onChange={handleInputChange}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200 shadow-sm"
-            >
-                        <option value="">Select year</option>
-              {academicYears.map(year => (
-                <option key={year.id} value={year.id}>{year.name}</option>
-              ))}
-            </select>
-          </div>
+          <FieldSelection
+            id="academicYearId"
+            name="academicYearId"
+            value={formData.academicYearId}
+            onChange={handleInputChange}
+            options={academicYears}
+            color="orange"
+            label="Academic Year"
+            icon={
+              <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z" />
+              </svg>
+            }
+          />
 
           {/* Campus */}
-          <div>
-            <label htmlFor="campusId" className="block text-sm font-medium text-gray-700 mb-1">
-              Campus
-            </label>
-            <select
-              id="campusId"
-              name="campusId"
-              value={formData.campusId}
-              onChange={handleInputChange}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200 shadow-sm"
-            >
-              <option value="">Select campus</option>
-              {campuses.map(campus => (
-                <option key={campus.id} value={campus.id}>{campus.name}</option>
-              ))}
-            </select>
-                    </div>
+          <FieldSelection
+            id="campusId"
+            name="campusId"
+            value={formData.campusId}
+            onChange={handleInputChange}
+            options={campuses}
+            color="orange"
+            label="Campus"
+            icon={
+              <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clipRule="evenodd" />
+              </svg>
+            }
+          />
                   </div>
                 </div>
               </div>
           </div>
 
+          {/* Info Card - Moved here from below */}
+          <div className="mt-6 mb-8 bg-white rounded-xl shadow-sm p-4 border border-blue-100 transition-all duration-200 hover:shadow-md hover:border-blue-200">
+            <div className="flex items-center mb-2">
+              <div className="flex-shrink-0">
+                <div className="rounded-full bg-blue-50 p-2 text-blue-600">
+                  <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M18 10a8 8 0 100-16 8 8 0 000 16zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                  </svg>
+                </div>
+              </div>
+              <h3 className="ml-3 text-sm font-medium text-blue-800">Tips for quality uploads</h3>
+            </div>
+            <div className="ml-9">
+              <div className="text-sm text-gray-600">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
+                  <div className="flex items-center">
+                    <svg className="h-4 w-4 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 011.414-1.414l2 2a1 1 0 010 1.414l-4 4z" clipRule="evenodd" />
+                    </svg>
+                    <span>Provide a clear, descriptive title</span>
+                  </div>
+                  <div className="flex items-center">
+                    <svg className="h-4 w-4 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 011.414-1.414l2 2a1 1 0 010 1.414l-4 4z" clipRule="evenodd" />
+                    </svg>
+                    <span>Add detailed description for better searchability</span>
+                  </div>
+                  <div className="flex items-center">
+                    <svg className="h-4 w-4 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 011.414-1.414l2 2a1 1 0 010 1.414l-4 4z" clipRule="evenodd" />
+                    </svg>
+                    <span>Ensure your Drive link has proper permissions</span>
+                  </div>
+                  <div className="flex items-center">
+                    <svg className="h-4 w-4 text-green-500 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 011.414-1.414l2 2a1 1 0 010 1.414l-4 4z" clipRule="evenodd" />
+                    </svg>
+                    <span>Categorize correctly to help others find your resource</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* Submit Button */}
-            <div className="mt-10">
+          <div className="mt-6">
             <button
               type="submit"
               disabled={isLoading}
@@ -879,53 +1159,9 @@ export default function UploadPage() {
                   Review & Share Resource
                 </span>
             </button>
-              <p className="text-center text-xs text-gray-500 mt-3">By sharing resources, you help fellow students succeed</p>
-            </div>
-          </form>
-        </div>
-        
-        {/* Info Card */}
-        <div className="mt-8 bg-white rounded-xl shadow-md p-6 border border-blue-100 transition-all duration-300 hover:shadow-lg hover:border-blue-200">
-          <div className="flex items-start">
-            <div className="flex-shrink-0 pt-1">
-              <div className="rounded-full bg-blue-100 p-2 text-blue-600">
-                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-                </svg>
-              </div>
-            </div>
-            <div className="ml-4">
-              <h3 className="text-sm font-medium text-blue-800">Tips for quality uploads</h3>
-              <div className="mt-2 text-sm text-gray-600">
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
-                  <li className="flex items-start">
-                    <svg className="h-4 w-4 text-green-500 mt-0.5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                    </svg>
-                    <span>Provide a clear, descriptive title</span>
-                  </li>
-                  <li className="flex items-start">
-                    <svg className="h-4 w-4 text-green-500 mt-0.5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                    </svg>
-                    <span>Add detailed description for better searchability</span>
-                  </li>
-                  <li className="flex items-start">
-                    <svg className="h-4 w-4 text-green-500 mt-0.5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                    </svg>
-                    <span>Ensure your Drive link has proper permissions</span>
-                  </li>
-                  <li className="flex items-start">
-                    <svg className="h-4 w-4 text-green-500 mt-0.5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                    </svg>
-                    <span>Categorize correctly to help others find your resource</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
+            <p className="text-center text-xs text-gray-500 mt-3">By sharing resources, you help fellow students succeed</p>
           </div>
+          </form>
         </div>
       </div>
     </div>
