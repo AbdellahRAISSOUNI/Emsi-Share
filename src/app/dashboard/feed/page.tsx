@@ -68,24 +68,91 @@ type Resource = {
   tags?: string[];
 };
 
+// Additional utility functions for the improved UI
+const Tooltip = ({ children, text }: { children: React.ReactNode, text: string }) => {
+  const [isVisible, setIsVisible] = useState(false);
+  
+  return (
+    <div className="relative inline-block"
+      onMouseEnter={() => setIsVisible(true)}
+      onMouseLeave={() => setIsVisible(false)}
+    >
+      {children}
+      {isVisible && (
+        <div className="absolute z-10 px-2 py-1 text-xs font-medium text-white bg-gray-900 rounded shadow-sm bottom-full left-1/2 transform -translate-x-1/2 -translate-y-1 whitespace-nowrap">
+          {text}
+          <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-900"></div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 export default function FeedPage() {
   const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedFiliere, setSelectedFiliere] = useState("All");
+  const [selectedCampus, setSelectedCampus] = useState("All");
+  const [selectedSemester, setSelectedSemester] = useState("All");
+  const [selectedModule, setSelectedModule] = useState("All");
+  const [moduleSearchQuery, setModuleSearchQuery] = useState("");
+  const [dateRange, setDateRange] = useState<{start: string | null, end: string | null}>({start: null, end: null});
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [savedResources, setSavedResources] = useState<string[]>([]);
   const [resources, setResources] = useState<Resource[]>([]);
   const [resourceTypes, setResourceTypes] = useState<ResourceType[]>([]);
   const [filieres, setFilieres] = useState<Filiere[]>([]);
+  const [campuses, setCampuses] = useState<Campus[]>([]);
+  const [semesters, setSemesters] = useState<Semester[]>([]);
+  const [modules, setModules] = useState<Module[]>([]);
+  const [filteredModules, setFilteredModules] = useState<Module[]>([]);
+  const [modulesByFiliere, setModulesByFiliere] = useState<{[filiereId: string]: string[]}>({});
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<'newest' | 'popular'>('newest');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [resourcesCache, setResourcesCache] = useState<{data: Resource[], timestamp: number} | null>(null);
 
-  // Fetch resources from the database
+  // Load view preference from localStorage
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const savedViewMode = localStorage.getItem('emsi-share-view-mode');
+      if (savedViewMode === 'grid' || savedViewMode === 'list') {
+        setViewMode(savedViewMode);
+      }
+    }
+  }, []);
+  
+  // Save view preference to localStorage
+  const handleViewModeChange = (mode: 'grid' | 'list') => {
+    setViewMode(mode);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('emsi-share-view-mode', mode);
+    }
+  };
+
+  // Filter modules based on search query
+  const searchFilteredModules = moduleSearchQuery ? 
+    filteredModules.filter(module => 
+      module.name.toLowerCase().includes(moduleSearchQuery.toLowerCase())
+    ) : 
+    filteredModules;
+
+  // Fetch resources from the database with caching
   useEffect(() => {
     async function fetchResources() {
       try {
+        // Check if we have cached resources less than 15 minutes old
+        const now = Date.now();
+        if (resourcesCache && (now - resourcesCache.timestamp < 15 * 60 * 1000)) {
+          console.log('Using cached resources');
+          setResources(resourcesCache.data);
+          setIsLoading(false);
+          return;
+        }
+        
         setIsLoading(true);
         setError(null);
         
@@ -106,6 +173,55 @@ export default function FeedPage() {
           
         if (filiereError) throw filiereError;
         setFilieres(filiereData || []);
+        
+        // Fetch campuses
+        const { data: campusData, error: campusError } = await supabase
+          .from('campuses')
+          .select('*')
+          .order('name');
+          
+        if (campusError) throw campusError;
+        setCampuses(campusData || []);
+        
+        // Fetch semesters
+        const { data: semesterData, error: semesterError } = await supabase
+          .from('semesters')
+          .select('*')
+          .order('name');
+          
+        if (semesterError) throw semesterError;
+        setSemesters(semesterData || []);
+        
+        // Fetch modules
+        const { data: moduleData, error: moduleError } = await supabase
+          .from('modules')
+          .select('*')
+          .order('name');
+          
+        if (moduleError) throw moduleError;
+        setModules(moduleData || []);
+        setFilteredModules(moduleData || []);
+        
+        // Fetch module-filiere relationships
+        const { data: moduleFiliereData, error: moduleFiliereError } = await supabase
+          .from('module_filiere')
+          .select('*');
+          
+        if (moduleFiliereError) throw moduleFiliereError;
+        
+        // Create mapping of filiere_id to module_ids
+        if (moduleFiliereData) {
+          const mapping: {[filiereId: string]: string[]} = {};
+          
+          moduleFiliereData.forEach(relation => {
+            if (!mapping[relation.filiere_id]) {
+              mapping[relation.filiere_id] = [];
+            }
+            mapping[relation.filiere_id].push(relation.module_id);
+          });
+          
+          setModulesByFiliere(mapping);
+        }
         
         // Fetch resources with their related data - use a simpler query first
         const { data, error: resourcesError } = await supabase
@@ -324,6 +440,12 @@ export default function FeedPage() {
         }
         
         setResources(enhancedResources);
+        
+        // Cache the resources
+        setResourcesCache({
+          data: enhancedResources,
+          timestamp: Date.now()
+        });
       } catch (err) {
         console.error('Error fetching resources:', err);
         setError('Failed to load resources. Please try again later.');
@@ -334,6 +456,34 @@ export default function FeedPage() {
     
     fetchResources();
   }, [user]);
+
+  // Update filtered modules when filiere changes or search query
+  useEffect(() => {
+    if (selectedFiliere === "All") {
+      // Show all modules if no filiere is selected
+      setFilteredModules(modules);
+    } else {
+      // Get the selected filiere ID
+      const selectedFiliereObj = filieres.find(f => f.name === selectedFiliere);
+      if (selectedFiliereObj && modulesByFiliere[selectedFiliereObj.id]) {
+        // Filter modules that belong to this filiere
+        const moduleIds = modulesByFiliere[selectedFiliereObj.id];
+        const filteredModules = modules.filter(mod => moduleIds.includes(mod.id));
+        setFilteredModules(filteredModules);
+      } else {
+        setFilteredModules([]);
+      }
+    }
+    
+    // Reset selected module if it's not in the filtered list anymore
+    if (selectedModule !== "All" && filteredModules.length > 0 && 
+        !filteredModules.some(m => m.name === selectedModule)) {
+      setSelectedModule("All");
+    }
+    
+    // Reset search query when filiere changes
+    setModuleSearchQuery('');
+  }, [selectedFiliere, modules, filieres, modulesByFiliere]);
 
   // Filter resources based on search query and filters
   const filteredResources = resources.filter(resource => {
@@ -350,7 +500,41 @@ export default function FeedPage() {
       selectedFiliere === "All" ||
       (resource.filiere && resource.filiere.name === selectedFiliere);
     
-    return matchesSearch && matchesCategory && matchesFiliere;
+    const matchesCampus =
+      selectedCampus === "All" ||
+      (resource.campus && resource.campus.name === selectedCampus);
+    
+    const matchesSemester =
+      selectedSemester === "All" ||
+      (resource.semester && resource.semester.name === selectedSemester);
+    
+    const matchesModule =
+      selectedModule === "All" ||
+      (resource.module && resource.module.name === selectedModule);
+    
+    // Date range filtering
+    let matchesDateRange = true;
+    if (dateRange.start || dateRange.end) {
+      const resourceDate = new Date(resource.created_at);
+      
+      if (dateRange.start) {
+        const startDate = new Date(dateRange.start);
+        if (resourceDate < startDate) {
+          matchesDateRange = false;
+        }
+      }
+      
+      if (dateRange.end) {
+        const endDate = new Date(dateRange.end);
+        endDate.setHours(23, 59, 59, 999); // Set to end of day
+        if (resourceDate > endDate) {
+          matchesDateRange = false;
+        }
+      }
+    }
+    
+    return matchesSearch && matchesCategory && matchesFiliere && 
+           matchesCampus && matchesSemester && matchesModule && matchesDateRange;
   });
   
   // Sort resources
@@ -421,19 +605,19 @@ export default function FeedPage() {
   const getResourceTypeColor = (resourceType: string | undefined) => {
     switch(resourceType?.toLowerCase()) {
       case 'cours':
-        return 'from-blue-600 to-blue-700';
+        return 'bg-blue-600';
       case 'td':
-        return 'from-purple-600 to-purple-700';
+        return 'bg-purple-600';
       case 'tp':
-        return 'from-indigo-600 to-indigo-700';
+        return 'bg-indigo-600';
       case 'examen':
-        return 'from-red-600 to-red-700';
+        return 'bg-rose-600';
       case 'projet':
-        return 'from-amber-600 to-amber-700';
+        return 'bg-amber-600';
       case 'notes':
-        return 'from-teal-600 to-teal-700';
+        return 'bg-teal-600';
       default:
-        return 'from-green-600 to-green-700';
+        return 'bg-green-600';
     }
   };
 
@@ -456,13 +640,27 @@ export default function FeedPage() {
       case 'tp':
         return (
           <svg className="h-4 w-4 mr-1" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-            <path fillRule="evenodd" d="M3 4a1 1 0 011-1h4a1 1 0 010 2H6.414l2.293 2.293a1 1 0 01-1.414 1.414L5 6.414V8a1 1 0 01-2 0V4zm9 1a1 1 0 010-2h4a1 1 0 011 1v4a1 1 0 01-2 0V6.414l-2.293 2.293a1 1 0 11-1.414-1.414L13.586 5H12zm-9 7a1 1 0 012 0v1.586l2.293-2.293a1 1 0 111.414 1.414L6.414 15H8a1 1 0 010 2H4a1 1 0 01-1-1v-4zm13-1a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 010-2h1.586l-2.293-2.293a1 1 0 111.414-1.414L15 13.586V12a1 1 0 011-1z" clipRule="evenodd" />
+            <path d="M3 4a1 1 0 011-1h4a1 1 0 010 2H6.414l2.293 2.293a1 1 0 01-1.414 1.414L5 6.414V8a1 1 0 01-2 0V4zm9 1a1 1 0 010-2h4a1 1 0 011 1v4a1 1 0 01-2 0V6.414l-2.293 2.293a1 1 0 11-1.414-1.414L13.586 5H12zm-9 7a1 1 0 012 0v1.586l2.293-2.293a1 1 0 111.414 1.414L6.414 15H8a1 1 0 010 2H4a1 1 0 01-1-1v-4zm13-1a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 010-2h1.586l-2.293-2.293a1 1 0 111.414-1.414L15 13.586V12a1 1 0 011-1z" />
           </svg>
         );
       case 'examen':
         return (
           <svg className="h-4 w-4 mr-1" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-            <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z" />
+            <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+            <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm9.707 5.707a1 1 0 00-1.414-1.414L9 12.586l-1.293-1.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+          </svg>
+        );
+      case 'projet':
+        return (
+          <svg className="h-4 w-4 mr-1" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+            <path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z" />
+          </svg>
+        );
+      case 'notes':
+        return (
+          <svg className="h-4 w-4 mr-1" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z" />
+            <path fillRule="evenodd" d="M2 6a2 2 0 012-2h4a1 1 0 010 2H4v10h10v-4a1 1 0 112 0v4a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" clipRule="evenodd" />
           </svg>
         );
       default:
@@ -474,54 +672,137 @@ export default function FeedPage() {
     }
   };
 
+  // Reset all filters
+  const resetFilters = () => {
+    setSelectedCategory("All");
+    setSelectedFiliere("All");
+    setSelectedCampus("All");
+    setSelectedSemester("All");
+    setSelectedModule("All");
+    setDateRange({start: null, end: null});
+    setSearchQuery("");
+    setSortBy('newest');
+  };
+
+  // Check if any filters are active
+  const hasActiveFilters = () => {
+    return selectedCategory !== "All" || 
+           selectedFiliere !== "All" || 
+           selectedCampus !== "All" || 
+           selectedSemester !== "All" || 
+           selectedModule !== "All" || 
+           dateRange.start !== null || 
+           dateRange.end !== null || 
+           searchQuery !== "";
+  };
+
+  // Function to handle selecting a module from the search results
+  const handleModuleSelect = (moduleName: string) => {
+    setSelectedModule(moduleName);
+    setModuleSearchQuery('');
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-green-100 p-4 sm:p-6 lg:p-8">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Header section with improved styling */}
-        <div className="bg-white rounded-xl shadow-sm p-6 mb-8">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
-            <div>
+        <header className="mb-3">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between">
+            <div className="mb-4 md:mb-0">
               <h1 className="text-3xl font-bold text-gray-900">Resource Feed</h1>
-              <p className="mt-2 text-lg text-gray-600">
-                Discover and share resources with the EMSI community
+              <p className="mt-1 text-gray-500">
+                Discover resources shared by the EMSI community
               </p>
             </div>
             
             <Link 
               href="/dashboard/upload" 
-              className="mt-4 md:mt-0 inline-flex items-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+              className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors"
             >
               <svg className="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clipRule="evenodd" />
               </svg>
-              Add Resource
+              Add New Resource
             </Link>
           </div>
           
           {/* Enhanced search box with animation */}
-          <div className={`relative transition-all duration-200 ease-in-out ${isSearchFocused ? 'scale-105' : ''}`}>
-            <input
-              type="text"
-              className="w-full rounded-xl border border-gray-300 bg-white py-3 pl-12 pr-4 text-gray-700 shadow-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/50"
-              placeholder="Search by title, description or tags..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onFocus={() => setIsSearchFocused(true)}
-              onBlur={() => setIsSearchFocused(false)}
-            />
-            <div className="absolute inset-y-0 left-0 flex items-center pl-4">
-              <svg className={`h-6 w-6 transition-colors duration-200 ${isSearchFocused ? 'text-green-600' : 'text-gray-400'}`} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
-              </svg>
+          <div className="mt-4 relative">
+            <div className={`flex overflow-hidden transition-all duration-200 ease-in-out bg-white rounded-lg shadow-sm border border-gray-300 ${isSearchFocused ? 'border-green-500 ring-2 ring-green-500/20 scale-[1.01]' : ''}`}>
+              <div className="flex-grow flex items-center">
+                <div className="inset-y-0 left-0 flex items-center pl-4">
+                  <svg className={`h-5 w-5 transition-colors duration-200 ${isSearchFocused ? 'text-green-600' : 'text-gray-400'}`} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <input
+                  type="text"
+                  className="w-full py-3 pl-10 pr-4 text-gray-700 bg-transparent focus:outline-none"
+                  placeholder="Search by title, description or tags..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onFocus={() => setIsSearchFocused(true)}
+                  onBlur={() => setIsSearchFocused(false)}
+                />
+              </div>
+              {searchQuery && (
+                <button 
+                  className="px-3 text-gray-400 hover:text-gray-600"
+                  onClick={() => setSearchQuery("")}
+                >
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              )}
+              <button 
+                className={`px-4 py-2 text-sm font-medium flex items-center border-l border-gray-300 ${showAdvancedFilters ? 'bg-green-50 text-green-700' : 'text-gray-700 hover:bg-gray-50'}`}
+                onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+              >
+                <svg className="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                </svg>
+                Filters {hasActiveFilters() && <span className="ml-1 inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Active</span>}
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {/* Filters section */}
+        <div className={`mb-3 bg-white rounded-lg shadow transition-all duration-300 overflow-hidden ${showAdvancedFilters ? 'max-h-[1000px] opacity-100 p-4' : 'max-h-0 opacity-0 p-0'}`}>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4">
+            <h2 className="text-lg font-medium text-gray-900 mb-2 sm:mb-0">Advanced Filters</h2>
+            
+            <div className="flex space-x-4">
+              {hasActiveFilters() && (
+                <button 
+                  onClick={resetFilters}
+                  className="text-sm font-medium text-green-600 hover:text-green-800 flex items-center"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                  Reset filters
+                </button>
+              )}
+              
+              <button 
+                onClick={() => setShowAdvancedFilters(false)}
+                className="text-sm font-medium text-gray-500 hover:text-gray-700 flex items-center"
+              >
+                <svg className="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                Close
+              </button>
             </div>
           </div>
           
-          {/* Advanced filtering options */}
-          <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Resource Type</label>
               <select
-                className="w-full rounded-lg border border-gray-300 bg-white py-2 px-3 text-gray-700 focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
+                className="w-full rounded-md border-gray-300 bg-white py-2 pl-3 pr-10 text-gray-700 focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
               >
@@ -535,7 +816,7 @@ export default function FeedPage() {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Filière</label>
               <select
-                className="w-full rounded-lg border border-gray-300 bg-white py-2 px-3 text-gray-700 focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
+                className="w-full rounded-md border-gray-300 bg-white py-2 pl-3 pr-10 text-gray-700 focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
                 value={selectedFiliere}
                 onChange={(e) => setSelectedFiliere(e.target.value)}
               >
@@ -547,14 +828,97 @@ export default function FeedPage() {
             </div>
             
             <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Campus</label>
+              <select
+                className="w-full rounded-md border-gray-300 bg-white py-2 pl-3 pr-10 text-gray-700 focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
+                value={selectedCampus}
+                onChange={(e) => setSelectedCampus(e.target.value)}
+              >
+                <option value="All">All Campuses</option>
+                {campuses.map(campus => (
+                  <option key={campus.id} value={campus.name}>{campus.name}</option>
+                ))}
+              </select>
+            </div>
+            
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Semester</label>
+              <select
+                className="w-full rounded-md border-gray-300 bg-white py-2 pl-3 pr-10 text-gray-700 focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
+                value={selectedSemester}
+                onChange={(e) => setSelectedSemester(e.target.value)}
+              >
+                <option value="All">All Semesters</option>
+                {semesters.map(semester => (
+                  <option key={semester.id} value={semester.name}>{semester.name}</option>
+                ))}
+              </select>
+            </div>
+            
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Module</label>
+              <div className="relative">
+                <input
+                  type="text"
+                  className="w-full rounded-md border-gray-300 bg-white py-2 pl-3 pr-10 text-gray-700 focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
+                  placeholder="Search or select module..."
+                  value={moduleSearchQuery}
+                  onChange={(e) => setModuleSearchQuery(e.target.value)}
+                />
+                {moduleSearchQuery && (
+                  <button 
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                    onClick={() => setModuleSearchQuery('')}
+                  >
+                    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                )}
+                {moduleSearchQuery && searchFilteredModules.length > 0 && (
+                  <div className="absolute z-10 w-full mt-1 bg-white rounded-md shadow-lg max-h-60 overflow-auto">
+                    <ul className="py-1">
+                      {searchFilteredModules.map(module => (
+                        <li 
+                          key={module.id}
+                          className="px-3 py-2 text-sm text-gray-700 hover:bg-green-50 hover:text-green-700 cursor-pointer"
+                          onClick={() => handleModuleSelect(module.name)}
+                        >
+                          {module.name}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+              
+              <div className="mt-2">
+                <select
+                  className="w-full rounded-md border-gray-300 bg-white py-2 pl-3 pr-10 text-gray-700 focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
+                  value={selectedModule}
+                  onChange={(e) => setSelectedModule(e.target.value)}
+                >
+                  <option value="All">All Modules</option>
+                  {filteredModules.map(module => (
+                    <option key={module.id} value={module.name}>{module.name}</option>
+                  ))}
+                </select>
+              </div>
+              
+              {selectedFiliere !== "All" && filteredModules.length === 0 && (
+                <p className="mt-1 text-xs text-amber-600">No modules available for selected filière</p>
+              )}
+            </div>
+            
+            <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Sort By</label>
-              <div className="flex rounded-lg overflow-hidden border border-gray-300">
+              <div className="flex rounded-md overflow-hidden border border-gray-300">
                 <button
                   className={`flex-1 py-2 px-3 text-sm font-medium ${
                     sortBy === 'newest' 
                       ? 'bg-green-600 text-white' 
-                      : 'bg-white text-gray-700 hover:bg-green-50'
-                  }`}
+                      : 'bg-white text-gray-700 hover:bg-gray-50'
+                  } transition-colors`}
                   onClick={() => setSortBy('newest')}
                 >
                   Newest
@@ -563,8 +927,8 @@ export default function FeedPage() {
                   className={`flex-1 py-2 px-3 text-sm font-medium ${
                     sortBy === 'popular' 
                       ? 'bg-green-600 text-white' 
-                      : 'bg-white text-gray-700 hover:bg-green-50'
-                  }`}
+                      : 'bg-white text-gray-700 hover:bg-gray-50'
+                  } transition-colors`}
                   onClick={() => setSortBy('popular')}
                 >
                   Most Viewed
@@ -572,21 +936,180 @@ export default function FeedPage() {
               </div>
             </div>
           </div>
+          
+          <div className="mb-2">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Date Range</label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">From</label>
+                <input
+                  type="date"
+                  className="w-full rounded-md border-gray-300 bg-white py-2 px-3 text-gray-700 focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
+                  value={dateRange.start || ''}
+                  onChange={(e) => setDateRange({...dateRange, start: e.target.value || null})}
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">To</label>
+                <input
+                  type="date"
+                  className="w-full rounded-md border-gray-300 bg-white py-2 px-3 text-gray-700 focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
+                  value={dateRange.end || ''}
+                  onChange={(e) => setDateRange({...dateRange, end: e.target.value || null})}
+                />
+              </div>
+            </div>
+          </div>
+          
+          <div className="flex flex-wrap items-center mt-4 text-sm text-gray-600">
+            <div className="flex items-center mr-4">
+              <span className="font-medium mr-1">Active filters:</span>
+              {!hasActiveFilters() && <span className="italic text-gray-400">None</span>}
+            </div>
+            
+            {selectedCategory !== "All" && (
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 mr-2 mt-2">
+                Type: {selectedCategory}
+                <button className="ml-1 text-green-600" onClick={() => setSelectedCategory("All")}>
+                  <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </span>
+            )}
+            
+            {selectedFiliere !== "All" && (
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 mr-2 mt-2">
+                Filière: {selectedFiliere}
+                <button className="ml-1 text-blue-600" onClick={() => setSelectedFiliere("All")}>
+                  <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </span>
+            )}
+            
+            {selectedCampus !== "All" && (
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 mr-2 mt-2">
+                Campus: {selectedCampus}
+                <button className="ml-1 text-purple-600" onClick={() => setSelectedCampus("All")}>
+                  <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </span>
+            )}
+            
+            {selectedSemester !== "All" && (
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 mr-2 mt-2">
+                Semester: {selectedSemester}
+                <button className="ml-1 text-amber-600" onClick={() => setSelectedSemester("All")}>
+                  <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </span>
+            )}
+            
+            {selectedModule !== "All" && (
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-800 mr-2 mt-2">
+                Module: {selectedModule}
+                <button className="ml-1 text-teal-600" onClick={() => setSelectedModule("All")}>
+                  <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </span>
+            )}
+            
+            {(dateRange.start || dateRange.end) && (
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-100 text-rose-800 mr-2 mt-2">
+                Date: {dateRange.start ? new Date(dateRange.start).toLocaleDateString() : 'Any'} to {dateRange.end ? new Date(dateRange.end).toLocaleDateString() : 'Any'}
+                <button className="ml-1 text-rose-600" onClick={() => setDateRange({start: null, end: null})}>
+                  <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </span>
+            )}
+            
+            {searchQuery && (
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 mr-2 mt-2">
+                Search: "{searchQuery}"
+                <button className="ml-1 text-indigo-600" onClick={() => setSearchQuery("")}>
+                  <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </span>
+            )}
+          </div>
         </div>
 
-        {/* Loading state */}
+        {/* Loading state with skeleton cards */}
         {isLoading && (
-          <div className="flex justify-center py-12">
-            <svg className="animate-spin h-10 w-10 text-green-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
+          <div className={viewMode === 'grid' 
+            ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" 
+            : "flex flex-col space-y-3"
+          }>
+            {[...Array(6)].map((_, i) => (
+              <div 
+                key={i} 
+                className={`bg-white rounded-lg shadow overflow-hidden flex ${
+                  viewMode === 'grid' ? 'flex-col' : 'flex-row'
+                } border border-gray-100 animate-pulse`}
+              >
+                {/* Resource Type Banner */}
+                <div className={`
+                  bg-gray-200
+                  ${viewMode === 'grid' ? 'h-10 px-4' : 'h-full w-[120px]'}
+                `}>
+                </div>
+                
+                <div className={`p-4 flex-1 flex flex-col ${viewMode === 'list' ? 'min-w-0' : ''}`}>
+                  {/* User info */}
+                  <div className="flex items-center mb-4">
+                    <div className="h-8 w-8 rounded-full bg-gray-200 flex-shrink-0"></div>
+                    <div className="ml-2 overflow-hidden">
+                      <div className="h-4 bg-gray-200 rounded w-24 mb-1"></div>
+                      <div className="h-3 bg-gray-200 rounded w-16"></div>
+                    </div>
+                    <div className="ml-auto w-8 h-8 bg-gray-200 rounded-full"></div>
+                  </div>
+                  
+                  {/* Main content area */}
+                  <div className={`${viewMode === 'list' ? 'flex-1 flex flex-row' : ''}`}>
+                    {/* Resource title and description */}
+                    <div className={`${viewMode === 'list' ? 'flex-1 mr-4' : ''}`}>
+                      <div className="h-6 bg-gray-200 rounded w-full mb-2"></div>
+                      <div className="h-4 bg-gray-200 rounded w-full mb-2"></div>
+                      <div className="h-4 bg-gray-200 rounded w-2/3 mb-4"></div>
+                      
+                      {/* Tags */}
+                      <div className="flex flex-wrap gap-1.5 mb-3">
+                        <div className="h-6 bg-gray-200 rounded w-16"></div>
+                        <div className="h-6 bg-gray-200 rounded w-20"></div>
+                      </div>
+                    </div>
+                    
+                    {/* Action button */}
+                    {viewMode === 'list' ? (
+                      <div className="flex items-center ml-2">
+                        <div className="h-10 bg-gray-200 rounded w-24"></div>
+                      </div>
+                    ) : (
+                      <div className="h-10 bg-gray-200 rounded w-full mt-2"></div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         )}
 
         {/* Error state */}
         {error && !isLoading && (
-          <div className="bg-red-50 border-l-4 border-red-400 p-4 mb-6 rounded-r-lg">
+          <div className="bg-red-50 border-l-4 border-red-400 p-4 mb-3 rounded-r-md">
             <div className="flex">
               <div className="flex-shrink-0">
                 <svg className="h-5 w-5 text-red-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
@@ -600,220 +1123,319 @@ export default function FeedPage() {
           </div>
         )}
 
-        {/* Resource count and active filters */}
+        {/* Resource count with active filters indicators */}
         {!isLoading && !error && (
-          <div className="mb-4 flex flex-wrap items-center justify-between">
+          <div className="mb-3 flex flex-wrap items-center justify-between">
             <p className="text-sm font-medium text-gray-700">
               Showing {sortedResources.length} resources
-              {selectedCategory !== "All" && ` in "${selectedCategory}"`}
-              {selectedFiliere !== "All" && ` for "${selectedFiliere}"`}
-              {searchQuery && ` matching "${searchQuery}"`}
+              {hasActiveFilters() && (
+                <span className="inline-flex items-center ml-2 px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
+                  Filtered
+                </span>
+              )}
             </p>
             
-            {(selectedCategory !== "All" || selectedFiliere !== "All" || searchQuery) && (
-              <button 
-                onClick={() => {
-                  setSelectedCategory("All");
-                  setSelectedFiliere("All");
-                  setSearchQuery("");
-                }}
-                className="text-sm font-medium text-green-600 hover:text-green-800"
-              >
-                Clear filters
-              </button>
-            )}
+            {/* View toggle */}
+            <div className="flex items-center border border-gray-200 rounded-md overflow-hidden">
+              <Tooltip text="Grid view">
+                <button
+                  onClick={() => handleViewModeChange('grid')}
+                  className={`p-2 ${viewMode === 'grid' ? 'bg-green-50 text-green-600' : 'bg-white text-gray-500 hover:bg-gray-50'}`}
+                  aria-label="Grid view"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                  </svg>
+                </button>
+              </Tooltip>
+              <Tooltip text="List view">
+                <button
+                  onClick={() => handleViewModeChange('list')}
+                  className={`p-2 ${viewMode === 'list' ? 'bg-green-50 text-green-600' : 'bg-white text-gray-500 hover:bg-gray-50'}`}
+                  aria-label="List view"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                  </svg>
+                </button>
+              </Tooltip>
+            </div>
           </div>
         )}
 
-        {/* Enhanced Resource List */}
-        {!isLoading && !error && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {sortedResources.length > 0 ? (
-              sortedResources.map(resource => {
-                const typeColor = getResourceTypeColor(resource.resource_type?.name);
-                return (
-                  <div key={resource.id} className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 border border-gray-100 group">
-                    {/* Resource Type Banner with dynamic color */}
-                    <div className={`relative px-4 py-2 bg-gradient-to-r ${typeColor} text-white flex justify-between items-center`}>
+        {/* Empty state */}
+        {!isLoading && !error && sortedResources.length === 0 && (
+          <div className="bg-white rounded-lg shadow p-8 text-center">
+            <div className="mx-auto h-16 w-16 flex items-center justify-center rounded-full bg-gray-100">
+              <svg className="h-8 w-8 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </div>
+            <h3 className="mt-3 text-lg font-medium text-gray-900">No resources found</h3>
+            <p className="mt-2 text-gray-500">Try adjusting your search or filter to find what you're looking for.</p>
+            <div className="mt-6">
+              <button 
+                onClick={resetFilters}
+                className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors mr-3"
+              >
+                Reset filters
+              </button>
+              <Link 
+                href="/dashboard/upload" 
+                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors"
+              >
+                Add a resource
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {/* Resource Grid/List */}
+        {!isLoading && !error && sortedResources.length > 0 && (
+          <div className={viewMode === 'grid' 
+            ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" 
+            : "flex flex-col space-y-3"
+          }>
+            {sortedResources.map((resource) => (
+              <div 
+                key={resource.id} 
+                className={`bg-white rounded-md shadow-sm hover:shadow border border-gray-100 transition-all duration-300 group ${
+                  viewMode === 'grid' ? 'flex flex-col' : 'flex flex-row h-[130px]'
+                }`}
+              >
+                {/* Resource type indicator - enhanced with icon and name */}
+                <div 
+                  className={`
+                    ${getResourceTypeColor(resource.resource_type?.name)} 
+                    text-white
+                    ${viewMode === 'grid' ? 'w-full py-2 rounded-t-md' : 'w-[30px] h-full rounded-l-md flex items-center justify-center'}
+                  `}
+                >
+                  {viewMode === 'grid' ? (
+                    <div className="flex items-center justify-between px-3">
                       <div className="flex items-center">
                         {getResourceTypeIcon(resource.resource_type?.name)}
-                        <span className="font-medium">
+                        <span className="font-medium text-sm ml-1">
                           {resource.resource_type?.name || 'Resource'}
                         </span>
                       </div>
-                      <div className="flex items-center space-x-3">
-                        <div className="flex items-center text-white/90">
-                          <svg className="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <div className="flex items-center space-x-2">
+                        <div className="flex items-center text-white/90 text-xs">
+                          <svg className="h-3.5 w-3.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                           </svg>
                           <span>{resource.views_count || 0}</span>
                         </div>
-                        <div className="flex items-center text-white/90">
-                          <svg className="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <div className="flex items-center text-white/90 text-xs">
+                          <svg className="h-3.5 w-3.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                           </svg>
                           <span>{resource.likes_count || 0}</span>
                         </div>
                       </div>
                     </div>
-                    
-                    <div className="p-4">
-                      {/* User info with improved styling */}
-                      <div className="flex items-center mb-3">
-                        <Link href={`/dashboard/profile/${resource.owner.id}`} className="flex items-center group">
-                          <div className="h-8 w-8 rounded-full overflow-hidden bg-green-100 flex-shrink-0 ring-2 ring-transparent group-hover:ring-green-400 transition-all">
+                  ) : (
+                    <div className="writing-mode-vertical-rl text-xs font-medium whitespace-nowrap rotate-180 flex items-center">
+                      {getResourceTypeIcon(resource.resource_type?.name)}
+                      <span className="mt-2">{resource.resource_type?.name}</span>
+                    </div>
+                  )}
+                </div>
+                
+                <div className={`${viewMode === 'list' ? 'flex-1 flex min-w-0' : 'p-3'}`}>
+                  {viewMode === 'list' && (
+                    <div className="flex flex-col justify-center space-y-0.5 p-3 w-[70px]">
+                      <div className="flex items-center justify-center mb-1">
+                        <Link href={`/dashboard/profile/${resource.owner.id}`} className="group no-underline">
+                          <div className="h-10 w-10 rounded-full overflow-hidden bg-gray-100 flex-shrink-0 border border-white group-hover:border-green-200 transition-colors">
                             <Image 
                               src={getUserAvatar(resource.owner)} 
                               alt={getUserDisplayName(resource.owner)}
                               className="h-full w-full object-cover" 
-                              width={32} 
-                              height={32}
+                              width={40} 
+                              height={40}
                             />
                           </div>
-                          <div className="ml-2 overflow-hidden">
-                            <p className="text-sm font-medium text-gray-900 truncate group-hover:text-green-600 transition-colors">
-                              {getUserDisplayName(resource.owner)}
-                            </p>
-                            <p className="text-xs text-gray-500">
-                              {getTimeElapsed(resource.created_at)}
-                            </p>
-                          </div>
                         </Link>
+                      </div>
+                      <div className="flex space-x-1 items-center mt-1 justify-center">
+                        <div className="flex items-center text-gray-400">
+                          <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                          </svg>
+                          <span className="text-[11px] font-medium ml-0.5">{resource.views_count || 0}</span>
+                        </div>
+                        <div className="flex items-center text-gray-400">
+                          <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                          </svg>
+                          <span className="text-[11px] font-medium ml-0.5">{resource.likes_count || 0}</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  
+                  <div className={`${viewMode === 'list' ? 'flex-1 py-2.5 pr-3' : ''}`}>
+                    <div className="flex justify-between items-start mb-2">
+                      <div className="flex-1 pr-2">
+                        {/* Title - larger and at the top */}
+                        <h3 className="text-base font-semibold text-gray-800 line-clamp-2 mb-1.5">
+                          <a 
+                            href={resource.resource_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="relative inline-block no-underline 
+                              after:absolute after:bottom-0 after:left-0 after:bg-green-500 
+                              after:h-0.5 after:w-0 hover:after:w-full after:transition-all 
+                              after:duration-300 group-hover:text-green-600 transition-colors"
+                          >
+                            {resource.title}
+                          </a>
+                        </h3>
                         
-                        {/* Quick Action Button */}
-                        <button 
-                          className={`ml-auto h-8 w-8 rounded-full flex items-center justify-center transition-colors ${
-                            savedResources.includes(resource.id)
-                              ? 'bg-green-100 text-green-600'
-                              : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
-                          }`}
-                          onClick={() => toggleSaveResource(resource.id)}
-                          aria-label={savedResources.includes(resource.id) ? 'Unsave resource' : 'Save resource'}
-                        >
-                          {savedResources.includes(resource.id) ? (
-                            <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                              <path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z" />
+                        {/* Resource condensed meta-info */}
+                        <div className="flex flex-wrap items-center text-[12px] text-gray-500 mb-1.5">
+                          <span className="flex items-center">
+                            <svg className="h-3.5 w-3.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
-                          ) : (
-                            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                            </svg>
+                            {new Date(resource.created_at).toLocaleDateString('en-US', {
+                              year: 'numeric',
+                              month: 'short', 
+                              day: 'numeric'
+                            })}
+                          </span>
+                          {viewMode === 'list' && (
+                            <span className="flex items-center ml-2">
+                              <svg className="h-3.5 w-3.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                              </svg>
+                              {getTimeElapsed(resource.created_at)}
+                            </span>
                           )}
-                        </button>
-                      </div>
-                      
-                      {/* Resource title and description with improved styling */}
-                      <Link 
-                        href={resource.resource_url} 
-                        target="_blank" 
-                        rel="noopener noreferrer" 
-                        className="block mb-3 group"
-                      >
-                        <h2 className="text-lg font-bold text-gray-900 group-hover:text-green-600 transition-colors">
-                          {resource.title}
-                        </h2>
-                        {resource.description && (
-                          <p className="text-sm text-gray-600 line-clamp-2 group-hover:text-gray-900 transition-colors mt-1">{resource.description}</p>
-                        )}
-                      </Link>
-                      
-                      {/* Key info pills - Always show Campus and Academic Year if available */}
-                      <div className="flex flex-wrap gap-1 mb-3">
-                        {resource.campus && (
-                          <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-amber-50 text-amber-700">
-                            <svg className="h-3 w-3 mr-1" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                              <path fillRule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clipRule="evenodd" />
-                            </svg>
-                            {resource.campus.name}
-                          </span>
-                        )}
+                        </div>
                         
-                        {resource.academicYear && (
-                          <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-indigo-50 text-indigo-700">
-                            <svg className="h-3 w-3 mr-1" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                              <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
-                            </svg>
-                            {resource.academicYear.year_range}
-                          </span>
-                        )}
-                      </div>
-                      
-                      {/* Academic info badges in collapsible section */}
-                      <div className="grid grid-cols-2 gap-1.5 mb-3">
-                        {resource.filiere && (
-                          <div className="bg-blue-50 rounded p-1.5 flex items-start">
-                            <svg className="h-3.5 w-3.5 text-blue-600 mt-0.5 mr-1.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                              <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3z" />
-                            </svg>
-                            <div>
-                              <div className="text-xs font-medium text-blue-800">Filière</div>
-                              <div className="text-xs text-blue-700">{resource.filiere.name}</div>
+                        {/* User profile moved below title */}
+                        <div className="flex items-center mb-1.5">
+                          <Link href={`/dashboard/profile/${resource.owner.id}`} className="flex items-center group no-underline">
+                            <div className="h-6 w-6 rounded-full overflow-hidden bg-gray-100 flex-shrink-0 border border-white group-hover:border-green-200 transition-colors">
+                              <Image 
+                                src={getUserAvatar(resource.owner)} 
+                                alt={getUserDisplayName(resource.owner)}
+                                className="h-full w-full object-cover" 
+                                width={24} 
+                                height={24}
+                              />
+                            </div>
+                            <div className="ml-1.5 overflow-hidden">
+                              <p className="text-[12px] font-medium text-gray-700 truncate group-hover:text-green-600 transition-colors">
+                                {getUserDisplayName(resource.owner)}
+                              </p>
+                            </div>
+                          </Link>
+                          
+                          <div className="flex items-center ml-auto space-x-1.5 text-gray-400">
+                            <div className="flex items-center">
+                              <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                              </svg>
+                              <span className="text-[11px] font-medium ml-0.5">{resource.views_count || 0}</span>
+                            </div>
+                            <div className="flex items-center ml-1">
+                              <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                              </svg>
+                              <span className="text-[11px] font-medium ml-0.5">{resource.likes_count || 0}</span>
                             </div>
                           </div>
-                        )}
+                        </div>
                         
-                        {resource.module && (
-                          <div className="bg-purple-50 rounded p-1.5 flex items-start">
-                            <svg className="h-3.5 w-3.5 text-purple-600 mt-0.5 mr-1.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                              <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z" />
-                            </svg>
-                            <div>
-                              <div className="text-xs font-medium text-purple-800">Module</div>
-                              <div className="text-xs text-purple-700">{resource.module.name}</div>
-                            </div>
-                          </div>
-                        )}
-                        
-                        {resource.semester && (
-                          <div className="bg-teal-50 rounded p-1.5 flex items-start">
-                            <svg className="h-3.5 w-3.5 text-teal-600 mt-0.5 mr-1.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-                            </svg>
-                            <div>
-                              <div className="text-xs font-medium text-teal-800">Semester</div>
-                              <div className="text-xs text-teal-700">{resource.semester.name}</div>
-                            </div>
-                          </div>
-                        )}
+                        {/* Extended metadata - Compact tag format */}
+                        <div className="flex flex-wrap gap-1 mb-1">
+                          {resource.filiere && (
+                            <span className="inline-flex items-center text-[12px] px-1.5 py-0.5 rounded-sm bg-blue-50 text-blue-600 border border-blue-100">
+                              {resource.filiere.name}
+                            </span>
+                          )}
+                          {resource.module && (
+                            <span className="inline-flex items-center text-[12px] px-1.5 py-0.5 rounded-sm bg-purple-50 text-purple-600 border border-purple-100">
+                              {resource.module.name}
+                            </span>
+                          )}
+                          {resource.semester && (
+                            <span className="inline-flex items-center text-[12px] px-1.5 py-0.5 rounded-sm bg-amber-50 text-amber-600 border border-amber-100">
+                              {resource.semester.name}
+                            </span>
+                          )}
+                          {resource.campus && (
+                            <span className="inline-flex items-center text-[12px] px-1.5 py-0.5 rounded-sm bg-teal-50 text-teal-600 border border-teal-100">
+                              {resource.campus.name}
+                            </span>
+                          )}
+                          {resource.academicYear && (
+                            <span className="inline-flex items-center text-[12px] px-1.5 py-0.5 rounded-sm bg-indigo-50 text-indigo-600 border border-indigo-100">
+                              {resource.academicYear.year_range}
+                            </span>
+                          )}
+                        </div>
                       </div>
                       
-                      {/* Call to action button with hover effect */}
-                      <a 
-                        href={resource.resource_url} 
-                        target="_blank" 
+                      {/* Action area */}
+                      <div className="flex flex-col items-end space-y-1.5">
+                        {/* Bookmark Button */}
+                        <Tooltip text={savedResources.includes(resource.id) ? 'Unsave resource' : 'Save resource'}>
+                          <button 
+                            className={`flex-shrink-0 flex items-center justify-center p-1 rounded-full transition-colors ${
+                              savedResources.includes(resource.id)
+                                ? 'bg-green-50 text-green-600 hover:bg-green-100'
+                                : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'
+                            }`}
+                            onClick={() => toggleSaveResource(resource.id)}
+                            aria-label={savedResources.includes(resource.id) ? 'Unsave resource' : 'Save resource'}
+                          >
+                            {savedResources.includes(resource.id) ? (
+                              <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z" />
+                              </svg>
+                            ) : (
+                              <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                              </svg>
+                            )}
+                          </button>
+                        </Tooltip>
+                      </div>
+                    </div>
+                    
+                    {/* View Resource Button - Larger and more prominent */}
+                    <div className={`${viewMode === 'list' ? 'mt-1' : 'mt-0.5'}`}>
+                      <a
+                        href={resource.resource_url}
+                        target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-lg text-sm font-medium text-white bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 shadow-sm transition-all duration-200 transform group-hover:translate-y-0 group-hover:shadow-md"
+                        className={`
+                          inline-flex items-center justify-center text-sm font-medium 
+                          rounded no-underline w-full bg-gradient-to-r from-green-500 to-green-600
+                          text-white hover:from-green-600 hover:to-green-700 
+                          px-3 py-2 transition-all duration-200 shadow-sm
+                        `}
                       >
-                        <svg className="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <svg className="mr-1.5 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                         </svg>
                         Open Resource
                       </a>
                     </div>
                   </div>
-                );
-              })
-            ) : (
-              <div className="bg-white rounded-lg shadow p-6 text-center col-span-2">
-                <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                </svg>
-                <h3 className="mt-2 text-lg font-medium text-gray-900">No resources found</h3>
-                <p className="mt-1 text-gray-600">Try adjusting your search or filter to find what you're looking for.</p>
-                <div className="mt-6">
-                  <Link 
-                    href="/dashboard/upload" 
-                    className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
-                  >
-                    Add the first resource
-                  </Link>
                 </div>
               </div>
-            )}
+            ))}
           </div>
         )}
       </div>
     </div>
   );
-} 
+}
