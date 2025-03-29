@@ -560,7 +560,7 @@ export default function FeedPage() {
           .delete()
           .eq('user_id', user.id)
           .eq('resource_id', resourceId);
-        
+          
         if (error) {
           console.error('Error removing from saved:', error);
           throw error;
@@ -754,15 +754,15 @@ export default function FeedPage() {
                     <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
                   </svg>
                 </div>
-                <input
-                  type="text"
+            <input
+              type="text"
                   className="w-full py-3 pl-10 pr-4 text-gray-700 bg-transparent focus:outline-none"
-                  placeholder="Search by title, description or tags..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onFocus={() => setIsSearchFocused(true)}
-                  onBlur={() => setIsSearchFocused(false)}
-                />
+              placeholder="Search by title, description or tags..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onFocus={() => setIsSearchFocused(true)}
+              onBlur={() => setIsSearchFocused(false)}
+            />
               </div>
               {searchQuery && (
                 <button 
@@ -771,7 +771,7 @@ export default function FeedPage() {
                 >
                   <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
+              </svg>
                 </button>
               )}
               <button 
@@ -976,10 +976,10 @@ export default function FeedPage() {
                   value={dateRange.end || ''}
                   onChange={(e) => setDateRange({...dateRange, end: e.target.value || null})}
                 />
-              </div>
             </div>
           </div>
-          
+        </div>
+
           <div className="flex flex-wrap items-center mt-4 text-sm text-gray-600">
             <div className="flex items-center mr-4">
               <span className="font-medium mr-1">Active filters:</span>
@@ -992,7 +992,7 @@ export default function FeedPage() {
                 <button className="ml-1 text-green-600" onClick={() => setSelectedCategory("All")}>
                   <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
+            </svg>
                 </button>
               </span>
             )}
@@ -1157,7 +1157,7 @@ export default function FeedPage() {
             {/* View toggle */}
             <div className="flex items-center border border-gray-200 rounded-md overflow-hidden">
               <Tooltip text="Grid view">
-                <button
+              <button 
                   onClick={() => handleViewModeChange('grid')}
                   className={`p-2 ${viewMode === 'grid' ? 'bg-green-50 text-green-600' : 'bg-white text-gray-500 hover:bg-gray-50'}`}
                   aria-label="Grid view"
@@ -1165,7 +1165,7 @@ export default function FeedPage() {
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                   </svg>
-                </button>
+              </button>
               </Tooltip>
               <Tooltip text="List view">
                 <button
@@ -1260,8 +1260,8 @@ export default function FeedPage() {
                       <span className="mt-2">{resource.resource_type?.name}</span>
                     </div>
                   )}
-                </div>
-                
+                    </div>
+                    
                 <div className={`${viewMode === 'list' ? 'flex-1 flex min-w-0' : 'p-3'}`}>
                   {viewMode === 'list' && (
                     <div className="flex flex-col justify-center space-y-0.5 p-3 w-[70px]">
@@ -1283,15 +1283,15 @@ export default function FeedPage() {
                           <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                          </svg>
+                            </svg>
                           <span className="text-[11px] font-medium ml-0.5">{resource.views_count || 0}</span>
                         </div>
                         <div className="flex items-center text-gray-400">
                           <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                          </svg>
+                            </svg>
                           <span className="text-[11px] font-medium ml-0.5">{resource.likes_count || 0}</span>
-                        </div>
+                      </div>
                       </div>
                     </div>
                   )}
@@ -1302,15 +1302,15 @@ export default function FeedPage() {
                         {/* Title - larger and at the top */}
                         <h3 className="text-base font-semibold text-gray-800 line-clamp-2 mb-1.5">
                           <a 
-                            href={resource.resource_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                        href={resource.resource_url} 
+                        target="_blank" 
+                        rel="noopener noreferrer" 
                             className="relative inline-block no-underline 
                               after:absolute after:bottom-0 after:left-0 after:bg-green-500 
                               after:h-0.5 after:w-0 hover:after:w-full after:transition-all 
                               after:duration-300 group-hover:text-green-600 transition-colors"
-                          >
-                            {resource.title}
+                      >
+                          {resource.title}
                           </a>
                         </h3>
                         
@@ -1330,12 +1330,12 @@ export default function FeedPage() {
                             <span className="flex items-center ml-2">
                               <svg className="h-3.5 w-3.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                              </svg>
+                            </svg>
                               {getTimeElapsed(resource.created_at)}
-                            </span>
-                          )}
-                        </div>
-                        
+                          </span>
+                        )}
+                      </div>
+                      
                         {/* User profile moved below title */}
                         <div className="flex items-center mb-1.5">
                           <Link href={`/dashboard/profile/${resource.owner.id}`} className="flex items-center group no-underline">
@@ -1352,7 +1352,7 @@ export default function FeedPage() {
                               <p className="text-[12px] font-medium text-gray-700 truncate group-hover:text-green-600 transition-colors">
                                 {getUserDisplayName(resource.owner)}
                               </p>
-                            </div>
+                          </div>
                           </Link>
                           
                           <div className="flex items-center ml-auto space-x-1.5 text-gray-400">
@@ -1360,7 +1360,7 @@ export default function FeedPage() {
                               <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                              </svg>
+                            </svg>
                               <span className="text-[11px] font-medium ml-0.5">{resource.views_count || 0}</span>
                             </div>
                             <div className="flex items-center ml-1">
@@ -1368,7 +1368,7 @@ export default function FeedPage() {
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                               </svg>
                               <span className="text-[11px] font-medium ml-0.5">{resource.likes_count || 0}</span>
-                            </div>
+                          </div>
                           </div>
                         </div>
                         
@@ -1384,7 +1384,7 @@ export default function FeedPage() {
                               {resource.module.name}
                             </span>
                           )}
-                          {resource.semester && (
+                        {resource.semester && (
                             <span className="inline-flex items-center text-[12px] px-1.5 py-0.5 rounded-sm bg-amber-50 text-amber-600 border border-amber-100">
                               {resource.semester.name}
                             </span>
@@ -1399,8 +1399,8 @@ export default function FeedPage() {
                               {resource.academicYear.year_range}
                             </span>
                           )}
-                        </div>
-                      </div>
+                            </div>
+                          </div>
                       
                       {/* Action area */}
                       <div className="flex flex-col items-end space-y-1.5">
@@ -1427,13 +1427,13 @@ export default function FeedPage() {
                           </button>
                         </Tooltip>
                       </div>
-                    </div>
-                    
+                      </div>
+                      
                     {/* View Resource Button - Larger and more prominent */}
                     <div className={`${viewMode === 'list' ? 'mt-1' : 'mt-0.5'}`}>
-                      <a
-                        href={resource.resource_url}
-                        target="_blank"
+                      <a 
+                        href={resource.resource_url} 
+                        target="_blank" 
                         rel="noopener noreferrer"
                         className={`
                           inline-flex items-center justify-center text-sm font-medium 
@@ -1457,4 +1457,4 @@ export default function FeedPage() {
       </div>
     </div>
   );
-}
+} 

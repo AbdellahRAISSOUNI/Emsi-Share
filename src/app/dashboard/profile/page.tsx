@@ -479,25 +479,25 @@ export default function ProfilePage() {
                   <h1 className="text-3xl font-bold text-white">Profile Settings</h1>
                   <p className="mt-2 text-emerald-50 max-w-2xl">
                     Manage your personal information, academic details, and account preferences
-                  </p>
-                </div>
-                {avatarUrl ? (
+          </p>
+        </div>
+              {avatarUrl ? (
                   <div className="relative h-28 w-28 rounded-full overflow-hidden border-4 border-white shadow-lg">
-                    <Image 
-                      src={avatarUrl}
-                      alt="Profile"
-                      className="object-cover"
-                      fill
-                    />
+                <Image 
+                  src={avatarUrl}
+                  alt="Profile"
+                  className="object-cover"
+                  fill
+                />
                   </div>
-                ) : (
+              ) : (
                   <div className="relative h-28 w-28 rounded-full overflow-hidden border-4 border-white shadow-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-14 w-14" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
-                    </svg>
-                  </div>
-                )}
-              </div>
+                    <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                  </svg>
+                </div>
+              )}
+            </div>
             </div>
 
             {/* Tabs Navigation */}
@@ -529,8 +529,8 @@ export default function ProfilePage() {
                 <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5Zm3.707 8.207-4 4a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L9 10.586l3.293-3.293a1 1 0 0 1 1.414 1.414Z"/>
               </svg>
               <span className="font-medium">{successMessage}</span>
-              <button 
-                type="button" 
+              <button
+                type="button"
                 className="ml-auto -mx-1.5 -my-1.5 text-green-500 hover:text-green-800 focus:ring-2 focus:ring-green-400 p-1.5 inline-flex items-center justify-center h-8 w-8 rounded-lg"
                 onClick={() => setSuccessMessage('')}
               >
@@ -612,9 +612,9 @@ export default function ProfilePage() {
                   <a href="/dashboard/help" className="w-full flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500">
                     Contact Support
                   </a>
-                </div>
-              </div>
             </div>
+          </div>
+        </div>
 
             {/* Right Content Area - Main Content */}
             <div className="md:col-span-3 space-y-6">
@@ -622,7 +622,7 @@ export default function ProfilePage() {
               {/* Profile Information Section */}
               <div id="profile" className="bg-white rounded-lg shadow-sm overflow-hidden">
                 <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-                  <div>
+              <div>
                     <h3 className="text-lg font-medium text-gray-900">Personal Information</h3>
                     <p className="mt-1 text-sm text-gray-500">Update your name and personal details</p>
                   </div>
@@ -635,50 +635,50 @@ export default function ProfilePage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
                         <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-1">
-                          First Name
-                        </label>
-                        <input
-                          type="text"
-                          id="firstName"
-                          name="firstName"
-                          value={profileForm.firstName}
-                          onChange={handleProfileChange}
+                  First Name
+                </label>
+                <input
+                  type="text"
+                  id="firstName"
+                  name="firstName"
+                  value={profileForm.firstName}
+                  onChange={handleProfileChange}
                           className="shadow-sm focus:ring-emerald-500 focus:border-emerald-500 block w-full sm:text-sm border-gray-300 rounded-md"
                           required
-                        />
-                      </div>
-                      <div>
+                />
+              </div>
+              <div>
                         <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-1">
-                          Last Name
-                        </label>
-                        <input
-                          type="text"
-                          id="lastName"
-                          name="lastName"
-                          value={profileForm.lastName}
-                          onChange={handleProfileChange}
+                  Last Name
+                </label>
+                <input
+                  type="text"
+                  id="lastName"
+                  name="lastName"
+                  value={profileForm.lastName}
+                  onChange={handleProfileChange}
                           className="shadow-sm focus:ring-emerald-500 focus:border-emerald-500 block w-full sm:text-sm border-gray-300 rounded-md"
                           required
-                        />
-                      </div>
+                />
+              </div>
                       <div className="md:col-span-2">
                         <label htmlFor="bio" className="block text-sm font-medium text-gray-700 mb-1">
-                          Bio
-                        </label>
-                        <textarea
-                          id="bio"
-                          name="bio"
-                          rows={3}
-                          value={profileForm.bio}
-                          onChange={handleProfileChange}
+                  Bio
+                </label>
+                <textarea
+                  id="bio"
+                  name="bio"
+                  rows={3}
+                  value={profileForm.bio}
+                  onChange={handleProfileChange}
                           className="shadow-sm focus:ring-emerald-500 focus:border-emerald-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                          placeholder="Tell us a bit about yourself"
-                        />
+                  placeholder="Tell us a bit about yourself"
+                />
                         <p className="mt-1 text-xs text-gray-500">
                           Brief description for your profile. URLs are hyperlinked.
                         </p>
-                      </div>
-                    </div>
+              </div>
+            </div>
                     <div className="mt-6 flex justify-end">
                       <button
                         type="submit"
@@ -714,14 +714,14 @@ export default function ProfilePage() {
                   </span>
                 </div>
                 <div className="p-6">
-                  {isLoadingData ? (
+              {isLoadingData ? (
                     <div className="py-4 text-center">
                       <svg className="animate-spin h-8 w-8 text-emerald-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                       </svg>
-                      <p className="mt-2 text-sm text-gray-500">Loading academic information...</p>
-                    </div>
+                  <p className="mt-2 text-sm text-gray-500">Loading academic information...</p>
+                </div>
                   ) : dataError ? (
                     <div className="py-4 text-center">
                       <div className="bg-red-50 rounded-lg p-4 border border-red-100">
@@ -734,34 +734,34 @@ export default function ProfilePage() {
                           Try Again
                         </button>
                       </div>
-                    </div>
-                  ) : (
+                </div>
+              ) : (
                     <form onSubmit={handleUpdateProfile} className="space-y-6">
-                      <div>
+                  <div>
                         <label htmlFor="campusId" className="block text-sm font-medium text-gray-700 mb-1">
                           Campus
-                        </label>
+                    </label>
                         <div className="relative">
-                          <select
-                            id="campusId"
-                            name="campusId"
-                            value={profileForm.campusId}
-                            onChange={handleProfileChange}
+                    <select
+                      id="campusId"
+                      name="campusId"
+                      value={profileForm.campusId}
+                      onChange={handleProfileChange}
                             className="shadow-sm focus:ring-emerald-500 focus:border-emerald-500 block w-full sm:text-sm border-gray-300 rounded-md pl-10 py-2 appearance-none"
-                            required
-                          >
+                      required
+                    >
                             <option value="">Select a campus</option>
-                            {campuses.map((campus) => (
+                      {campuses.map((campus) => (
                               <option key={campus.id} value={campus.id}>
                                 {campus.name}
                               </option>
-                            ))}
-                          </select>
+                      ))}
+                    </select>
                           <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                             </svg>
-                          </div>
+                  </div>
                           <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
@@ -769,33 +769,33 @@ export default function ProfilePage() {
                           </div>
                         </div>
                       </div>
-                      <div>
+                  <div>
                         <label htmlFor="filiereId" className="block text-sm font-medium text-gray-700 mb-1">
                           Major (Filière)
-                        </label>
+                    </label>
                         <div className="relative">
-                          <select
-                            id="filiereId"
-                            name="filiereId"
-                            value={profileForm.filiereId}
-                            onChange={handleProfileChange}
+                    <select
+                      id="filiereId"
+                      name="filiereId"
+                      value={profileForm.filiereId}
+                      onChange={handleProfileChange}
                             className="shadow-sm focus:ring-emerald-500 focus:border-emerald-500 block w-full sm:text-sm border-gray-300 rounded-md pl-10 py-2 appearance-none"
-                            required
-                          >
+                      required
+                    >
                             <option value="">Select a major</option>
-                            {filieres.map((filiere) => (
+                      {filieres.map((filiere) => (
                               <option key={filiere.id} value={filiere.id}>
                                 {filiere.name}
                               </option>
-                            ))}
-                          </select>
+                      ))}
+                    </select>
                           <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path d="M12 14l9-5-9-5-9 5 9 5z" />
                               <path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" />
                             </svg>
-                          </div>
+                  </div>
                           <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
@@ -803,52 +803,52 @@ export default function ProfilePage() {
                           </div>
                         </div>
                       </div>
-                      <div>
+                  <div>
                         <label htmlFor="graduationYearId" className="block text-sm font-medium text-gray-700 mb-1">
                           Graduation Year
-                        </label>
+                    </label>
                         <div className="relative">
-                          <select
-                            id="graduationYearId"
-                            name="graduationYearId"
-                            value={profileForm.graduationYearId}
-                            onChange={handleProfileChange}
+                    <select
+                      id="graduationYearId"
+                      name="graduationYearId"
+                      value={profileForm.graduationYearId}
+                      onChange={handleProfileChange}
                             className="shadow-sm focus:ring-emerald-500 focus:border-emerald-500 block w-full sm:text-sm border-gray-300 rounded-md pl-10 py-2 appearance-none"
-                            required
-                          >
+                      required
+                    >
                             <option value="">Select a graduation year</option>
-                            {academicYears.map((year) => (
+                      {academicYears.map((year) => (
                               <option key={year.id} value={year.id}>
                                 {year.year_range}
                               </option>
-                            ))}
-                          </select>
+                      ))}
+                    </select>
                           <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
-                          </div>
+                  </div>
                           <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
                             </svg>
-                          </div>
-                        </div>
+                </div>
+            </div>
                       </div>
-                      <div className="flex justify-end">
-                        <button
-                          type="submit"
+            <div className="flex justify-end">
+              <button
+                type="submit"
                           disabled={isLoading}
                           className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                        >
-                          {isLoading ? 'Saving...' : 'Save Changes'}
-                        </button>
-                      </div>
-                    </form>
+              >
+                {isLoading ? 'Saving...' : 'Save Changes'}
+              </button>
+            </div>
+          </form>
                   )}
                 </div>
-              </div>
-              
+        </div>
+
               {/* Profile Picture Section */}
               <div id="avatar" className="bg-white rounded-lg shadow-sm overflow-hidden">
                 <div className="px-6 py-4 border-b border-gray-200">
@@ -942,7 +942,7 @@ export default function ProfilePage() {
                   <p className="mt-1 text-sm text-gray-500">Manage your password and account security settings</p>
                 </div>
                 <div className="p-6">
-                  {!isChangingPassword ? (
+          {!isChangingPassword ? (
                     <div className="flex flex-col sm:flex-row items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200">
                       <div className="mb-4 sm:mb-0">
                         <div className="flex items-center">
@@ -955,15 +955,15 @@ export default function ProfilePage() {
                           Set a strong password to protect your account. We recommend using a combination of letters, numbers, and special characters.
                         </p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setIsChangingPassword(true)}
+              <button 
+                type="button"
+                onClick={() => setIsChangingPassword(true)}
                         className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-colors"
-                      >
-                        Change Password
-                      </button>
-                    </div>
-                  ) : (
+              >
+                Change Password
+              </button>
+            </div>
+          ) : (
                     <form onSubmit={handleChangePassword} className="bg-gray-50 rounded-lg border border-gray-200 p-5">
                       <h4 className="text-md font-medium text-gray-900 mb-4 flex items-center">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -972,64 +972,64 @@ export default function ProfilePage() {
                         Update Password
                       </h4>
                       
-                      {passwordError && (
+              {passwordError && (
                         <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-800">
                           <div className="flex">
                             <svg className="h-5 w-5 text-red-400 mr-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                               <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                             </svg>
-                            {passwordError}
+                  {passwordError}
                           </div>
-                        </div>
-                      )}
-                      
+                </div>
+              )}
+            
                       <div className="space-y-4">
-                        <div>
+                <div>
                           <label htmlFor="currentPassword" className="block text-sm font-medium text-gray-700 mb-1">
-                            Current Password
-                          </label>
-                          <input
-                            type="password"
-                            id="currentPassword"
-                            name="currentPassword"
-                            value={passwordForm.currentPassword}
-                            onChange={handlePasswordChange}
+                    Current Password
+                  </label>
+                  <input
+                    type="password"
+                    id="currentPassword"
+                    name="currentPassword"
+                    value={passwordForm.currentPassword}
+                    onChange={handlePasswordChange}
                             className="shadow-sm focus:ring-emerald-500 focus:border-emerald-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                            required
-                          />
-                        </div>
-                        <div>
+                    required
+                  />
+                </div>
+                <div>
                           <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700 mb-1">
-                            New Password
-                          </label>
-                          <input
-                            type="password"
-                            id="newPassword"
-                            name="newPassword"
-                            value={passwordForm.newPassword}
-                            onChange={handlePasswordChange}
+                    New Password
+                  </label>
+                  <input
+                    type="password"
+                    id="newPassword"
+                    name="newPassword"
+                    value={passwordForm.newPassword}
+                    onChange={handlePasswordChange}
                             className="shadow-sm focus:ring-emerald-500 focus:border-emerald-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                            required
-                          />
-                        </div>
-                        <div>
+                    required
+                  />
+                </div>
+                <div>
                           <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-1">
-                            Confirm New Password
-                          </label>
-                          <input
-                            type="password"
-                            id="confirmPassword"
-                            name="confirmPassword"
-                            value={passwordForm.confirmPassword}
-                            onChange={handlePasswordChange}
+                    Confirm New Password
+                  </label>
+                  <input
+                    type="password"
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    value={passwordForm.confirmPassword}
+                    onChange={handlePasswordChange}
                             className="shadow-sm focus:ring-emerald-500 focus:border-emerald-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                            required
-                          />
-                        </div>
-                      </div>
+                    required
+                  />
+                </div>
+              </div>
                       
                       <div className="mt-6 flex items-center justify-end space-x-3">
-                        <button
+                <button 
                           type="button"
                           onClick={() => {
                             setIsChangingPassword(false);
@@ -1043,8 +1043,8 @@ export default function ProfilePage() {
                           className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-colors"
                         >
                           Cancel
-                        </button>
-                        <button
+                </button>
+                <button 
                           type="submit"
                           disabled={isLoading}
                           className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
@@ -1060,13 +1060,13 @@ export default function ProfilePage() {
                           ) : (
                             'Update Password'
                           )}
-                        </button>
-                      </div>
-                    </form>
-                  )}
-                </div>
+                </button>
               </div>
-              
+            </form>
+          )}
+                </div>
+        </div>
+
               {/* Account Section */}
               <div id="account" className="bg-white rounded-lg shadow-sm overflow-hidden">
                 <div className="px-6 py-4 border-b border-gray-200">
@@ -1081,9 +1081,9 @@ export default function ProfilePage() {
                         <div className="flex">
                           <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                          </svg>
+                </svg>
                           <span className="text-gray-500">Email</span>
-                        </div>
+              </div>
                         <p className="font-medium text-gray-900 mt-1">{user?.email}</p>
                       </div>
                       <div className="bg-gray-50 p-4 rounded-md">
@@ -1108,15 +1108,15 @@ export default function ProfilePage() {
                             month: 'long',
                             day: 'numeric',
                           }) : 'N/A'}
-                        </p>
-                      </div>
+                  </p>
+                </div>
                       <div className="bg-gray-50 p-4 rounded-md">
                         <div className="flex">
                           <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                           </svg>
                           <span className="text-gray-500">Last Sign In</span>
-                        </div>
+              </div>
                         <p className="font-medium text-gray-900 mt-1">
                           {user?.last_sign_in_at ? new Date(user.last_sign_in_at).toLocaleDateString('en-US', {
                             year: 'numeric',
@@ -1124,7 +1124,7 @@ export default function ProfilePage() {
                             day: 'numeric',
                           }) : 'N/A'}
                         </p>
-                      </div>
+            </div>
                     </div>
                   </div>
                   
@@ -1139,41 +1139,41 @@ export default function ProfilePage() {
                       <p className="text-sm text-red-700 mb-4">
                         Once you delete your account, all of your data will be permanently removed. This action cannot be undone.
                       </p>
-                      {!showDeleteConfirmation ? (
-                        <button
-                          type="button"
-                          onClick={() => setShowDeleteConfirmation(true)}
+              {!showDeleteConfirmation ? (
+                <button
+                  type="button"
+                  onClick={() => setShowDeleteConfirmation(true)}
                           className="inline-flex items-center px-4 py-2 border border-red-300 rounded-md shadow-sm text-sm font-medium text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"
-                        >
+                >
                           <svg xmlns="http://www.w3.org/2000/svg" className="-ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                           </svg>
-                          Delete Account
-                        </button>
-                      ) : (
+                  Delete Account
+                </button>
+              ) : (
                         <div className="border border-red-300 rounded-md p-4 bg-white">
                           <p className="text-sm text-red-800 mb-3">
                             Please type your email address to confirm deletion: <strong>{user?.email}</strong>
-                          </p>
-                          <input
+                  </p>
+                  <input
                             type="text"
-                            value={deleteConfirmText}
-                            onChange={(e) => setDeleteConfirmText(e.target.value)}
+                    value={deleteConfirmText}
+                    onChange={(e) => setDeleteConfirmText(e.target.value)}
                             className="shadow-sm focus:ring-red-500 focus:border-red-500 block w-full sm:text-sm border-gray-300 rounded-md mb-3"
                             placeholder="Enter your email"
-                          />
-                          <div className="flex space-x-3">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setShowDeleteConfirmation(false);
-                                setDeleteConfirmText('');
+                  />
+                  <div className="flex space-x-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowDeleteConfirmation(false);
+                        setDeleteConfirmText('');
                                 setErrorMessage('');
-                              }}
+                      }}
                               className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-colors"
-                            >
-                              Cancel
-                            </button>
+                    >
+                      Cancel
+                    </button>
                             <button
                               type="button"
                               onClick={handleDeleteAccount}
@@ -1191,10 +1191,10 @@ export default function ProfilePage() {
                               ) : (
                                 'Permanently Delete Account'
                               )}
-                            </button>
-                          </div>
-                        </div>
-                      )}
+                    </button>
+                  </div>
+                </div>
+              )}
                     </div>
                   </div>
                 </div>

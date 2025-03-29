@@ -973,10 +973,10 @@ export default function UploadPage() {
                 </div>
                 <div className="space-y-4">
           <FieldSelection
-            id="resourceTypeId"
-            name="resourceTypeId"
-            value={formData.resourceTypeId}
-            onChange={handleInputChange}
+              id="resourceTypeId"
+              name="resourceTypeId"
+              value={formData.resourceTypeId}
+              onChange={handleInputChange}
             options={resourceTypes}
             required
             color="blue"
@@ -1003,10 +1003,10 @@ export default function UploadPage() {
                 <div className="space-y-4">
           {/* Filiere (Department) */}
           <FieldSelection
-            id="filiereId"
-            name="filiereId"
-            value={formData.filiereId}
-            onChange={handleInputChange}
+              id="filiereId"
+              name="filiereId"
+              value={formData.filiereId}
+              onChange={handleInputChange}
             options={filieres}
             color="purple"
             label="Filière"
@@ -1019,12 +1019,12 @@ export default function UploadPage() {
 
           {/* Module (Subject) */}
           <FieldSelection
-            id="moduleId"
-            name="moduleId"
-            value={formData.moduleId}
-            onChange={handleInputChange}
+              id="moduleId"
+              name="moduleId"
+              value={formData.moduleId}
+              onChange={handleInputChange}
             options={modules}
-            disabled={!formData.filiereId}
+              disabled={!formData.filiereId}
             color="purple"
             label="Module"
             icon={
@@ -1049,10 +1049,10 @@ export default function UploadPage() {
                 <div className="space-y-4">
           {/* Semester */}
           <FieldSelection
-            id="semesterId"
-            name="semesterId"
-            value={formData.semesterId}
-            onChange={handleInputChange}
+              id="semesterId"
+              name="semesterId"
+              value={formData.semesterId}
+              onChange={handleInputChange}
             options={semesters}
             color="orange"
             label="Semester"
@@ -1066,10 +1066,10 @@ export default function UploadPage() {
                   <div className="grid grid-cols-2 gap-4">
           {/* Academic Year */}
           <FieldSelection
-            id="academicYearId"
-            name="academicYearId"
-            value={formData.academicYearId}
-            onChange={handleInputChange}
+              id="academicYearId"
+              name="academicYearId"
+              value={formData.academicYearId}
+              onChange={handleInputChange}
             options={academicYears}
             color="orange"
             label="Academic Year"
@@ -1082,10 +1082,10 @@ export default function UploadPage() {
 
           {/* Campus */}
           <FieldSelection
-            id="campusId"
-            name="campusId"
-            value={formData.campusId}
-            onChange={handleInputChange}
+              id="campusId"
+              name="campusId"
+              value={formData.campusId}
+              onChange={handleInputChange}
             options={campuses}
             color="orange"
             label="Campus"
@@ -1138,10 +1138,10 @@ export default function UploadPage() {
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 011.414-1.414l2 2a1 1 0 010 1.414l-4 4z" clipRule="evenodd" />
                     </svg>
                     <span>Categorize correctly to help others find your resource</span>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
           </div>
 
           {/* Submit Button */}
@@ -1159,8 +1159,8 @@ export default function UploadPage() {
                   Review & Share Resource
                 </span>
             </button>
-            <p className="text-center text-xs text-gray-500 mt-3">By sharing resources, you help fellow students succeed</p>
-          </div>
+              <p className="text-center text-xs text-gray-500 mt-3">By sharing resources, you help fellow students succeed</p>
+            </div>
           </form>
         </div>
       </div>

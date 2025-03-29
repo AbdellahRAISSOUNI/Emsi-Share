@@ -129,11 +129,11 @@ export default function UsersPage() {
       const query = searchQuery.toLowerCase();
       result = result.filter(user => {
         const displayName = getUserDisplayName(user).toLowerCase();
-        return displayName.includes(query) || 
-               (user.bio && user.bio.toLowerCase().includes(query)) ||
-               (user.campus?.name && user.campus.name.toLowerCase().includes(query)) ||
-               (user.filiere?.name && user.filiere.name.toLowerCase().includes(query));
-      });
+    return displayName.includes(query) || 
+           (user.bio && user.bio.toLowerCase().includes(query)) ||
+           (user.campus?.name && user.campus.name.toLowerCase().includes(query)) ||
+           (user.filiere?.name && user.filiere.name.toLowerCase().includes(query));
+  });
     }
     
     // Apply campus filter
@@ -273,16 +273,16 @@ export default function UsersPage() {
                 {/* Dropdown filters */}
                 <div className="w-full md:w-48">
                   <div className="relative">
-                    <select
+                  <select
                       className="block w-full bg-white border border-gray-300 rounded-lg py-2.5 pl-3 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 appearance-none transition-all duration-200"
-                      value={campusFilter || ''}
-                      onChange={(e) => setCampusFilter(e.target.value || null)}
-                    >
-                      <option value="">All Campuses</option>
-                      {campuses.map(campus => (
-                        <option key={campus.id} value={campus.id}>{campus.name}</option>
-                      ))}
-                    </select>
+                    value={campusFilter || ''}
+                    onChange={(e) => setCampusFilter(e.target.value || null)}
+                  >
+                    <option value="">All Campuses</option>
+                    {campuses.map(campus => (
+                      <option key={campus.id} value={campus.id}>{campus.name}</option>
+                    ))}
+                  </select>
                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
                       <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -293,16 +293,16 @@ export default function UsersPage() {
                 
                 <div className="w-full md:w-48">
                   <div className="relative">
-                    <select
+                  <select
                       className="block w-full bg-white border border-gray-300 rounded-lg py-2.5 pl-3 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 appearance-none transition-all duration-200"
-                      value={filiereFilter || ''}
-                      onChange={(e) => setFiliereFilter(e.target.value || null)}
-                    >
-                      <option value="">All Filières</option>
-                      {filieres.map(filiere => (
-                        <option key={filiere.id} value={filiere.id}>{filiere.name}</option>
-                      ))}
-                    </select>
+                    value={filiereFilter || ''}
+                    onChange={(e) => setFiliereFilter(e.target.value || null)}
+                  >
+                    <option value="">All Filières</option>
+                    {filieres.map(filiere => (
+                      <option key={filiere.id} value={filiere.id}>{filiere.name}</option>
+                    ))}
+                  </select>
                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
                       <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -431,7 +431,7 @@ export default function UsersPage() {
                           <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clipRule="evenodd" />
                         </svg>
                         <span>
-                          {user.resource_count} {user.resource_count === 1 ? 'resource' : 'resources'} shared
+                        {user.resource_count} {user.resource_count === 1 ? 'resource' : 'resources'} shared
                         </span>
                       </div>
                       <div className="text-xs font-medium text-green-600 group-hover:translate-x-0.5 transition-transform duration-300">
