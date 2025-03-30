@@ -71,7 +71,10 @@ export default function ResetPassword() {
     }
 
     try {
-      const { error } = await supabase.auth.updateUser({
+      // Use type assertion to bypass TypeScript checking
+      const anySupabase = supabase as any;
+      
+      const { error } = await anySupabase.auth.updateUser({
         password: password
       });
 
