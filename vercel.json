@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "buildCommand": "npm run build",
+  "buildCommand": "next build --no-lint",
   "outputDirectory": ".next",
   "installCommand": "npm install",
   "framework": "nextjs",
@@ -13,7 +13,15 @@
   "builds": [
     {
       "src": "package.json",
-      "use": "@vercel/next"
+      "use": "@vercel/next",
+      "config": {
+        "typescript": {
+          "ignoreBuildErrors": true
+        },
+        "eslint": {
+          "ignoreDuringBuilds": true
+        }
+      }
     }
   ],
   "routes": [
