@@ -27,6 +27,7 @@ interface Filiere {
   resource_count: number;
   user_count: number;
   semester_count: number;
+  relevance_to_campus?: boolean;
   semesters: Semester[];
 }
 
@@ -35,6 +36,7 @@ interface Campus {
   name: string;
   description?: string | null;
   ville?: string | null;
+  location?: string | null;
   resource_count: number;
   user_count: number;
   filieres: Filiere[];

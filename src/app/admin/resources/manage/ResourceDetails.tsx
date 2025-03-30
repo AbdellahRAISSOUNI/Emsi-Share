@@ -25,8 +25,8 @@ interface Resource {
   views_count: number;
   created_at: string;
   updated_at: string;
-  owner_id: string;
-  owner: Owner;
+  owner_id: string | null;
+  owner: Owner | null;
   resource_type: ResourceType | null;
 }
 
