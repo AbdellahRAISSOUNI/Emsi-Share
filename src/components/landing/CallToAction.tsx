@@ -57,18 +57,18 @@ const CallToAction = () => {
     {
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
       ),
-      text: "No credit card required"
+      text: "100% Free. Forever."
     },
     {
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
         </svg>
       ),
-      text: "Free tier available"
+      text: "Community-driven platform"
     }
   ];
 
@@ -89,16 +89,47 @@ const CallToAction = () => {
     visible: { opacity: 1, y: 0 }
   };
 
+  // Cards for the collaboration section
+  const collaborationCards = [
+    {
+      title: "Open Source",
+      description: "Contribute to our codebase and help shape the future of file sharing",
+      icon: (
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+        </svg>
+      )
+    },
+    {
+      title: "Joint Projects",
+      description: "Have an idea? Let's build something amazing together",
+      icon: (
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+        </svg>
+      )
+    },
+    {
+      title: "Business Solutions",
+      description: "Looking for custom integrations? Reach out for collaborations",
+      icon: (
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+      )
+    },
+  ];
+
   return (
     <section
       ref={sectionRef}
       id="cta"
       className="py-16 md:py-24 relative overflow-hidden"
     >
-      {/* Background elements */}
+      {/* Animated background elements */}
       <div className="absolute inset-0 bg-grid-pattern opacity-5 z-0"></div>
       
-      {/* Animated glowing orbs with parallax */}
+      {/* Animated blobs with parallax */}
       <motion.div style={{ y: y1, opacity, scale }} className="absolute inset-0 z-0">
         <motion.div
           animate={{
@@ -127,20 +158,6 @@ const CallToAction = () => {
           }}
           className="absolute left-0 bottom-0 w-[600px] h-[600px] bg-emerald-400/30 rounded-full opacity-20 transform -translate-x-1/3 translate-y-1/3 blur-3xl"
         />
-        
-        <motion.div
-          animate={{
-            x: [0, 20, 0],
-            y: [0, 20, 0],
-            scale: [1, 1.05, 1],
-          }}
-          transition={{
-            duration: 18,
-            repeat: Infinity,
-            repeatType: "reverse",
-          }}
-          className="absolute top-1/3 left-1/3 w-[400px] h-[400px] bg-blue-200/10 rounded-full opacity-30 blur-3xl"
-        />
       </motion.div>
       
       <div className="max-w-7xl mx-auto px-6 md:px-8 relative z-10">
@@ -149,10 +166,10 @@ const CallToAction = () => {
           initial="hidden"
           animate={inView ? "visible" : "hidden"}
           variants={containerVariants}
-          className="flex flex-col lg:flex-row gap-16 items-center"
+          className="flex flex-col gap-16 items-center"
         >
-          {/* Left side - Content */}
-          <div className="lg:w-1/2">
+          {/* Main Call-to-Action Section */}
+          <div className="w-full max-w-5xl mx-auto text-center">
             <motion.div 
               variants={itemVariants}
               className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-gradient-to-r from-green-100 to-emerald-100 text-green-700 text-sm font-medium mb-6"
@@ -165,192 +182,249 @@ const CallToAction = () => {
               variants={itemVariants}
               className="text-4xl md:text-5xl font-bold text-gray-900 mb-6 leading-tight"
             >
-              Transform Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-emerald-500">File Sharing</span> Experience Today
+              Transform Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-500 to-emerald-400">File Sharing</span> Experience Today
             </motion.h2>
             
             <motion.p 
               variants={itemVariants}
-              className="text-xl text-gray-700 mb-8 max-w-lg"
+              className="text-xl text-gray-700 mb-8 max-w-3xl mx-auto"
             >
               Join thousands of users who trust EMSI-Share with their files. 
               Our platform combines security, speed, and simplicity for the ultimate file-sharing solution.
             </motion.p>
-            
-            {/* Feature list */}
-            <motion.ul variants={itemVariants} className="space-y-4 mb-10">
-              {features.map((feature, index) => (
-                <motion.li 
-                  key={index}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={inView ? { opacity: 1, x: 0 } : { opacity: 0, x: -20 }}
-                  transition={{ duration: 0.4, delay: 0.5 + index * 0.1 }}
-                  className="flex items-center text-gray-700"
-                >
-                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-green-100 flex items-center justify-center text-green-600 mr-3">
-                    {feature.icon}
-                  </span>
-                  <span>{feature.text}</span>
-                </motion.li>
-              ))}
-            </motion.ul>
-            
-            {/* CTA Buttons */}
-            <motion.div
-              variants={itemVariants}
-              className="flex flex-col sm:flex-row gap-4"
-            >
-              <Link
-                href="/auth"
-                className="group inline-block bg-gradient-to-r from-green-600 to-emerald-500 text-white font-medium py-4 px-8 rounded-xl transition-all duration-300 shadow-xl hover:shadow-green-200/50 hover:translate-y-[-2px] relative overflow-hidden text-center"
-              >
-                <span className="relative z-10 text-lg flex items-center justify-center">
-                  Get Started Free
-                  <svg className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                  </svg>
-                </span>
-                
-                {/* Button hover effect */}
-                <span className="absolute inset-0 bg-gradient-to-r from-green-500 to-emerald-400 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></span>
-                
-                {/* Glow effect */}
-                <span className="absolute inset-0 -z-10 bg-gradient-to-r from-green-400 to-emerald-300 opacity-0 group-hover:opacity-30 blur-xl transition-opacity duration-300"></span>
-              </Link>
-              
-              <Link 
-                href="/about"
-                className="group bg-white/80 backdrop-blur-sm text-green-600 border-2 border-green-500 font-medium py-4 px-8 rounded-xl shadow-sm hover:shadow-md hover:bg-green-50 transition-all duration-300 relative overflow-hidden text-center"
-              >
-                <span className="relative z-10">See How It Works</span>
-                <span className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-green-500 to-emerald-400 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"></span>
-              </Link>
-            </motion.div>
           </div>
           
-          {/* Right side - 3D Card UI */}
-          <motion.div 
-            variants={floatingAnimation}
-            className="lg:w-1/2"
+          {/* Interactive card with free tier highlight */}
+          <motion.div
+            variants={itemVariants}
+            whileHover={{ y: -5 }}
+            className="w-full max-w-4xl mx-auto"
           >
-            <div className="relative">
-              {/* Premium effect with floating cards */}
-              <motion.div
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={inView ? { scale: 1, opacity: 1 } : { scale: 0.8, opacity: 0 }}
-                transition={{ duration: 0.6, delay: 0.3 }}
-                className="relative z-10"
-              >
-                {/* Main premium card */}
-                <div className="bg-white rounded-3xl shadow-2xl border border-green-100 p-8 overflow-hidden relative backdrop-blur-sm">
-                  {/* Gradient header */}
-                  <div className="absolute -top-12 -right-12 w-24 h-24 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full opacity-90"></div>
-                  
-                  {/* Premium badge */}
-                  <div className="absolute top-6 right-6 z-10 bg-gradient-to-r from-amber-400 to-amber-600 text-white text-sm font-bold px-3 py-1 rounded-full shadow-md">
-                    PREMIUM
-                  </div>
-                  
-                  <h3 className="text-2xl font-bold text-gray-900 mb-2">Premium Business Plan</h3>
-                  <p className="text-gray-600 mb-6">Ideal for teams and businesses</p>
-                  
-                  <div className="flex items-baseline mb-6">
-                    <span className="text-5xl font-bold text-green-600">$24</span>
-                    <span className="text-gray-500 ml-2">/ month per user</span>
-                  </div>
-                  
-                  <ul className="space-y-3 mb-8">
-                    {[
-                      "Unlimited file storage",
-                      "Advanced sharing controls",
-                      "Team collaboration tools",
-                      "Version history",
-                      "Priority support",
-                      "Custom branding"
-                    ].map((feature, index) => (
-                      <motion.li 
-                        key={index}
-                        initial={{ opacity: 0, x: 20 }}
-                        animate={inView ? { opacity: 1, x: 0 } : { opacity: 0, x: 20 }}
-                        transition={{ duration: 0.4, delay: 0.6 + index * 0.1 }}
-                        className="flex items-center text-gray-700"
+            <div className="bg-white rounded-3xl shadow-xl overflow-hidden border border-green-100 relative">
+              {/* Glowing accent */}
+              <div className="absolute -left-20 -top-20 w-40 h-40 bg-gradient-to-br from-green-400/20 to-emerald-400/20 rounded-full blur-3xl"></div>
+              <div className="absolute -right-20 -bottom-20 w-40 h-40 bg-gradient-to-br from-green-400/20 to-emerald-400/20 rounded-full blur-3xl"></div>
+              
+              {/* Free badge */}
+              <div className="absolute top-6 right-6 z-10">
+                <motion.div
+                  animate={{ 
+                    scale: [1, 1.1, 1],
+                    rotate: [0, 5, 0, -5, 0]
+                  }}
+                  transition={{ 
+                    duration: 5,
+                    repeat: Infinity,
+                    repeatType: "reverse"
+                  }}
+                  className="bg-gradient-to-r from-green-500 to-emerald-500 text-white text-sm font-bold px-4 py-2 rounded-full shadow-lg"
+                >
+                  100% FREE FOREVER
+                </motion.div>
+              </div>
+              
+              <div className="p-8 md:p-12">
+                <div className="grid md:grid-cols-2 gap-12">
+                  {/* Left side - Features */}
+                  <div>
+                    <h3 className="text-2xl font-bold text-gray-900 mb-6">Everything You Need</h3>
+                    
+                    <ul className="space-y-5">
+                      {features.map((feature, index) => (
+                        <motion.li 
+                          key={index}
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={inView ? { opacity: 1, x: 0 } : { opacity: 0, x: -20 }}
+                          transition={{ duration: 0.4, delay: 0.3 + index * 0.15 }}
+                          className="flex items-center text-gray-700"
+                          whileHover={{ x: 5 }}
+                        >
+                          <span className="flex-shrink-0 w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-600 mr-4">
+                            {feature.icon}
+                          </span>
+                          <span className="text-lg">{feature.text}</span>
+                        </motion.li>
+                      ))}
+                    </ul>
+                    
+                    <div className="mt-10">
+                      <motion.div
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.98 }}
                       >
-                        <svg className="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                        </svg>
-                        {feature}
-                      </motion.li>
-                    ))}
-                  </ul>
-                  
-                  <button className="w-full bg-gradient-to-r from-green-600 to-emerald-500 text-white rounded-xl py-3 font-medium hover:shadow-lg hover:shadow-green-200/30 transition-all duration-300 hover:-translate-y-1">
-                    Start 14-Day Free Trial
-                  </button>
-                  
-                  <p className="text-center text-sm text-gray-500 mt-4">No credit card required for trial</p>
-                </div>
-              </motion.div>
-              
-              {/* Secondary floating cards */}
-              <motion.div 
-                initial={{ opacity: 0, x: -60, y: -30 }}
-                animate={inView ? { opacity: 0.9, x: -120, y: -60 } : { opacity: 0, x: -60, y: -30 }}
-                transition={{ duration: 0.7, delay: 0.5 }}
-                className="absolute top-0 left-0 w-64 h-48 bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-green-100 p-4 z-0 transform -rotate-6"
-              >
-                <div className="flex items-center mb-3">
-                  <div className="w-8 h-8 rounded-md bg-green-100 flex items-center justify-center text-green-600 mr-3">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                    </svg>
+                        <Link
+                          href="/auth"
+                          className="group inline-flex items-center justify-center bg-gradient-to-r from-green-600 to-emerald-500 text-white font-medium py-4 px-8 rounded-xl transition-all duration-300 shadow-xl hover:shadow-green-200/50 w-full relative overflow-hidden"
+                        >
+                          <span className="relative z-10 text-lg flex items-center">
+                            Get Started Now
+                            <svg className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                            </svg>
+                          </span>
+                          
+                          {/* Animated hover effect */}
+                          <span className="absolute inset-0 bg-gradient-to-r from-green-500 to-emerald-400 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></span>
+                          <span className="absolute inset-0 -z-10 bg-gradient-to-r from-green-400 to-emerald-300 opacity-0 group-hover:opacity-30 blur-xl transition-opacity duration-300"></span>
+                        </Link>
+                      </motion.div>
+                      
+                      <p className="text-center text-sm text-gray-500 mt-4">No account, credit card, or personal info required</p>
+                    </div>
                   </div>
-                  <h4 className="text-lg font-semibold text-gray-900">Analytics</h4>
-                </div>
-                <p className="text-gray-600 text-sm">Track who viewed and downloaded your files with detailed analytics.</p>
-              </motion.div>
-              
-              <motion.div 
-                initial={{ opacity: 0, x: 60, y: 50 }}
-                animate={inView ? { opacity: 0.9, x: 100, y: 100 } : { opacity: 0, x: 60, y: 50 }}
-                transition={{ duration: 0.7, delay: 0.6 }}
-                className="absolute bottom-0 right-0 w-72 h-40 bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-green-100 p-4 z-0 transform rotate-3"
-              >
-                <div className="flex items-center mb-3">
-                  <div className="w-8 h-8 rounded-md bg-emerald-100 flex items-center justify-center text-emerald-600 mr-3">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                    </svg>
+                  
+                  {/* Right side - Tech visualization */}
+                  <div className="flex flex-col justify-center">
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={inView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.8 }}
+                      transition={{ duration: 0.6, delay: 0.5 }}
+                      className="relative"
+                    >
+                      {/* File sharing visualization */}
+                      <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100 shadow-sm relative overflow-hidden">
+                        <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
+                        
+                        {/* Animated file sharing visualization */}
+                        <div className="relative z-10 h-52 flex items-center justify-center">
+                          {/* Central node */}
+                          <motion.div
+                            animate={{ 
+                              scale: [1, 1.05, 1],
+                              boxShadow: [
+                                "0px 0px 0px 0px rgba(0,200,83,0.3)",
+                                "0px 0px 15px 5px rgba(0,200,83,0.5)",
+                                "0px 0px 0px 0px rgba(0,200,83,0.3)"
+                              ]
+                            }}
+                            transition={{ 
+                              duration: 3,
+                              repeat: Infinity,
+                              repeatType: "reverse"
+                            }}
+                            className="w-16 h-16 rounded-full bg-gradient-to-br from-green-500 to-emerald-400 flex items-center justify-center text-white z-10"
+                          >
+                            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16l2.879-2.879m0 0a3 3 0 104.243-4.242 3 3 0 00-4.243 4.242zM21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                          </motion.div>
+                          
+                          {/* Connection lines and nodes */}
+                          {[45, 90, 135, 180, 225, 270, 315, 360].map((angle, i) => (
+                            <motion.div
+                              key={i}
+                              initial={{ opacity: 0 }}
+                              animate={inView ? { opacity: 1 } : { opacity: 0 }}
+                              transition={{ duration: 0.5, delay: 0.7 + i * 0.1 }}
+                              className="absolute top-1/2 left-1/2"
+                              style={{ zIndex: 5 - i }}
+                            >
+                              {/* Connection line */}
+                              <motion.div
+                                animate={{ 
+                                  opacity: [0.3, 0.7, 0.3],
+                                  scale: [1, 1.05, 1]
+                                }}
+                                transition={{ 
+                                  duration: 2,
+                                  delay: i * 0.2,
+                                  repeat: Infinity
+                                }}
+                                className="absolute top-0 left-0 h-[1px] bg-gradient-to-r from-green-500/80 to-green-500/0"
+                                style={{ 
+                                  width: '80px',
+                                  transformOrigin: '0 0',
+                                  transform: `rotate(${angle}deg)` 
+                                }}
+                              />
+                              
+                              {/* Node */}
+                              <motion.div
+                                animate={{ 
+                                  scale: [1, 1.2, 1],
+                                  backgroundColor: [
+                                    'rgba(52, 211, 153, 0.8)',
+                                    'rgba(52, 211, 153, 1)',
+                                    'rgba(52, 211, 153, 0.8)'
+                                  ]
+                                }}
+                                transition={{ 
+                                  duration: 3,
+                                  delay: i * 0.3,
+                                  repeat: Infinity
+                                }}
+                                className="h-4 w-4 rounded-full bg-emerald-400 border border-emerald-500"
+                                style={{ 
+                                  transform: `translate(80px, 0) rotate(${angle}deg)` 
+                                }}
+                              />
+                            </motion.div>
+                          ))}
+                        </div>
+                        
+                        <div className="text-center mt-6">
+                          <h4 className="text-gray-900 font-semibold">Seamless File Sharing</h4>
+                          <p className="text-gray-600 text-sm mt-1">Perfect for teams, projects, and personal use</p>
+                        </div>
+                      </div>
+                    </motion.div>
                   </div>
-                  <h4 className="text-lg font-semibold text-gray-900">Security</h4>
                 </div>
-                <p className="text-gray-600 text-sm">Military-grade encryption and access controls for complete peace of mind.</p>
-              </motion.div>
+              </div>
             </div>
           </motion.div>
-        </motion.div>
-        
-        {/* Trust logos section */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-          transition={{ duration: 0.8, delay: 0.8 }}
-          className="mt-28 text-center"
-        >
-          <p className="text-gray-400 text-sm uppercase tracking-wider font-medium mb-8">Our Security Partners</p>
-          <div className="flex flex-wrap justify-center items-center gap-x-16 gap-y-8">
-            {/* These would be actual partner logos */}
-            <div className="w-24 h-12 bg-white rounded-md shadow-sm border border-gray-100 flex items-center justify-center">
-              <div className="text-gray-400 font-medium">PARTNER</div>
+          
+          {/* Collaboration section */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+            transition={{ duration: 0.8, delay: 0.8 }}
+            className="w-full max-w-5xl mx-auto mt-16"
+          >
+            <div className="text-center mb-12">
+              <h3 className="text-2xl md:text-3xl font-bold text-gray-900">Let's Build Something Together</h3>
+              <p className="text-gray-600 mt-3 max-w-2xl mx-auto">
+                As the creator of EMSI-Share, I'm actively looking for collaborations and projects. 
+                Let's create something amazing together!
+              </p>
             </div>
-            <div className="w-24 h-12 bg-white rounded-md shadow-sm border border-gray-100 flex items-center justify-center">
-              <div className="text-gray-400 font-medium">PARTNER</div>
+            
+            <div className="grid md:grid-cols-3 gap-6">
+              {collaborationCards.map((card, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+                  transition={{ duration: 0.6, delay: 1 + index * 0.2 }}
+                  whileHover={{ y: -5, boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)" }}
+                  className="bg-white rounded-xl p-6 shadow-md border border-gray-100 transition-all duration-300"
+                >
+                  <div className="w-12 h-12 rounded-full bg-green-100 text-green-600 flex items-center justify-center mb-5">
+                    {card.icon}
+                  </div>
+                  <h4 className="text-lg font-semibold text-gray-900 mb-2">{card.title}</h4>
+                  <p className="text-gray-600">{card.description}</p>
+                </motion.div>
+              ))}
             </div>
-            <div className="w-24 h-12 bg-white rounded-md shadow-sm border border-gray-100 flex items-center justify-center">
-              <div className="text-gray-400 font-medium">PARTNER</div>
-            </div>
-            <div className="w-24 h-12 bg-white rounded-md shadow-sm border border-gray-100 flex items-center justify-center">
-              <div className="text-gray-400 font-medium">PARTNER</div>
-            </div>
-          </div>
+            
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={inView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}
+              transition={{ duration: 0.5, delay: 1.6 }}
+              className="text-center mt-10"
+            >
+              <Link
+                href="/about"
+                className="inline-flex items-center text-green-600 font-medium hover:text-green-700 transition-colors"
+              >
+                <span>Learn more about me and my vision</span>
+                <svg className="w-5 h-5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </Link>
+            </motion.div>
+          </motion.div>
         </motion.div>
       </div>
     </section>
