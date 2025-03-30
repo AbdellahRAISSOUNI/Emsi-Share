@@ -45,10 +45,7 @@ export default function ForgotPassword() {
     setIsLoading(true);
 
     try {
-      // Use type assertion to bypass TypeScript checking
-      const anySupabase = supabase as any;
-      
-      const { error } = await anySupabase.auth.resetPasswordForEmail(email, {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/auth/reset-password`,
       });
 

@@ -797,7 +797,7 @@ export default function ResourceManagement() {
           <ResourceDetails
             resource={selectedResource}
             onClose={() => setSelectedResource(null)}
-            onResourceDeleted={() => handleDelete(selectedResource.id)}
+            onDelete={handleDelete}
           />
         )}
 

@@ -5,7 +5,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import Link from 'next/link';
 import Image from 'next/image';
 import { supabase } from '@/lib/supabase';
-import { toast } from 'react-hot-toast';
 
 // Type definitions
 type ResourceType = {
@@ -141,163 +140,322 @@ export default function FeedPage() {
     ) : 
     filteredModules;
 
-  // Function to fetch filter options
-  const fetchFilterOptions = async () => {
-    try {
-      // Type assertion to bypass TypeScript checking
-      const supabaseAny = supabase as any;
-      
-      // Fetch resource types for categories
-      const { data: types, error: typesError } = await supabaseAny
-        .from('resource_types')
-        .select('*')
-        .order('name');
-
-      if (typesError) throw typesError;
-      setResourceTypes(types || []);
-      
-      // Fetch filieres
-      const { data: filieres, error: filieresError } = await supabaseAny
-        .from('filieres')
-        .select('*')
-        .order('name');
-      
-      if (filieresError) throw filieresError;
-      setFilieres(filieres || []);
-      
-      // Fetch campuses
-      const { data: campuses, error: campusesError } = await supabaseAny
-        .from('campuses')
-        .select('*')
-        .order('name');
-      
-      if (campusesError) throw campusesError;
-      setCampuses(campuses || []);
-      
-      // Fetch semesters
-      const { data: semesters, error: semestersError } = await supabaseAny
-        .from('semesters')
-        .select('*')
-        .order('name');
-      
-      if (semestersError) throw semestersError;
-      setSemesters(semesters || []);
-      
-      // Fetch modules
-      const { data: modules, error: modulesError } = await supabaseAny
-        .from('modules')
-        .select('*')
-        .order('name');
-      
-      if (modulesError) throw modulesError;
-      setModules(modules || []);
-    } catch (error) {
-      console.error('Error fetching filter options:', error);
-      toast.error('Failed to load filter options. Please try again.');
-    }
-  };
-
-  // Fetch resources function
-  const fetchResources = async (page = 0) => {
-    setIsLoading(true);
-    try {
-      // Type assertion to bypass TypeScript checking
-      const supabaseAny = supabase as any;
-      
-      let query = supabaseAny
-        .from('resources')
-        .select(`
-          id, title, description, resource_url, created_at,
-          resource_type_id, filiere_id, module_id, owner_id,
-          likes_count, views_count,
-          resource_types (id, name),
-          filieres (id, name),
-          modules (id, name),
-          profiles (id, first_name, last_name, avatar_url)
-        `)
-        .order('created_at', { ascending: false })
-        .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
-      
-      // Apply filters
-      if (selectedCategory !== "All") {
-        const { data: typeData } = await supabaseAny
+  // Fetch resources from the database with caching
+  useEffect(() => {
+    async function fetchResources() {
+      try {
+        // Check if we have cached resources less than 15 minutes old
+        const now = Date.now();
+        if (resourcesCache && (now - resourcesCache.timestamp < 15 * 60 * 1000)) {
+          console.log('Using cached resources');
+          setResources(resourcesCache.data);
+          setIsLoading(false);
+          return;
+        }
+        
+        setIsLoading(true);
+        setError(null);
+        
+        // Fetch resource types for categories
+        const { data: types, error: typesError } = await supabase
           .from('resource_types')
-          .select('id, name')
-          .eq('id', selectedCategory)
-          .single();
+          .select('*')
+          .order('name');
+          
+        if (typesError) throw typesError;
+        setResourceTypes(types || []);
         
-        if (typeData) {
-          query = query.eq('resource_type_id', typeData.id);
-        }
-      }
-      
-      if (selectedFiliere !== "All") {
-        const { data: filiereData } = await supabaseAny
+        // Fetch filieres
+        const { data: filiereData, error: filiereError } = await supabase
           .from('filieres')
-          .select('id, name')
-          .eq('id', selectedFiliere)
-          .single();
+          .select('*')
+          .order('name');
+          
+        if (filiereError) throw filiereError;
+        setFilieres(filiereData || []);
         
-        if (filiereData) {
-          query = query.eq('filiere_id', filiereData.id);
-        }
-      }
-      
-      if (selectedCampus !== "All") {
-        const { data: campusData } = await supabaseAny
+        // Fetch campuses
+        const { data: campusData, error: campusError } = await supabase
           .from('campuses')
-          .select('id, name')
-          .eq('id', selectedCampus)
-          .single();
+          .select('*')
+          .order('name');
+          
+        if (campusError) throw campusError;
+        setCampuses(campusData || []);
         
-        if (campusData) {
-          query = query.eq('campus_id', campusData.id);
-        }
-      }
-      
-      if (selectedSemester !== "All") {
-        const { data: semesterData } = await supabaseAny
+        // Fetch semesters
+        const { data: semesterData, error: semesterError } = await supabase
           .from('semesters')
-          .select('id, name')
-          .eq('id', selectedSemester)
-          .single();
+          .select('*')
+          .order('name');
+          
+        if (semesterError) throw semesterError;
+        setSemesters(semesterData || []);
         
-        if (semesterData) {
-          query = query.eq('semester_id', semesterData.id);
-        }
-      }
-      
-      if (selectedModule !== "All") {
-        const { data: moduleData } = await supabaseAny
+        // Fetch modules
+        const { data: moduleData, error: moduleError } = await supabase
           .from('modules')
-          .select('id, name')
-          .eq('id', selectedModule)
-          .single();
+          .select('*')
+          .order('name');
+          
+        if (moduleError) throw moduleError;
+        setModules(moduleData || []);
+        setFilteredModules(moduleData || []);
         
-        if (moduleData) {
-          query = query.eq('module_id', moduleData.id);
+        // Fetch module-filiere relationships
+        const { data: moduleFiliereData, error: moduleFiliereError } = await supabase
+          .from('module_filiere')
+          .select('*');
+          
+        if (moduleFiliereError) throw moduleFiliereError;
+        
+        // Create mapping of filiere_id to module_ids
+        if (moduleFiliereData) {
+          const mapping: {[filiereId: string]: string[]} = {};
+          
+          moduleFiliereData.forEach(relation => {
+            if (!mapping[relation.filiere_id]) {
+              mapping[relation.filiere_id] = [];
+            }
+            mapping[relation.filiere_id].push(relation.module_id);
+          });
+          
+          setModulesByFiliere(mapping);
         }
+        
+        // Fetch resources with their related data - use a simpler query first
+        const { data, error: resourcesError } = await supabase
+          .from('resources')
+          .select(`
+            id,
+            title,
+            description,
+            resource_url,
+            created_at,
+            resource_type_id,
+            filiere_id,
+            module_id,
+            owner_id,
+            likes_count,
+            views_count
+          `)
+          .order('created_at', { ascending: false });
+          
+        if (resourcesError) {
+          console.error('Resource query error:', resourcesError);
+          throw resourcesError;
+        }
+        
+        // Get additional information for each resource
+        const enhancedResources: Resource[] = await Promise.all((data || []).map(async (resource) => {
+          try {
+            // Get resource type info
+            let resourceType: ResourceType | null = null;
+            if (resource.resource_type_id) {
+              const { data: typeData } = await supabase
+                .from('resource_types')
+                .select('id, name')
+                .eq('id', resource.resource_type_id)
+                .single();
+              
+              if (typeData) {
+                resourceType = {
+                  id: typeData.id,
+                  name: typeData.name
+                };
+              }
+            }
+            
+            // Get filiere info
+            let filiere: Filiere | null = null;
+            if (resource.filiere_id) {
+              const { data: filiereData } = await supabase
+                .from('filieres')
+                .select('id, name')
+                .eq('id', resource.filiere_id)
+                .single();
+              
+              if (filiereData) {
+                filiere = {
+                  id: filiereData.id,
+                  name: filiereData.name
+                };
+              }
+            }
+            
+            // Get module info
+            let module: Module | null = null;
+            if (resource.module_id) {
+              const { data: moduleData } = await supabase
+                .from('modules')
+                .select('id, name')
+                .eq('id', resource.module_id)
+                .single();
+              
+              if (moduleData) {
+                module = {
+                  id: moduleData.id,
+                  name: moduleData.name
+                };
+              }
+            }
+            
+            // Get campus info
+            let campus: Campus | null = null;
+            if (resource.campus_id) {
+              const { data: campusData } = await supabase
+                .from('campuses')
+                .select('id, name')
+                .eq('id', resource.campus_id)
+                .single();
+              
+              if (campusData) {
+                campus = {
+                  id: campusData.id,
+                  name: campusData.name
+                };
+              }
+            }
+            
+            // Get semester info
+            let semester: Semester | null = null;
+            if (resource.semester_id) {
+              const { data: semesterData } = await supabase
+                .from('semesters')
+                .select('id, name')
+                .eq('id', resource.semester_id)
+                .single();
+              
+              if (semesterData) {
+                semester = {
+                  id: semesterData.id,
+                  name: semesterData.name
+                };
+              }
+            }
+            
+            // Get academic year info
+            let academicYear: AcademicYear | null = null;
+            if (resource.academic_year_id) {
+              const { data: yearData } = await supabase
+                .from('academic_years')
+                .select('id, year_range')
+                .eq('id', resource.academic_year_id)
+                .single();
+              
+              if (yearData) {
+                academicYear = {
+                  id: yearData.id,
+                  year_range: yearData.year_range
+                };
+              }
+            }
+            
+            // Get owner info with profile
+            let owner: Owner = { 
+              id: resource.owner_id, 
+              email: '', 
+              profile: null 
+            };
+            
+            if (resource.owner_id) {
+              // Get user email - note: we can't query auth.users directly
+              // So we'll use the email from profiles if possible
+              
+              // Get profile info
+              const { data: profileData } = await supabase
+                .from('profiles')
+                .select('first_name, last_name, avatar_url')
+                .eq('id', resource.owner_id)
+                .single();
+                
+              if (profileData) {
+                owner.profile = {
+                  first_name: profileData.first_name,
+                  last_name: profileData.last_name,
+                  avatar_url: profileData.avatar_url
+                };
+              }
+            }
+            
+            return {
+              id: resource.id,
+              title: resource.title,
+              description: resource.description,
+              resource_url: resource.resource_url,
+              created_at: resource.created_at,
+              likes_count: resource.likes_count || 0,
+              views_count: resource.views_count || 0,
+              owner_id: resource.owner_id,
+              resource_type: resourceType,
+              filiere: filiere,
+              module: module,
+              campus: campus,
+              semester: semester,
+              academicYear: academicYear,
+              owner: owner
+            };
+          } catch (err) {
+            // If there's an error with a specific resource, return a basic version
+            console.warn('Error enhancing resource:', err);
+            return {
+              id: resource.id,
+              title: resource.title,
+              description: resource.description,
+              resource_url: resource.resource_url,
+              created_at: resource.created_at,
+              likes_count: resource.likes_count || 0,
+              views_count: resource.views_count || 0,
+              owner_id: resource.owner_id,
+              resource_type: null,
+              filiere: null,
+              module: null,
+              campus: null,
+              semester: null,
+              academicYear: null,
+              owner: { 
+                id: resource.owner_id, 
+                email: '',
+                profile: null
+              }
+            };
+          }
+        }));
+        
+        // Fetch user's saved resources
+        if (user) {
+          try {
+            const { data: savedData, error: savedError } = await supabase
+              .from('saved_resources')
+              .select('resource_id')
+              .eq('user_id', user.id);
+              
+            if (savedError) throw savedError;
+            
+            setSavedResources(savedData?.map(item => item.resource_id) || []);
+          } catch (err) {
+            console.warn('Error fetching saved resources:', err);
+            // Don't fail the whole operation if saved resources fail
+          }
+        }
+        
+        setResources(enhancedResources);
+        
+        // Cache the resources
+        setResourcesCache({
+          data: enhancedResources,
+          timestamp: Date.now()
+        });
+      } catch (err) {
+        console.error('Error fetching resources:', err);
+        setError('Failed to load resources. Please try again later.');
+      } finally {
+        setIsLoading(false);
       }
-      
-      if (dateRange.start || dateRange.end) {
-        const startDate = new Date(dateRange.start || '').toISOString();
-        const endDate = new Date(dateRange.end || '').toISOString();
-        query = query.gte('created_at', startDate).lte('created_at', endDate);
-      }
-      
-      const { data, error, count } = await query;
-
-      if (error) throw error;
-      
-      setResources(prevResources => page === 0 ? data : [...prevResources, ...data]);
-      setHasMore(data.length === PAGE_SIZE);
-    } catch (error) {
-      console.error('Error fetching resources:', error);
-      toast.error('Failed to load resources. Please try again.');
-    } finally {
-      setIsLoading(false);
     }
-  };
+    
+    fetchResources();
+  }, [user]);
 
   // Update filtered modules when filiere changes or search query
   useEffect(() => {
