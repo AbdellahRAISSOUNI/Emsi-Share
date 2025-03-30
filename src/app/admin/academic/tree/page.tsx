@@ -16,6 +16,7 @@ interface Semester {
   id: string;
   name: string;
   resource_count: number;
+  module_count: number;
   modules: Module[];
 }
 
@@ -25,6 +26,7 @@ interface Filiere {
   description?: string | null;
   resource_count: number;
   user_count: number;
+  semester_count: number;
   semesters: Semester[];
 }
 
