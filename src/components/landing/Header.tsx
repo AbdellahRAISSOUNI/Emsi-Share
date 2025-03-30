@@ -183,7 +183,7 @@ const Header = () => {
               className="relative group"
             >
               <Link
-                href="/auth/register"
+                href="/auth"
                 className={`bg-gradient-to-r from-green-600 to-emerald-500 text-white font-medium py-2 px-5 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 text-sm flex items-center gap-2 ${isScrolled ? '' : 'border border-white/20'}`}
               >
                 <span>Get Started</span>
@@ -263,7 +263,7 @@ const Header = () => {
                 </motion.div>
                 <motion.div variants={itemVariants}>
                   <Link
-                    href="/auth/register"
+                    href="/auth"
                     className="flex items-center justify-between px-4 py-3 rounded-xl font-medium text-white bg-gradient-to-r from-green-600 to-emerald-500 hover:from-green-700 hover:to-emerald-600 transition-colors duration-300 shadow-sm"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >

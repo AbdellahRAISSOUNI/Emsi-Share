@@ -27,7 +27,9 @@ const AboutMe = () => {
     offset: ["start end", "end start"]
   });
   
-  const translateY = useTransform(scrollYProgress, [0, 1], [0, -50]);
+  const translateY = useTransform(scrollYProgress, [0, 1], [0, -80]);
+  const translateX = useTransform(scrollYProgress, [0, 1], [0, 50]);
+  const rotateValue = useTransform(scrollYProgress, [0, 1], [0, 10]);
   const opacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0, 1, 1, 0]);
   
   // Custom green color
@@ -106,76 +108,61 @@ const AboutMe = () => {
       id="about-me"
       className="py-20 md:py-32 relative overflow-hidden"
       style={{ 
-        background: `linear-gradient(to bottom, ${customBgLight}, ${customBgMedium})` 
+        background: `linear-gradient(to bottom, ${customBgLight}, ${customBgMedium})`,
       }}
     >
-      {/* Background elements */}
-      <motion.div style={{ y: translateY, opacity }} className="absolute top-20 left-0 w-[40rem] h-[40rem] bg-green-100 rounded-full opacity-60 blur-[100px] -z-10"></motion.div>
-      <motion.div style={{ y: translateY, opacity }} className="absolute bottom-40 right-0 w-[40rem] h-[40rem] bg-emerald-100 rounded-full opacity-60 blur-[100px] -z-10"></motion.div>
+      {/* Background Grid Pattern - More visible now */}
+      <div className="absolute inset-0 z-0" style={{ 
+        backgroundImage: `linear-gradient(to right, rgba(0,0,0,0.05) 1px, transparent 1px), 
+                          linear-gradient(to bottom, rgba(0,0,0,0.05) 1px, transparent 1px)`,
+        backgroundSize: '30px 30px'
+      }}></div>
       
-      {/* Grid pattern overlay */}
-      <div className="absolute inset-0 bg-dots-pattern opacity-5 -z-5"></div>
+      {/* Animated particles - Stars-like effect */}
+      <div className="stars absolute inset-0 z-0"></div>
       
-      {/* Enhanced background elements */}
-      <div className="absolute inset-0 bg-grid-pattern opacity-[0.07] -z-5"></div>
-      
-      {/* Enhanced green background lights and gradients - MORE VISIBLE NOW */}
+      {/* Light orbs with moving effects */}
       <motion.div 
-        className="absolute -top-20 -left-20 w-[50rem] h-[50rem] rounded-full opacity-70 blur-[100px] -z-10 animate-pulse-slow"
+        style={{ y: translateY, x: translateX, rotate: rotateValue, opacity }}
+        className="absolute top-0 right-0 w-[400px] h-[400px] rounded-full"
+      >
+        <div className="absolute w-full h-full rounded-full animate-pulse-slow" 
+             style={{ 
+                background: `radial-gradient(circle at center, ${customGreen}40 0%, transparent 70%)`,
+                filter: 'blur(80px)'
+              }}></div>
+      </motion.div>
+      
+      <motion.div 
         style={{ 
-          background: `radial-gradient(circle, ${customGreen}90 0%, ${customGreen}50 60%, transparent 100%)`,
-          y: translateY
+          y: translateY, 
+          x: useTransform(scrollYProgress, [0, 1], [0, -50]), 
+          rotate: useTransform(scrollYProgress, [0, 1], [0, -10])
+        }}
+        className="absolute bottom-0 left-0 w-[500px] h-[500px] rounded-full"
+      >
+        <div className="absolute w-full h-full rounded-full animate-pulse-slow-reverse" 
+             style={{ 
+                background: `radial-gradient(circle at center, ${customGreen}30 0%, transparent 70%)`,
+                filter: 'blur(100px)'
+              }}></div>
+      </motion.div>
+      
+      {/* Horizontal light beam - Animated */}
+      <motion.div 
+        className="absolute top-1/3 left-0 right-0 h-[150px] z-0"
+        style={{ 
+          opacity: 0.7,
+          filter: 'blur(100px)',
+          background: `linear-gradient(90deg, transparent 0%, ${customGreen}30 40%, ${customGreen}30 60%, transparent 100%)`,
+          y: useTransform(scrollYProgress, [0, 1], [0, -40])
         }}
       ></motion.div>
       
-      <motion.div 
-        className="absolute -bottom-20 -right-20 w-[45rem] h-[45rem] rounded-full opacity-60 blur-[120px] -z-10 animate-pulse-slow-reverse"
-        style={{ 
-          background: `radial-gradient(circle, ${customGreen}80 0%, ${customGreen}40 70%, transparent 100%)`,
-          y: translateY
-        }}
-      ></motion.div>
-      
-      <div className="absolute top-1/4 right-1/4 w-[35rem] h-[35rem] rounded-full opacity-70 blur-[80px] -z-10 animate-float-slow"
-           style={{ background: `radial-gradient(circle, ${customGreen}90 0%, ${customGreen}60 70%, transparent 100%)` }}>
-      </div>
-      
-      <div className="absolute bottom-1/3 left-1/4 w-[30rem] h-[30rem] rounded-full opacity-65 blur-[90px] -z-10 animate-float-slow-reverse"
-           style={{ background: `radial-gradient(circle, ${customGreen}80 0%, ${customGreen}45 70%, transparent 100%)` }}>
-      </div>
-      
-      {/* Additional green light effects - MORE INTENSE */}
-      <div className="absolute top-1/2 right-0 w-[40rem] h-[40rem] rounded-full opacity-60 blur-[100px] -z-10 animate-pulse-slow-medium"
-           style={{ background: `radial-gradient(circle, ${customGreen}95 0%, ${customGreen}60 60%, transparent 100%)` }}>
-      </div>
-      
-      <div className="absolute bottom-0 left-1/3 w-[38rem] h-[38rem] rounded-full opacity-70 blur-[110px] -z-10 animate-float-slow-medium"
-           style={{ background: `radial-gradient(circle, ${customGreen}85 0%, ${customGreen}50 70%, transparent 100%)` }}>
-      </div>
-      
-      {/* Moving light streaks - BRIGHTER */}
-      <div className="absolute inset-0 overflow-hidden opacity-80 -z-5">
-        <div className="light-streak light-streak-1" style={{ background: `linear-gradient(90deg, transparent, ${customGreen}, transparent)`, height: "5px", filter: "blur(8px)" }}></div>
-        <div className="light-streak light-streak-2" style={{ background: `linear-gradient(90deg, transparent, ${customGreen}, transparent)`, height: "5px", filter: "blur(8px)" }}></div>
-        <div className="light-streak light-streak-3" style={{ background: `linear-gradient(90deg, transparent, ${customGreen}, transparent)`, height: "5px", filter: "blur(8px)" }}></div>
-      </div>
-      
-      {/* Extra pulsing orbs */}
-      <div className="absolute top-1/3 left-1/3 w-24 h-24 rounded-full opacity-80 blur-md -z-10 animate-pulse-slow"
-           style={{ background: customGreen }}>
-      </div>
-      
-      <div className="absolute bottom-1/4 right-1/4 w-16 h-16 rounded-full opacity-80 blur-md -z-10 animate-pulse-slow-reverse"
-           style={{ background: customGreen }}>
-      </div>
-      
-      {/* Animated grid lines */}
-      <div className="absolute inset-0 overflow-hidden opacity-8 -z-5">
-        <div className="absolute inset-0 bg-grid-lines"></div>
-      </div>
-      
+      {/* Main content container with z-index to display above backgrounds */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-center mb-12">
+        {/* Section Title with Animation */}
+        <div className="text-center mb-16">
           <motion.div 
             ref={ref}
             initial="hidden"
@@ -184,17 +171,31 @@ const AboutMe = () => {
             variants={fadeInUpVariants}
             className="mb-6"
           >
-            <h2 className="text-3xl md:text-4xl font-bold mb-2">
-              <span className="inline-block px-6 py-2 rounded-lg" style={{ backgroundColor: `${customGreen}10` }}>
+            <h2 className="text-3xl md:text-5xl font-bold mb-4 relative inline-block">
+              <span className="relative z-10 text-transparent bg-clip-text" 
+                   style={{ backgroundImage: `linear-gradient(135deg, ${customGreen}, #06802e)` }}>
                 About The Developer
               </span>
+              <motion.span 
+                className="absolute -bottom-2 left-0 w-full h-3 z-0 opacity-30"
+                style={{ background: customGreen }}
+                animate={{ width: ["0%", "100%", "90%"] }}
+                transition={{ duration: 1.5, times: [0, 0.7, 1], ease: "easeInOut", delay: 0.5 }}
+              ></motion.span>
             </h2>
-            <div className="h-1 w-24 mx-auto rounded-full mt-2" style={{ backgroundColor: customGreen }}></div>
+            
+            <motion.div 
+              initial={{ width: 0 }}
+              animate={inView ? { width: 120 } : { width: 0 }}
+              transition={{ duration: 0.8, delay: 0.5 }}
+              className="h-1 mx-auto rounded-full mt-4"
+              style={{ backgroundColor: customGreen }}
+            ></motion.div>
           </motion.div>
         </div>
         
         <div className="grid lg:grid-cols-2 gap-12 items-center">
-          {/* Image Side */}
+          {/* Image Side with Enhanced Animation and Effects */}
           <motion.div 
             initial="hidden"
             animate={inView ? "visible" : "hidden"}
@@ -202,55 +203,210 @@ const AboutMe = () => {
             variants={fadeInUpVariants}
             className="relative flex justify-center lg:justify-end"
           >
-            <div className="relative w-64 h-64 md:w-80 md:h-80">
-              {/* Profile Photo Container */}
-              <div className="relative w-full h-full rounded-2xl overflow-hidden shadow-2xl border-2 border-white">
-                {/* Replace with your actual photo - for now using placeholder */}
-                <div className="absolute inset-0 bg-gradient-to-br from-green-200 to-emerald-300 flex items-center justify-center"
-                     style={{ background: `linear-gradient(135deg, ${customGreen}30 0%, ${customGreen}50 100%)` }}>
-                  <span className="text-white text-7xl font-semibold font-serif tracking-tight">AR</span>
-                  
+            <motion.div 
+              className="relative w-64 h-64 md:w-80 md:h-80"
+              whileHover={{ scale: 1.03 }}
+              transition={{ duration: 0.3 }}
+            >
+              {/* Profile Photo Container with Interactive Hover Effects */}
+              <motion.div 
+                className="relative w-full h-full rounded-2xl overflow-hidden shadow-2xl border-2 border-white"
+                whileHover={{ boxShadow: `0 20px 40px -20px ${customGreen}80` }}
+              >
+                {/* Background gradient with animated pulsing effect */}
+                <motion.div 
+                  className="absolute inset-0 bg-gradient-to-br from-green-200 to-emerald-300 flex items-center justify-center"
+                  style={{ background: `linear-gradient(135deg, ${customGreen}30 0%, ${customGreen}50 100%)` }}
+                  animate={{ 
+                    background: [
+                      `linear-gradient(135deg, ${customGreen}30 0%, ${customGreen}50 100%)`,
+                      `linear-gradient(180deg, ${customGreen}40 0%, ${customGreen}60 100%)`,
+                      `linear-gradient(225deg, ${customGreen}30 0%, ${customGreen}50 100%)`
+                    ]
+                  }}
+                  transition={{ duration: 8, repeat: Infinity, repeatType: "reverse" }}
+                >
                   <Image 
                     src="/creator.jpeg"  
                     alt="Abdellah Raissouni" 
                     fill 
                     className="object-cover"
                   />
-                 
-                </div>
-              </div>
+                </motion.div>
+              </motion.div>
               
-              {/* Decorative elements */}
-              <div className="absolute -bottom-4 -right-4 w-full h-full rounded-2xl bg-gradient-to-r -z-10 opacity-20" 
-                   style={{ background: `linear-gradient(135deg, ${customGreen} 0%, #06802e 100%)` }}></div>
-              <div className="absolute -top-4 -left-4 w-full h-full rounded-2xl bg-gradient-to-r -z-10 opacity-20"
-                   style={{ background: `linear-gradient(135deg, ${customGreen} 0%, #06802e 100%)` }}></div>
+              {/* Interactive decorative elements with motion */}
+              <motion.div 
+                className="absolute -bottom-4 -right-4 w-full h-full rounded-2xl -z-10 opacity-20" 
+                style={{ background: `linear-gradient(135deg, ${customGreen} 0%, #06802e 100%)` }}
+                animate={{ 
+                  rotate: [0, 2, 0],
+                  scale: [1, 1.02, 1]
+                }}
+                transition={{ duration: 5, repeat: Infinity, repeatType: "reverse" }}
+              ></motion.div>
               
-              {/* Floating social links */}
-              <div className="absolute -right-6 top-1/2 transform -translate-y-1/2 flex flex-col gap-3">
+              <motion.div 
+                className="absolute -top-4 -left-4 w-full h-full rounded-2xl -z-10 opacity-20"
+                style={{ background: `linear-gradient(135deg, ${customGreen} 0%, #06802e 100%)` }}
+                animate={{ 
+                  rotate: [0, -2, 0],
+                  scale: [1, 1.02, 1]
+                }}
+                transition={{ duration: 5, repeat: Infinity, repeatType: "reverse", delay: 0.5 }}
+              ></motion.div>
+              
+              {/* Simplified Modern Social Links with Enhanced Hover Effects */}
+              <div className="absolute -bottom-16 left-1/2 transform -translate-x-1/2 flex items-center gap-5 z-20">
                 {socialLinks.map((link, index) => (
                   <motion.a
                     key={index}
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`w-12 h-12 ${link.color} shadow-lg border border-gray-100 rounded-full flex items-center justify-center text-gray-600 transition-all duration-300 ${link.hoverColor} hover:text-white hover:scale-110 hover:shadow-xl`}
-                    whileHover={{ y: -3, x: -3 }}
-                    whileTap={{ scale: 0.95 }}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={inView ? { opacity: 1, x: 0 } : { opacity: 0, x: 20 }}
-                    transition={{ duration: 0.5, delay: 0.6 + index * 0.1 }}
-                    aria-label={link.name}
-                    style={{ color: customGreen, borderColor: `${customGreen}30` }}
+                    className="w-12 h-12 bg-white rounded-lg flex items-center justify-center shadow-lg relative overflow-hidden"
+                    style={{ 
+                      color: customGreen,
+                      borderBottom: `3px solid ${customGreen}`
+                    }}
+                    whileHover={{ 
+                      y: -8,
+                      rotate: [-2, 2, 0],
+                      boxShadow: `0 15px 30px -10px rgba(0,0,0,0.2)`,
+                      scale: 1.05
+                    }}
+                    whileTap={{ y: 0, scale: 0.95, rotate: 0 }}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ 
+                      duration: 0.3, 
+                      delay: 0.2 + index * 0.05,
+                      y: { 
+                        type: "spring", 
+                        stiffness: 400,
+                        damping: 10
+                      },
+                      rotate: {
+                        duration: 0.3
+                      }
+                    }}
                   >
-                    {link.icon}
+                    {/* Icon with enhanced effects */}
+                    <motion.div 
+                      className="text-lg relative z-20"
+                      whileHover={{ 
+                        scale: 1.2,
+                        rotate: [0, -5, 5, 0],
+                        color: "#ffffff"
+                      }}
+                      transition={{ 
+                        type: "spring", 
+                        stiffness: 400,
+                        rotate: {
+                          duration: 0.5
+                        }
+                      }}
+                    >
+                      {link.icon}
+                    </motion.div>
+                    
+                    {/* Enhanced background fill on hover with glow effect */}
+                    <motion.div 
+                      className="absolute inset-0 z-10"
+                      initial={{ opacity: 0, scale: 0.6 }}
+                      whileHover={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.2 }}
+                      style={{ 
+                        background: link.name === 'LinkedIn' ? 'linear-gradient(135deg, #0077B5, #0E6795)' :
+                                  link.name === 'Instagram' ? 'linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888)' :
+                                  link.name === 'GitHub' ? 'linear-gradient(135deg, #333333, #24292e)' :
+                                  'linear-gradient(135deg, #1DA1F2, #0E81C9)'
+                      }}
+                    />
+                    
+                    {/* Glow effect on hover */}
+                    <motion.div
+                      className="absolute -inset-1 rounded-xl opacity-0 blur-md z-5"
+                      initial={{ opacity: 0 }}
+                      whileHover={{ opacity: 0.5 }}
+                      transition={{ duration: 0.3 }}
+                      style={{ 
+                        background: link.name === 'LinkedIn' ? '#0077B5' :
+                                  link.name === 'Instagram' ? '#E1306C' :
+                                  link.name === 'GitHub' ? '#333333' :
+                                  '#1DA1F2'
+                      }}
+                    />
+                    
+                    {/* Animated corner accent */}
+                    <motion.div
+                      className="absolute top-0 right-0 w-5 h-5 rounded-bl-lg z-5"
+                      initial={{ scale: 0, opacity: 0 }}
+                      whileHover={{ scale: 1, opacity: 1 }}
+                      transition={{ duration: 0.2, delay: 0.1 }}
+                      style={{ 
+                        background: link.name === 'LinkedIn' ? '#0077B5' :
+                                  link.name === 'Instagram' ? '#E1306C' :
+                                  link.name === 'GitHub' ? '#333333' :
+                                  '#1DA1F2'
+                      }}
+                    />
+                    
+                    {/* Text that slides in on hover with improved animation */}
+                    <motion.span 
+                      className="absolute bottom-0 left-0 right-0 text-[10px] text-center font-medium text-white py-[3px] pointer-events-none bg-black/30 backdrop-blur-sm"
+                      initial={{ y: 30, opacity: 0 }}
+                      whileHover={{ y: 0, opacity: 1 }}
+                      transition={{ 
+                        type: "spring",
+                        stiffness: 500,
+                        damping: 20
+                      }}
+                    >
+                      {link.name}
+                    </motion.span>
+                    
+                    {/* Particles that appear on hover */}
+                    <motion.div
+                      className="absolute inset-0 pointer-events-none"
+                      initial={{ opacity: 0 }}
+                      whileHover={{ opacity: 1 }}
+                    >
+                      {Array.from({ length: 3 }).map((_, i) => (
+                        <motion.div
+                          key={i}
+                          className="absolute w-1 h-1 rounded-full bg-white"
+                          initial={{ 
+                            x: 0, 
+                            y: 0, 
+                            opacity: 0,
+                            scale: 0
+                          }}
+                          whileHover={{ 
+                            x: [0, (i-1)*10, (i-1)*15],
+                            y: [0, -10, -20],
+                            opacity: [0, 1, 0],
+                            scale: [0, 1, 0]
+                          }}
+                          transition={{ 
+                            duration: 1,
+                            repeat: Infinity,
+                            delay: i * 0.2
+                          }}
+                          style={{
+                            top: "50%",
+                            left: "50%",
+                          }}
+                        />
+                      ))}
+                    </motion.div>
                   </motion.a>
                 ))}
               </div>
-            </div>
+            </motion.div>
           </motion.div>
           
-          {/* Content Side */}
+          {/* Content Side with Enhanced Animations */}
           <motion.div 
             initial="hidden"
             animate={inView ? "visible" : "hidden"}
@@ -258,74 +414,192 @@ const AboutMe = () => {
             variants={fadeInUpVariants}
             className="text-left max-w-lg mx-auto lg:mx-0"
           >
-            <h2 className="text-3xl sm:text-4xl font-bold mb-6 font-serif">
-              Hi, I'm <span className="text-transparent bg-clip-text" 
-                           style={{ backgroundImage: `linear-gradient(to right, ${customGreen}, #06802e)` }}>
+            <motion.h2 
+              className="text-3xl sm:text-4xl font-bold mb-6 font-serif"
+              whileInView={{ 
+                textShadow: [
+                  "0 0 0px rgba(4, 148, 52, 0)",
+                  "0 0 10px rgba(4, 148, 52, 0.3)",
+                  "0 0 0px rgba(4, 148, 52, 0)"
+                ] 
+              }}
+              transition={{ duration: 2.5, repeat: Infinity, repeatType: "loop" }}
+            >
+              Hi, I'm <span className="text-transparent bg-clip-text relative" 
+                        style={{ backgroundImage: `linear-gradient(to right, ${customGreen}, #06802e)` }}>
                 Abdellah Raissouni
+                <motion.span 
+                  className="absolute bottom-0 left-0 w-full h-[2px]"
+                  style={{ background: customGreen }}
+                  initial={{ width: 0, left: 0 }}
+                  whileInView={{ width: "100%" }}
+                  transition={{ duration: 0.8, delay: 1 }}
+                ></motion.span>
               </span>
-            </h2>
+            </motion.h2>
             
-            <p className="text-lg text-gray-700 mb-8 leading-relaxed">
+            <motion.p 
+              className="text-lg text-gray-700 mb-8 leading-relaxed"
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              transition={{ duration: 1, delay: 0.2 }}
+            >
               The developer behind EMSI-Share. I specialize in creating elegant, secure applications 
               with a focus on user experience and performance. EMSI-Share is built with modern technologies
               to provide a seamless file sharing experience.
-            </p>
+            </motion.p>
             
-            <div className="flex flex-wrap gap-4 mb-10">
-              <span className="px-4 py-2 text-green-700 rounded-lg text-sm font-medium" 
-                    style={{ backgroundColor: `${customGreen}10`, color: customGreen }}>
-                Full-Stack Developer
-              </span>
-              <span className="px-4 py-2 text-green-700 rounded-lg text-sm font-medium"
-                    style={{ backgroundColor: `${customGreen}10`, color: customGreen }}>
-                UI/UX Designer
-              </span>
-              <span className="px-4 py-2 text-green-700 rounded-lg text-sm font-medium"
-                    style={{ backgroundColor: `${customGreen}10`, color: customGreen }}>
-                Security Specialist
-              </span>
-            </div>
+            <motion.div 
+              className="flex flex-wrap gap-4 mb-10"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.4 }}
+            >
+              {/* Skill badges with hover effects */}
+              {["Full-Stack Developer", "UI/UX Designer", "Security Specialist"].map((skill, index) => (
+                <motion.span 
+                  key={index}
+                  className="px-4 py-2 rounded-lg text-sm font-medium relative overflow-hidden group cursor-default" 
+                  style={{ 
+                    backgroundColor: `${customGreen}10`, 
+                    color: customGreen,
+                    borderLeft: `3px solid ${customGreen}`
+                  }}
+                  whileHover={{ 
+                    backgroundColor: `${customGreen}20`, 
+                    x: 3,
+                    transition: { duration: 0.2 }
+                  }}
+                >
+                  {skill}
+                  {/* Progress bar animation */}
+                  <motion.div 
+                    className="absolute bottom-0 left-0 h-[2px] w-0 group-hover:w-full"
+                    style={{ background: customGreen }}
+                    transition={{ duration: 0.3 }}
+                  ></motion.div>
+                </motion.span>
+              ))}
+            </motion.div>
             
-            <div className="flex flex-col sm:flex-row gap-4">
+            <motion.div 
+              className="flex flex-col sm:flex-row gap-4"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.6 }}
+            >
               <motion.a
                 href="mailto:abdellahraissouni@gmail.com"
-                className="px-6 py-3 text-white font-medium rounded-xl shadow-lg transition-all duration-300 inline-flex items-center justify-center gap-2 relative overflow-hidden"
+                className="px-6 py-3 text-white font-medium rounded-xl shadow-lg transition-all duration-300 inline-flex items-center justify-center gap-2 relative overflow-hidden group"
                 style={{ 
                   background: `linear-gradient(135deg, ${customGreen} 0%, #06802e 100%)`,
                   boxShadow: `0 4px 14px 0 ${customGreen}40`
                 }}
-                whileHover={{ scale: 1.03 }}
+                whileHover={{ scale: 1.03, boxShadow: `0 6px 20px 0 ${customGreen}60` }}
                 whileTap={{ scale: 0.98 }}
               >
                 <span className="relative z-10">Get In Touch</span>
-                <svg className="w-5 h-5 relative z-10" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg className="w-5 h-5 relative z-10 transition-transform duration-300 group-hover:rotate-12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M4 4H20C21.1 4 22 4.9 22 6V18C22 19.1 21.1 20 20 20H4C2.9 20 2 19.1 2 18V6C2 4.9 2.9 4 4 4Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                   <path d="M22 6L12 13L2 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
+                
+                {/* Button light flash animation */}
+                <motion.div 
+                  className="absolute top-0 -left-[100%] w-[120%] h-full bg-white opacity-20 -z-10 skew-x-[30deg]"
+                  animate={{ left: ['100%', '-100%'] }}
+                  transition={{ 
+                    duration: 3, 
+                    repeat: Infinity, 
+                    repeatType: "loop",
+                    ease: "easeInOut",
+                    repeatDelay: 1
+                  }}
+                ></motion.div>
               </motion.a>
               
               <motion.a
                 href="https://abdellah-raissouni-nextjs-portfolio1.netlify.app/"
-                className="px-6 py-3 border font-medium rounded-xl inline-flex items-center justify-center gap-2 transition-colors duration-300"
+                className="px-6 py-3 border font-medium rounded-xl inline-flex items-center justify-center gap-2 transition-all duration-300 relative overflow-hidden group"
                 style={{ 
                   borderColor: `${customGreen}30`,
                   color: customGreen
                 }}
-                whileHover={{ scale: 1.03, backgroundColor: `${customGreen}10` }}
+                whileHover={{ 
+                  scale: 1.03, 
+                  backgroundColor: `${customGreen}10`,
+                  boxShadow: `0 4px 14px 0 ${customGreen}20`
+                }}
                 whileTap={{ scale: 0.98 }}
               >
-                <span>View Portfolio</span>
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <span className="relative z-10">View Portfolio</span>
+                <motion.svg 
+                  className="w-5 h-5 relative z-10"
+                  animate={{ x: [0, 3, 0] }}
+                  transition={{ duration: 1.5, repeat: Infinity, repeatType: "loop" }}
+                  viewBox="0 0 24 24" 
+                  fill="none" 
+                  xmlns="http://www.w3.org/2000/svg"
+                >
                   <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
+                </motion.svg>
+                
+                {/* Border animation */}
+                <motion.div 
+                  className="absolute bottom-0 left-0 w-0 h-[2px] group-hover:w-full"
+                  style={{ background: customGreen }}
+                  transition={{ duration: 0.3 }}
+                ></motion.div>
               </motion.a>
-            </div>
+            </motion.div>
           </motion.div>
         </div>
-        
-        {/* Add instructions for photo upload */}
-        
       </div>
+
+      {/* CSS for particle animation */}
+      <style jsx>{`
+        @keyframes float {
+          0%, 100% { transform: translateY(0) rotate(0deg); }
+          50% { transform: translateY(-20px) rotate(5deg); }
+        }
+        
+        @keyframes pulse {
+          0%, 100% { opacity: 0.4; }
+          50% { opacity: 0.8; }
+        }
+        
+        @keyframes shimmer {
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(100%); }
+        }
+        
+        .animate-shimmer {
+          animation: shimmer 5s ease-in-out infinite;
+        }
+        
+        .animate-float-slow {
+          animation: float 15s ease-in-out infinite;
+        }
+        
+        .animate-pulse-slow {
+          animation: pulse 10s ease-in-out infinite;
+        }
+        
+        .animate-pulse-slow-reverse {
+          animation: pulse 8s ease-in-out infinite reverse;
+        }
+        
+        .stars {
+          background-image: radial-gradient(${customGreen}40 1px, transparent 1px);
+          background-size: 50px 50px;
+          animation: twinkle 8s ease-in-out infinite;
+        }
+        
+        @keyframes twinkle {
+          0%, 100% { opacity: 0.3; }
+          50% { opacity: 0.6; }
+        }
+      `}</style>
     </section>
   );
 };

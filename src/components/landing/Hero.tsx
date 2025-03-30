@@ -573,7 +573,7 @@ const Hero = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.3 }}
           >
-            <Link href="/auth/register" passHref>
+            <Link href="/auth" passHref>
               <motion.button
                 variants={buttonVariants}
                 whileHover="hover"
@@ -617,30 +617,80 @@ const Hero = () => {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.4 }}
           >
-            <div className="bg-gradient-to-br from-white to-green-50 p-4 rounded-xl shadow-sm border border-green-100 hover:shadow-md transition-shadow duration-300 cursor-pointer">
-              <div className="mb-2 text-green-600" style={{ color: customGreen }}>
-                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
+            <motion.div 
+              className="bg-gradient-to-br from-white to-green-50 p-5 rounded-xl shadow-md border border-green-100 hover:shadow-lg transition-all duration-300 cursor-pointer overflow-hidden relative group"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              <div className="relative z-10">
+                <div className="mb-3 text-green-600 flex items-center" style={{ color: customGreen }}>
+                  <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                  <h3 className="font-semibold text-gray-900 ml-2">End-to-End Encryption</h3>
+                </div>
+                <p className="text-gray-600 text-sm mt-1 opacity-0 max-h-0 group-hover:opacity-100 group-hover:max-h-20 transition-all duration-300">
+                  Your data is fully encrypted from the moment you upload until it reaches its destination.
+                </p>
               </div>
-              <h3 className="font-semibold text-gray-900">End-to-End Encryption</h3>
-            </div>
-            <div className="bg-gradient-to-br from-white to-green-50 p-4 rounded-xl shadow-sm border border-green-100 hover:shadow-md transition-shadow duration-300 cursor-pointer">
-              <div className="mb-2 text-green-600" style={{ color: customGreen }}>
-                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
+              <motion.div 
+                className="absolute bottom-0 left-0 w-full h-1 bg-green-500" 
+                initial={{ width: 0 }}
+                whileHover={{ width: "100%" }}
+                transition={{ duration: 0.3 }}
+              />
+              <div className="absolute -right-12 -top-12 w-24 h-24 bg-green-100 rounded-full opacity-0 group-hover:opacity-20 transition-opacity duration-300" />
+            </motion.div>
+
+            <motion.div 
+              className="bg-gradient-to-br from-white to-green-50 p-5 rounded-xl shadow-md border border-green-100 hover:shadow-lg transition-all duration-300 cursor-pointer overflow-hidden relative group"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              <div className="relative z-10">
+                <div className="mb-3 text-green-600 flex items-center" style={{ color: customGreen }}>
+                  <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <h3 className="font-semibold text-gray-900 ml-2">Automatic Expiry</h3>
+                </div>
+                <p className="text-gray-600 text-sm mt-1 opacity-0 max-h-0 group-hover:opacity-100 group-hover:max-h-20 transition-all duration-300">
+                  Set automatic time limits for shared content or limit the number of downloads.
+                </p>
               </div>
-              <h3 className="font-semibold text-gray-900">Automatic Expiry</h3>
-            </div>
-            <div className="bg-gradient-to-br from-white to-green-50 p-4 rounded-xl shadow-sm border border-green-100 hover:shadow-md transition-shadow duration-300 cursor-pointer">
-              <div className="mb-2 text-green-600" style={{ color: customGreen }}>
-                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
+              <motion.div 
+                className="absolute bottom-0 left-0 w-full h-1 bg-green-500" 
+                initial={{ width: 0 }}
+                whileHover={{ width: "100%" }}
+                transition={{ duration: 0.3 }}
+              />
+              <div className="absolute -right-12 -top-12 w-24 h-24 bg-green-100 rounded-full opacity-0 group-hover:opacity-20 transition-opacity duration-300" />
+            </motion.div>
+
+            <motion.div 
+              className="bg-gradient-to-br from-white to-green-50 p-5 rounded-xl shadow-md border border-green-100 hover:shadow-lg transition-all duration-300 cursor-pointer overflow-hidden relative group"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              <div className="relative z-10">
+                <div className="mb-3 text-green-600 flex items-center" style={{ color: customGreen }}>
+                  <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  <h3 className="font-semibold text-gray-900 ml-2">Access Controls</h3>
+                </div>
+                <p className="text-gray-600 text-sm mt-1 opacity-0 max-h-0 group-hover:opacity-100 group-hover:max-h-20 transition-all duration-300">
+                  Define precise access permissions for individuals or teams within your organization.
+                </p>
               </div>
-              <h3 className="font-semibold text-gray-900">Access Controls</h3>
-            </div>
+              <motion.div 
+                className="absolute bottom-0 left-0 w-full h-1 bg-green-500" 
+                initial={{ width: 0 }}
+                whileHover={{ width: "100%" }}
+                transition={{ duration: 0.3 }}
+              />
+              <div className="absolute -right-12 -top-12 w-24 h-24 bg-green-100 rounded-full opacity-0 group-hover:opacity-20 transition-opacity duration-300" />
+            </motion.div>
           </motion.div>
         </div>
         

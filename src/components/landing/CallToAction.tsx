@@ -200,7 +200,7 @@ const CallToAction = () => {
               className="flex flex-col sm:flex-row gap-4"
             >
               <Link
-                href="/auth/register"
+                href="/auth"
                 className="group inline-block bg-gradient-to-r from-green-600 to-emerald-500 text-white font-medium py-4 px-8 rounded-xl transition-all duration-300 shadow-xl hover:shadow-green-200/50 hover:translate-y-[-2px] relative overflow-hidden text-center"
               >
                 <span className="relative z-10 text-lg flex items-center justify-center">
