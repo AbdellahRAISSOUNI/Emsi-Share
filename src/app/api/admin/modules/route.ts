@@ -2,7 +2,54 @@ import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/adminSupabase';
 
 // GET all modules with related filiere data
-export async function GET() {
+export async function GET(request: Request) {
+  // Check if we have a specific ID in the URL query params
+  const url = new URL(request.url);
+  const id = url.searchParams.get('id');
+  
+  // If ID is provided, get a single module
+  if (id) {
+    try {
+      const supabaseAdmin = createAdminClient();
+      
+      // Get the module
+      const { data: module, error } = await supabaseAdmin
+        .from('modules')
+        .select('*')
+        .eq('id', id)
+        .single();
+
+      if (error) throw error;
+
+      // Get the related filieres
+      const { data: moduleFiliere, error: relationError } = await supabaseAdmin
+        .from('module_filiere')
+        .select(`
+          filiere_id,
+          semester_id,
+          filieres:filiere_id(id, name),
+          semesters:semester_id(id, name)
+        `)
+        .eq('module_id', id);
+
+      if (relationError) throw relationError;
+
+      return NextResponse.json({
+        ...module,
+        filieres: moduleFiliere?.map(mf => mf.filieres) || [],
+        semesters: moduleFiliere?.map(mf => mf.semesters).filter(Boolean) || [],
+        relationships: moduleFiliere || []
+      });
+    } catch (error) {
+      console.error('Error fetching module:', error);
+      return NextResponse.json(
+        { message: 'Error fetching module' },
+        { status: 500 }
+      );
+    }
+  }
+  
+  // Otherwise, get all modules
   try {
     const supabase = createAdminClient();
     
@@ -39,48 +86,6 @@ export async function GET() {
   } catch (error) {
     console.error('Error in modules GET route:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
-  }
-}
-
-// GET a single module by ID with related filiere data
-export async function GET_ONE(id: string) {
-  try {
-    const supabaseAdmin = createAdminClient();
-    
-    // Get the module
-    const { data: module, error } = await supabaseAdmin
-      .from('modules')
-      .select('*')
-      .eq('id', id)
-      .single();
-
-    if (error) throw error;
-
-    // Get the related filieres
-    const { data: moduleFiliere, error: relationError } = await supabaseAdmin
-      .from('module_filiere')
-      .select(`
-        filiere_id,
-        semester_id,
-        filieres:filiere_id(id, name),
-        semesters:semester_id(id, name)
-      `)
-      .eq('module_id', id);
-
-    if (relationError) throw relationError;
-
-    return NextResponse.json({
-      ...module,
-      filieres: moduleFiliere?.map(mf => mf.filieres) || [],
-      semesters: moduleFiliere?.map(mf => mf.semesters).filter(Boolean) || [],
-      relationships: moduleFiliere || []
-    });
-  } catch (error) {
-    console.error('Error fetching module:', error);
-    return NextResponse.json(
-      { message: 'Error fetching module' },
-      { status: 500 }
-    );
   }
 }
 
