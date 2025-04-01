@@ -207,9 +207,9 @@ export default function About() {
                   ></motion.div>
                   
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-32 w-32 text-green-600 relative z-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                  </svg>
-                </div>
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+            </div>
               </motion.div>
               
               <motion.div 
@@ -218,13 +218,13 @@ export default function About() {
               >
                 <h2 className="text-3xl font-bold text-gray-800 mb-6">What is EMSI-Share?</h2>
                 <p className="text-lg text-gray-700 mb-6 leading-relaxed">
-                  EMSI-Share is a simple and secure file sharing platform built specifically for EMSI students and staff. 
-                  It allows you to easily upload, store, and share files with your colleagues in a safe and organized environment.
-                </p>
+                EMSI-Share is a simple and secure file sharing platform built specifically for EMSI students and staff. 
+                It allows you to easily upload, store, and share files with your colleagues in a safe and organized environment.
+              </p>
                 <p className="text-lg text-gray-700 leading-relaxed">
-                  Built using modern web technologies including Next.js and Supabase, EMSI-Share provides 
-                  a fast, reliable, and user-friendly experience for all your file sharing needs.
-                </p>
+                Built using modern web technologies including Next.js and Supabase, EMSI-Share provides 
+                a fast, reliable, and user-friendly experience for all your file sharing needs.
+              </p>
                 
                 <motion.div 
                   variants={itemVariants}
@@ -279,7 +279,7 @@ export default function About() {
               >
                 <div className="w-12 h-12 rounded-lg bg-green-100 flex items-center justify-center mb-5">
                   {feature.icon}
-                </div>
+              </div>
                 <h3 className="text-xl font-semibold text-gray-800 mb-3">{feature.title}</h3>
                 <p className="text-gray-600">{feature.description}</p>
               </motion.div>
@@ -354,7 +354,7 @@ export default function About() {
                     <span>Create an Account</span>
                     <svg className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                    </svg>
+                </svg>
                   </Link>
                 </motion.div>
               </motion.div>

@@ -230,47 +230,47 @@ const CallToAction = () => {
                     <h3 className="text-2xl font-bold text-gray-900 mb-6">Everything You Need</h3>
                     
                     <ul className="space-y-5">
-                      {features.map((feature, index) => (
-                        <motion.li 
-                          key={index}
-                          initial={{ opacity: 0, x: -20 }}
-                          animate={inView ? { opacity: 1, x: 0 } : { opacity: 0, x: -20 }}
+              {features.map((feature, index) => (
+                <motion.li 
+                  key={index}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={inView ? { opacity: 1, x: 0 } : { opacity: 0, x: -20 }}
                           transition={{ duration: 0.4, delay: 0.3 + index * 0.15 }}
-                          className="flex items-center text-gray-700"
+                  className="flex items-center text-gray-700"
                           whileHover={{ x: 5 }}
-                        >
+                >
                           <span className="flex-shrink-0 w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-600 mr-4">
-                            {feature.icon}
-                          </span>
+                    {feature.icon}
+                  </span>
                           <span className="text-lg">{feature.text}</span>
-                        </motion.li>
-                      ))}
+                </motion.li>
+              ))}
                     </ul>
-                    
+            
                     <div className="mt-10">
-                      <motion.div
+            <motion.div
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.98 }}
-                      >
-                        <Link
-                          href="/auth"
+            >
+              <Link
+                href="/auth"
                           className="group inline-flex items-center justify-center bg-gradient-to-r from-green-600 to-emerald-500 text-white font-medium py-4 px-8 rounded-xl transition-all duration-300 shadow-xl hover:shadow-green-200/50 w-full relative overflow-hidden"
-                        >
+              >
                           <span className="relative z-10 text-lg flex items-center">
                             Get Started Now
-                            <svg className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                            </svg>
-                          </span>
-                          
+                  <svg className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                  </svg>
+                </span>
+                
                           {/* Animated hover effect */}
-                          <span className="absolute inset-0 bg-gradient-to-r from-green-500 to-emerald-400 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></span>
-                          <span className="absolute inset-0 -z-10 bg-gradient-to-r from-green-400 to-emerald-300 opacity-0 group-hover:opacity-30 blur-xl transition-opacity duration-300"></span>
-                        </Link>
+                <span className="absolute inset-0 bg-gradient-to-r from-green-500 to-emerald-400 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></span>
+                <span className="absolute inset-0 -z-10 bg-gradient-to-r from-green-400 to-emerald-300 opacity-0 group-hover:opacity-30 blur-xl transition-opacity duration-300"></span>
+              </Link>
                       </motion.div>
                       
                       <p className="text-center text-sm text-gray-500 mt-4">No account, credit card, or personal info required</p>
-                    </div>
+          </div>
                   </div>
                   
                   {/* Right side - Tech visualization */}
@@ -306,12 +306,12 @@ const CallToAction = () => {
                           >
                             <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16l2.879-2.879m0 0a3 3 0 104.243-4.242 3 3 0 00-4.243 4.242zM21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                          </motion.div>
-                          
+                        </svg>
+              </motion.div>
+              
                           {/* Connection lines and nodes */}
                           {[45, 90, 135, 180, 225, 270, 315, 360].map((angle, i) => (
-                            <motion.div
+              <motion.div 
                               key={i}
                               initial={{ opacity: 0 }}
                               animate={inView ? { opacity: 1 } : { opacity: 0 }}
@@ -365,20 +365,20 @@ const CallToAction = () => {
                         <div className="text-center mt-6">
                           <h4 className="text-gray-900 font-semibold">Seamless File Sharing</h4>
                           <p className="text-gray-600 text-sm mt-1">Perfect for teams, projects, and personal use</p>
-                        </div>
-                      </div>
-                    </motion.div>
+                  </div>
+                </div>
+              </motion.div>
                   </div>
                 </div>
               </div>
             </div>
-          </motion.div>
-          
+        </motion.div>
+        
           {/* Collaboration section */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-            transition={{ duration: 0.8, delay: 0.8 }}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+          transition={{ duration: 0.8, delay: 0.8 }}
             className="w-full max-w-5xl mx-auto mt-16"
           >
             <div className="text-center mb-12">
@@ -401,7 +401,7 @@ const CallToAction = () => {
                 >
                   <div className="w-12 h-12 rounded-full bg-green-100 text-green-600 flex items-center justify-center mb-5">
                     {card.icon}
-                  </div>
+            </div>
                   <h4 className="text-lg font-semibold text-gray-900 mb-2">{card.title}</h4>
                   <p className="text-gray-600">{card.description}</p>
                 </motion.div>
