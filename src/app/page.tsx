@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Hero from "@/components/landing/Hero";
 import Features from "@/components/landing/Features";
 import AboutMe from "@/components/landing/AboutMe";
+import Remerciements from "@/components/landing/Remerciements";
 import CallToAction from "@/components/landing/CallToAction";
 import Header from "@/components/landing/Header";
 import Footer from "@/components/landing/Footer";
@@ -43,6 +44,7 @@ export default function Home() {
       <Header />
       <Hero />
       <AboutMe />
+      <Remerciements />
       <Features />
       <CallToAction />
       <Footer />

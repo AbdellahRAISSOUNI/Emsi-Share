@@ -267,15 +267,25 @@ body {
 
 /* Custom animations for background effects */
 @keyframes pulse-slow {
-  0% { opacity: 0.2; }
-  50% { opacity: 0.4; }
-  100% { opacity: 0.2; }
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
 }
 
 @keyframes pulse-slow-reverse {
-  0% { opacity: 0.3; }
-  50% { opacity: 0.15; }
-  100% { opacity: 0.3; }
+  0%, 100% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
 }
 
 @keyframes float-slow {
@@ -296,7 +306,7 @@ body {
 }
 
 .animate-pulse-slow-reverse {
-  animation: pulse-slow-reverse 10s ease-in-out infinite;
+  animation: pulse-slow-reverse 8s ease-in-out infinite;
 }
 
 .animate-float-slow {
@@ -435,5 +445,39 @@ body {
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(107, 114, 128, 0.8);
+}
+
+/* Animated geometric elements */
+@keyframes floating {
+  0%, 100% {
+    transform: translateY(0) rotate(0);
+  }
+  50% {
+    transform: translateY(-20px) rotate(5deg);
+  }
+}
+
+@keyframes glowing {
+  0%, 100% {
+    opacity: 0.5;
+    filter: blur(10px);
+  }
+  50% {
+    opacity: 0.8;
+    filter: blur(15px);
+  }
+}
+
+.animated-shape {
+  animation: floating 8s infinite ease-in-out;
+  position: absolute;
+  z-index: 0;
+}
+
+.glow-effect {
+  animation: glowing 5s infinite alternate ease-in-out;
+  position: absolute;
+  border-radius: 50%;
+  z-index: -1;
 }
 
