@@ -12,21 +12,40 @@ export default function AuthGuard({ children }: AuthGuardProps) {
   const { user, isLoading } = useAuth();
   const router = useRouter();
   const [isAuthorized, setIsAuthorized] = useState(false);
+  const [localLoading, setLocalLoading] = useState(true);
+  const [redirected, setRedirected] = useState(false);
 
   useEffect(() => {
     // Check authentication status when loading is complete
     if (!isLoading) {
       if (user) {
         setIsAuthorized(true);
-      } else {
+        setLocalLoading(false);
+      } else if (!redirected) {
+        // Only redirect once to prevent loops
+        setRedirected(true);
         // Redirect to login if user is not authenticated
         router.push('/auth/login');
       }
     }
-  }, [user, isLoading, router]);
+    
+    // Set a timeout to prevent infinite loading
+    const timeoutId = setTimeout(() => {
+      if (isLoading) {
+        console.warn('Auth guard timeout - forcing load completion');
+        setLocalLoading(false);
+        if (!user && !redirected) {
+          setRedirected(true);
+          router.push('/auth/login');
+        }
+      }
+    }, 5000); // 5 seconds timeout
+    
+    return () => clearTimeout(timeoutId);
+  }, [user, isLoading, router, redirected]);
 
-  // Show loading state while checking auth
-  if (isLoading || !isAuthorized) {
+  // Show loading state while checking auth, but only if we haven't decided yet
+  if (localLoading && !isAuthorized) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">

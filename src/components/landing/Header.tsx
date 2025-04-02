@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 
 const Header = () => {
@@ -123,10 +124,13 @@ const Header = () => {
               onClick={(e) => handleAnchorClick(e, '#home')}
               className="flex items-center"
             >
-              <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-400 rounded-lg flex items-center justify-center text-white font-bold text-xl shadow-lg">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M7 18.5V13.5M17 18.5V13.5M3 5.5H21M4 5.5V18.5C4 19.0304 4.21071 19.5391 4.58579 19.9142C4.96086 20.2893 5.46957 20.5 6 20.5H18C18.5304 20.5 19.0391 20.2893 19.4142 19.9142C19.7893 19.5391 20 19.0304 20 18.5V5.5M8 5.5V3.5C8 2.96957 8.21071 2.46086 8.58579 2.08579C8.96086 1.71071 9.46957 1.5 10 1.5H14C14.5304 1.5 15.0391 1.71071 15.4142 2.08579C15.7893 2.46086 16 2.96957 16 3.5V5.5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
+              <div className="w-10 h-10 relative">
+                <Image 
+                  src="/Emsi-share.png" 
+                  alt="EMSI-Share Logo" 
+                  fill
+                  className="object-contain"
+                />
               </div>
               <div className="ml-3">
                 <span className={`font-bold text-xl ${isScrolled ? 'text-gray-900' : 'text-white'} transition-colors duration-300 font-display tracking-tight`}>

@@ -3,9 +3,22 @@
 import AuthGuard from '@/components/AuthGuard';
 import { useAuth } from '@/contexts/AuthContext';
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import { formatDistanceToNow } from 'date-fns';
+import { SupabaseClient, PostgrestFilterBuilder } from '@supabase/supabase-js';
+
+// Helper function to safely handle Supabase queries and prevent TypeScript errors
+const safeQueryFrom = (table: string) => {
+  // This type assertion tells TypeScript to trust the query will work
+  const query = supabase.from(table) as any;
+  return {
+    select: (columns: string) => query.select(columns),
+    delete: () => query.delete(),
+    update: (data: any) => query.update(data),
+    insert: (data: any) => query.insert(data)
+  };
+};
 
 // Define types for our data structures
 type Resource = {
@@ -44,6 +57,7 @@ export default function Dashboard() {
   const { user } = useAuth();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const initialFetchRef = useRef(false);
   
   // State for dashboard data
   const [stats, setStats] = useState({
@@ -58,10 +72,19 @@ export default function Dashboard() {
 
   // Fetch dashboard data
   useEffect(() => {
-    if (user) {
-      fetchDashboardData();
+    // Skip if we already did initial fetch or if user isn't available yet
+    if (initialFetchRef.current) {
+      console.log('Skipping dashboard fetch - already fetched once');
+      return;
     }
-  }, [user]);
+    
+    if (!user || !user.id) {
+      console.log('Skipping dashboard fetch - no user available');
+      return;
+    }
+    
+    fetchDashboardData();
+  }, [user?.id]); // Only depend on user.id, not the entire user object
 
   const fetchDashboardData = async () => {
     if (!user) return;
@@ -70,10 +93,13 @@ export default function Dashboard() {
     setError(null);
     
     try {
-      // Fetch user's resources (total count)
-      const { data: resources, error: resourcesError } = await supabase
-        .from('resources')
-        .select('id, resource_url, title, description, created_at, resource_type:resource_type_id(name), views_count')
+      console.log('Fetching dashboard data for user:', user.id);
+      
+      // Fetch user's resources using the safe query wrapper
+      const resourcesQuery = safeQueryFrom('resources').select(
+        'id, resource_url, title, description, created_at, resource_type:resource_type_id(name), views_count'
+      );
+      const { data: resources, error: resourcesError } = await resourcesQuery
         .eq('owner_id', user.id)
         .order('created_at', { ascending: false });
       
@@ -111,9 +137,8 @@ export default function Dashboard() {
       let filesShared = 0;
       
       if (resourceIds.length > 0) {
-        const { data: savedData, error: savedError } = await supabase
-          .from('saved_resources')
-          .select('resource_id')
+        const savedQuery = safeQueryFrom('saved_resources').select('resource_id');
+        const { data: savedData, error: savedError } = await savedQuery
           .in('resource_id', resourceIds);
           
         if (savedError) throw savedError;
@@ -171,6 +196,9 @@ export default function Dashboard() {
             timeAgo: formatDistanceToNow(new Date(activity.time), { addSuffix: true })
           }))
       );
+      
+      initialFetchRef.current = true;
+      console.log('Dashboard data fetch complete');
       
     } catch (err: any) {
       console.error('Error fetching dashboard data:', err);

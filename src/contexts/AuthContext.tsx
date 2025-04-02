@@ -38,15 +38,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       
       if (!sessionData) {
         setAuthError('Failed to get session');
-        return;
+      } else {
+        setSession(sessionData.session);
+        setUser(sessionData.session?.user ?? null);
       }
-      
-      setSession(sessionData.session);
-      setUser(sessionData.session?.user ?? null);
     } catch (err) {
       console.error('Failed to get session:', err);
       setAuthError(err instanceof Error ? err.message : 'Failed to get session');
     } finally {
+      // Always set loading to false, even if there's an error
       setIsLoading(false);
     }
   };
@@ -58,9 +58,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAuthError(null);
       
       // Get current session
-      const sessionData = await getAuthSession();
+      const { data } = await supabase.auth.getSession();
       
-      if (!sessionData || !sessionData.session) {
+      if (!data || !data.session) {
+        console.log('No valid session found during refresh attempt');
         await signOut();
         toast.error('Your session has expired. Please sign in again.');
         router.push('/auth/login');
@@ -68,8 +69,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       
       // Update the session and user
-      setSession(sessionData.session);
-      setUser(sessionData.session?.user ?? null);
+      setSession(data.session);
+      setUser(data.session?.user ?? null);
       
     } catch (err) {
       console.error('Failed to refresh session:', err);
@@ -85,11 +86,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
+    // Set a timeout to ensure loading state is not stuck
+    const loadingTimeout = setTimeout(() => {
+      if (isLoading) {
+        console.warn('Auth context loading timed out, forcing state update');
+        setIsLoading(false);
+      }
+    }, 5000);
+    
     getInitialSession();
     
     // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event: string, currentSession: Session | null) => {
+        console.log('Auth state change:', event);
+        
         // Handle session changes
         setSession(currentSession);
         setUser(currentSession?.user ?? null);
@@ -102,6 +113,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           // Clear any application state
           setSession(null);
           setUser(null);
+          
+          // Clear storage on sign out to prevent token issues
+          if (typeof window !== 'undefined') {
+            const keysToRemove = [];
+            for (let i = 0; i < localStorage.length; i++) {
+              const key = localStorage.key(i);
+              if (key && (key.startsWith('supabase.auth.') || key.includes('emsi-share-auth'))) {
+                keysToRemove.push(key);
+              }
+            }
+            keysToRemove.forEach(key => localStorage.removeItem(key));
+          }
         } else if (event === 'USER_UPDATED') {
           // Refresh user data
           if (currentSession) {
@@ -124,13 +147,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       window.addEventListener('storage', handleStorageEvent);
     }
     
+    // Set up periodic session check to ensure tokens are valid
+    const sessionCheckInterval = setInterval(() => {
+      if (typeof window !== 'undefined') {
+        supabase.auth.getSession()
+          .then(({ data, error }) => {
+            if (error) {
+              console.warn('Error during periodic session check:', error);
+              refreshSession();
+            } else if (!data.session && session) {
+              // Session was lost
+              console.log('Session lost during periodic check');
+              setSession(null);
+              setUser(null);
+              router.push('/auth/login');
+            }
+          })
+          .catch(err => {
+            console.error('Failed during periodic session check:', err);
+          });
+      }
+    }, 5 * 60 * 1000); // Check every 5 minutes
+    
     return () => {
       subscription.unsubscribe();
       if (typeof window !== 'undefined') {
         window.removeEventListener('storage', handleStorageEvent);
+        clearInterval(sessionCheckInterval);
       }
+      clearTimeout(loadingTimeout);
     };
-  }, [router]);
+  }, [router, session]);
 
   // Sign In with email and password
   const signIn = async ({ email, password }: { email: string; password: string }) => {

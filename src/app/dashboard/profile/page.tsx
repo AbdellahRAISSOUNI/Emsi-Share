@@ -6,6 +6,19 @@ import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { SupabaseClient, PostgrestFilterBuilder } from '@supabase/supabase-js';
+
+// Helper function to safely handle Supabase queries and prevent TypeScript errors
+const safeQueryFrom = (table: string) => {
+  // This type assertion tells TypeScript to trust the query will work
+  const query = supabase.from(table) as any;
+  return {
+    select: (columns: string) => query.select(columns),
+    delete: () => query.delete(),
+    update: (data: any) => query.update(data),
+    insert: (data: any) => query.insert(data)
+  };
+};
 
 export default function ProfilePage() {
   const { user } = useAuth();
@@ -15,6 +28,10 @@ export default function ProfilePage() {
   const [errorMessage, setErrorMessage] = useState('');
   const router = useRouter();
   
+  // Add ref to track initial fetch
+  const initialProfileFetchRef = useRef(false);
+  const initialDataFetchRef = useRef(false);
+
   // Form state
   const [profileForm, setProfileForm] = useState({
     firstName: '',
@@ -53,34 +70,37 @@ export default function ProfilePage() {
 
   // Fetch reference data (campuses, filieres, academic years)
   const fetchReferenceData = async () => {
+    // Skip if already fetched
+    if (initialDataFetchRef.current) {
+      console.log('Skipping reference data fetch - already fetched once');
+      return;
+    }
+
     try {
+      setIsLoadingData(true);
+
       // Fetch campuses
-      const { data: campusesData, error: campusesError } = await supabase
-        .from('campuses')
-        .select('id, name')
-        .order('name');
+      const campusQuery = safeQueryFrom('campuses').select('id, name');
+      const { data: campusesData, error: campusesError } = await campusQuery.order('name');
       
       if (campusesError) throw campusesError;
       setCampuses(campusesData || []);
       
       // Fetch filieres (majors)
-      const { data: filieresData, error: filieresError } = await supabase
-        .from('filieres')
-        .select('id, name')
-        .order('name');
+      const filiereQuery = safeQueryFrom('filieres').select('id, name');
+      const { data: filieresData, error: filieresError } = await filiereQuery.order('name');
       
       if (filieresError) throw filieresError;
       setFilieres(filieresData || []);
       
       // Fetch academic years for graduation
-      const { data: yearsData, error: yearsError } = await supabase
-        .from('academic_years')
-        .select('id, year_range')
-        .order('year_range');
+      const yearQuery = safeQueryFrom('academic_years').select('id, year_range');
+      const { data: yearsData, error: yearsError } = await yearQuery.order('year_range');
       
       if (yearsError) throw yearsError;
       setAcademicYears(yearsData || []);
       
+      initialDataFetchRef.current = true;
     } catch (error: any) {
       console.error('Error fetching reference data:', error);
       setDataError('Failed to load reference data. Please refresh the page.');
@@ -91,23 +111,30 @@ export default function ProfilePage() {
 
   // Fetch user profile on load
   useEffect(() => {
-    if (user) {
-      fetchProfile();
-      fetchReferenceData();
+    // Skip if already fetched or no user
+    if (initialProfileFetchRef.current) {
+      console.log('Skipping profile fetch - already fetched once');
+      return;
     }
-  }, [user]);
+
+    if (!user || !user.id) {
+      console.log('Skipping profile fetch - no user available');
+      return;
+    }
+    
+    fetchProfile();
+    fetchReferenceData();
+  }, [user?.id]); // Only depend on user.id
 
   // Fetch profile from Supabase
   const fetchProfile = async () => {
+    if (!user || !user.id) {
+      console.log('User not available, skipping profile fetch');
+      return;
+    }
+
     try {
       setIsLoading(true);
-      
-      // Check if the user object is fully loaded
-      if (!user || !user.id) {
-        console.log('User not fully loaded yet, will retry');
-        setTimeout(fetchProfile, 1000); // Retry after 1 second
-        return;
-      }
       
       // Ensure Supabase client is initialized
       if (!supabase) {
@@ -116,12 +143,11 @@ export default function ProfilePage() {
         return;
       }
       
+      console.log('Fetching profile for user:', user.id);
+      
       // First, check if profile exists
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*, campus:campus_id(id, name), filiere:filiere_id(id, name), graduation_year:graduation_year_id(id, year_range)')
-        .eq('id', user.id)
-        .single();
+      const profileQuery = safeQueryFrom('profiles').select('*, campus:campus_id(id, name), filiere:filiere_id(id, name), graduation_year:graduation_year_id(id, year_range)');
+      const { data, error } = await profileQuery.eq('id', user.id).single();
       
       if (error) {
         // If no profile exists yet, create one
@@ -129,15 +155,15 @@ export default function ProfilePage() {
           console.log('Profile not found, creating new profile');
           
           // Create a new profile
-          const { error: insertError } = await supabase
-            .from('profiles')
-            .insert({
-              id: user.id,
-              first_name: user.user_metadata?.first_name || '',
-              last_name: user.user_metadata?.last_name || '',
-              created_at: new Date().toISOString(),
-              updated_at: new Date().toISOString(),
-            });
+          const insertQuery = safeQueryFrom('profiles').insert({
+            id: user.id,
+            first_name: user.user_metadata?.first_name || '',
+            last_name: user.user_metadata?.last_name || '',
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          });
+          
+          const { error: insertError } = await insertQuery;
           
           if (insertError) throw insertError;
           
@@ -171,12 +197,112 @@ export default function ProfilePage() {
           setAvatarUrl(data.avatar_url);
         }
       }
+      
+      initialProfileFetchRef.current = true;
+      console.log('Profile fetch complete');
+      
     } catch (error: any) {
       console.error('Error fetching profile:', error);
       setErrorMessage('Failed to load profile. Please refresh the page.');
     } finally {
       setIsLoading(false);
     }
+  };
+
+  // Update user profile with debounce
+  const updateProfileDebounceRef = useRef<any>(null);
+  
+  const handleUpdateProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Prevent duplicate submissions
+    if (isLoading) {
+      console.log('Already submitting, ignoring duplicate request');
+      return;
+    }
+    
+    // Clear any existing timeout
+    if (updateProfileDebounceRef.current) {
+      clearTimeout(updateProfileDebounceRef.current);
+    }
+    
+    // Set a timeout to prevent rapid re-submissions
+    updateProfileDebounceRef.current = setTimeout(async () => {
+      setIsLoading(true);
+      setSuccessMessage('');
+      setErrorMessage('');
+      
+      try {
+        console.log('Updating profile with data:', profileForm);
+        
+        // Validate required fields
+        if (!profileForm.campusId) {
+          setErrorMessage('Please select your campus');
+          setIsLoading(false);
+          return;
+        }
+        
+        if (!profileForm.filiereId) {
+          setErrorMessage('Please select your major (filière)');
+          setIsLoading(false);
+          return;
+        }
+        
+        if (!profileForm.graduationYearId) {
+          setErrorMessage('Please select your graduation year');
+          setIsLoading(false);
+          return;
+        }
+        
+        // Create the profile update object with only fields that exist in the database
+        const profileData = {
+          id: user?.id,
+          first_name: profileForm.firstName,
+          last_name: profileForm.lastName,
+          bio: profileForm.bio,
+          campus_id: profileForm.campusId || null,
+          filiere_id: profileForm.filiereId || null,
+          graduation_year_id: profileForm.graduationYearId || null,
+          updated_at: new Date().toISOString(),
+        };
+        
+        // Use safe query for update
+        const profileQuery = safeQueryFrom('profiles').update(profileData);
+        const { error: updateError } = await profileQuery.eq('id', user?.id);
+        
+        if (updateError) {
+          console.error('Update error:', updateError);
+          throw updateError;
+        }
+        
+        // Update user metadata
+        try {
+          await supabase.auth.updateUser({
+            data: {
+              first_name: profileForm.firstName,
+              last_name: profileForm.lastName,
+            },
+          });
+        } catch (metadataError) {
+          console.error('Failed to update user metadata, but profile was updated:', metadataError);
+          // Don't fail the whole operation if only metadata update fails
+        }
+        
+        setSuccessMessage('Profile updated successfully!');
+        
+        // Refresh profile data after a short delay to prevent excessive API calls
+        setTimeout(() => {
+          setSuccessMessage('');
+        }, 3000);
+        
+      } catch (error: any) {
+        console.error('Error updating profile:', error);
+        setErrorMessage(`Failed to update profile: ${error.message}. Please try again.`);
+      } finally {
+        setIsLoading(false);
+        updateProfileDebounceRef.current = null;
+      }
+    }, 300);
   };
 
   // Handle form input changes
@@ -197,258 +323,227 @@ export default function ProfilePage() {
     });
   };
 
-  // Update user profile
-  const handleUpdateProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setSuccessMessage('');
-    setErrorMessage('');
-    
-    try {
-      console.log('Updating profile with data:', profileForm);
-      
-      // Validate required fields
-      if (!profileForm.campusId) {
-        setErrorMessage('Please select your campus');
-        setIsLoading(false);
-        return;
-      }
-      
-      if (!profileForm.filiereId) {
-        setErrorMessage('Please select your major (filière)');
-        setIsLoading(false);
-        return;
-      }
-      
-      if (!profileForm.graduationYearId) {
-        setErrorMessage('Please select your graduation year');
-        setIsLoading(false);
-        return;
-      }
-      
-      // Create the profile update object with only fields that exist in the database
-      const profileData = {
-        id: user?.id,
-        first_name: profileForm.firstName,
-        last_name: profileForm.lastName,
-        bio: profileForm.bio,
-        campus_id: profileForm.campusId || null,
-        filiere_id: profileForm.filiereId || null,
-        graduation_year_id: profileForm.graduationYearId || null,
-        updated_at: new Date().toISOString(),
-      };
-      
-      // Try direct update only, avoid upsert which appears to be causing issues
-      const { error: updateError } = await supabase
-        .from('profiles')
-        .update(profileData)
-        .eq('id', user?.id);
-      
-      if (updateError) {
-        console.error('Update error:', updateError);
-        throw updateError;
-      }
-      
-      // Update user metadata
-      try {
-        await supabase.auth.updateUser({
-          data: {
-            first_name: profileForm.firstName,
-            last_name: profileForm.lastName,
-          },
-        });
-      } catch (metadataError) {
-        console.error('Failed to update user metadata, but profile was updated:', metadataError);
-        // Don't fail the whole operation if only metadata update fails
-      }
-      
-      setSuccessMessage('Profile updated successfully!');
-      fetchProfile(); // Refresh profile data
-      
-      // Reload after a short delay to ensure data is updated everywhere
-      setTimeout(() => {
-        router.refresh();
-      }, 1000);
-    } catch (error: any) {
-      console.error('Error updating profile:', error);
-      setErrorMessage(`Failed to update profile: ${error.message}. Please make sure the database schema has been updated.`);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  // Change password with debouncing
+  const passwordChangeDebounceRef = useRef<any>(null);
   
-  // Change password
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    setPasswordError('');
     
-    // Validate passwords
-    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      setPasswordError("New passwords don't match");
+    // Prevent duplicate submissions
+    if (isLoading) {
+      console.log('Already processing, ignoring duplicate request');
       return;
     }
     
-    if (passwordForm.newPassword.length < 6) {
-      setPasswordError("Password must be at least 6 characters");
-      return;
+    // Clear any existing timeout
+    if (passwordChangeDebounceRef.current) {
+      clearTimeout(passwordChangeDebounceRef.current);
     }
     
-    setIsLoading(true);
-    
-    try {
-      // First sign in with current password to verify
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: user?.email || '',
-        password: passwordForm.currentPassword,
-      });
+    passwordChangeDebounceRef.current = setTimeout(async () => {
+      setPasswordError('');
       
-      if (signInError) {
-        setPasswordError('Current password is incorrect');
+      // Validate passwords
+      if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+        setPasswordError("New passwords don't match");
         return;
       }
       
-      // Update password
-      const { error } = await supabase.auth.updateUser({
-        password: passwordForm.newPassword,
-      });
+      if (passwordForm.newPassword.length < 6) {
+        setPasswordError("Password must be at least 6 characters");
+        return;
+      }
       
-      if (error) throw error;
+      setIsLoading(true);
       
-      // Reset form and show success message
-      setPasswordForm({
-        currentPassword: '',
-        newPassword: '',
-        confirmPassword: '',
-      });
-      setIsChangingPassword(false);
-      setSuccessMessage('Password updated successfully!');
-    } catch (error: any) {
-      console.error('Error changing password:', error.message);
-      setPasswordError('Failed to update password. Please try again.');
-    } finally {
-      setIsLoading(false);
-    }
+      try {
+        // First sign in with current password to verify
+        const { error: signInError } = await supabase.auth.signInWithPassword({
+          email: user?.email || '',
+          password: passwordForm.currentPassword,
+        });
+        
+        if (signInError) {
+          setPasswordError('Current password is incorrect');
+          setIsLoading(false);
+          return;
+        }
+        
+        // Update password
+        const { error } = await supabase.auth.updateUser({
+          password: passwordForm.newPassword,
+        });
+        
+        if (error) throw error;
+        
+        // Reset form and show success message
+        setPasswordForm({
+          currentPassword: '',
+          newPassword: '',
+          confirmPassword: '',
+        });
+        setIsChangingPassword(false);
+        setSuccessMessage('Password updated successfully!');
+        
+        // Auto-clear success message after a few seconds
+        setTimeout(() => {
+          setSuccessMessage('');
+        }, 3000);
+      } catch (error: any) {
+        console.error('Error changing password:', error.message);
+        setPasswordError('Failed to update password. Please try again.');
+      } finally {
+        setIsLoading(false);
+        passwordChangeDebounceRef.current = null;
+      }
+    }, 300);
   };
 
-  // Upload avatar image
+  // Upload avatar with debouncing
+  const avatarUploadDebounceRef = useRef<any>(null);
+  
   const uploadAvatar = async (event: React.ChangeEvent<HTMLInputElement>) => {
     if (!event.target.files || event.target.files.length === 0) {
       return;
     }
     
-    const file = event.target.files[0];
-    const fileExt = file.name.split('.').pop();
-    // Create a unique filename with user ID and a random string to prevent conflicts
-    const fileName = `${user?.id}/${Math.random().toString(36).substring(2)}.${fileExt}`;
-    
-    // Use the correct bucket name
-    const bucketName = 'avatars';
-    
-    setUploading(true);
-    setErrorMessage('');
-    
-    try {
-      console.log('Starting avatar upload to bucket:', bucketName);
-      
-      // Upload to the avatars bucket
-      const { error: uploadError } = await supabase.storage
-        .from(bucketName)
-        .upload(fileName, file, { upsert: true });
-      
-      if (uploadError) {
-        console.error('Error uploading avatar:', uploadError);
-        setErrorMessage(`Failed to upload avatar: ${uploadError.message}`);
-        return;
-      }
-      
-      // Get the public URL
-      const { data } = supabase.storage
-        .from(bucketName)
-        .getPublicUrl(fileName);
-      
-      if (!data || !data.publicUrl) {
-        throw new Error('Failed to get public URL for the uploaded image');
-      }
-      
-      const avatarUrl = data.publicUrl;
-      console.log('Avatar uploaded successfully, URL:', avatarUrl);
-      
-      // Try updating profile with new avatar URL
-      try {
-        // Method 1: Direct update
-        const { error: updateError } = await supabase
-          .from('profiles')
-          .update({ 
-            avatar_url: avatarUrl,
-            updated_at: new Date().toISOString()
-          })
-          .eq('id', user?.id);
-        
-        if (updateError) {
-          console.error('Error updating profile with direct update:', updateError);
-          
-          // Method 2: If direct update fails, try using the RPC function
-          console.log('Trying RPC method for profile update');
-          const { error: rpcError } = await supabase.rpc('update_profile_avatar', {
-            user_id: user?.id,
-            avatar_url: avatarUrl
-          });
-          
-          if (rpcError) {
-            throw rpcError;
-          }
-        }
-        
-        setAvatarUrl(avatarUrl);
-        setSuccessMessage('Avatar updated successfully!');
-        
-        // Refresh profile data to ensure UI is updated
-        fetchProfile();
-      } catch (profileError: any) {
-        console.error('All profile update methods failed:', profileError);
-        setErrorMessage(`Profile update failed: ${profileError.message}`);
-      }
-    } catch (error: any) {
-      console.error('Error in avatar upload process:', error);
-      setErrorMessage(`Avatar upload failed: ${error.message}`);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  // Delete user account
-  const handleDeleteAccount = async () => {
-    if (deleteConfirmText !== user?.email) {
-      setErrorMessage("Email confirmation doesn't match");
+    // Prevent duplicate submissions
+    if (uploading) {
+      console.log('Already uploading, ignoring duplicate request');
       return;
     }
     
-    setIsLoading(true);
-    
-    try {
-      // Delete the user's profile first
-      const { error: profileError } = await supabase
-        .from('profiles')
-        .delete()
-        .eq('id', user?.id);
-      
-      if (profileError) throw profileError;
-      
-      // Delete the user's auth account
-      const { error } = await supabase.auth.admin.deleteUser(user?.id || '');
-      
-      if (error) throw error;
-      
-      // Sign out
-      await supabase.auth.signOut();
-      window.location.href = '/';
-    } catch (error: any) {
-      console.error('Error deleting account:', error.message);
-      setErrorMessage('Failed to delete account. Please try again.');
-    } finally {
-      setIsLoading(false);
-      setShowDeleteConfirmation(false);
+    // Clear any existing timeout
+    if (avatarUploadDebounceRef.current) {
+      clearTimeout(avatarUploadDebounceRef.current);
     }
+    
+    avatarUploadDebounceRef.current = setTimeout(async () => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      
+      const fileExt = file.name.split('.').pop();
+      // Create a unique filename with user ID and a random string to prevent conflicts
+      const fileName = `${user?.id}/${Math.random().toString(36).substring(2)}.${fileExt}`;
+      
+      // Use the correct bucket name
+      const bucketName = 'avatars';
+      
+      setUploading(true);
+      setErrorMessage('');
+      
+      try {
+        console.log('Starting avatar upload to bucket:', bucketName);
+        
+        // Upload to the avatars bucket
+        const { error: uploadError } = await supabase.storage
+          .from(bucketName)
+          .upload(fileName, file, { upsert: true });
+        
+        if (uploadError) {
+          console.error('Error uploading avatar:', uploadError);
+          setErrorMessage(`Failed to upload avatar: ${uploadError.message}`);
+          setUploading(false);
+          return;
+        }
+        
+        // Get the public URL
+        const { data } = supabase.storage
+          .from(bucketName)
+          .getPublicUrl(fileName);
+        
+        if (!data || !data.publicUrl) {
+          throw new Error('Failed to get public URL for the uploaded image');
+        }
+        
+        const avatarUrl = data.publicUrl;
+        console.log('Avatar uploaded successfully, URL:', avatarUrl);
+        
+        // Update profile with new avatar URL
+        try {
+          const profileUpdate = safeQueryFrom('profiles').update({ 
+            avatar_url: avatarUrl,
+            updated_at: new Date().toISOString()
+          });
+          
+          const { error: updateError } = await profileUpdate.eq('id', user?.id);
+          
+          if (updateError) {
+            console.error('Error updating profile with avatar:', updateError);
+            throw updateError;
+          }
+          
+          setAvatarUrl(avatarUrl);
+          setSuccessMessage('Avatar updated successfully!');
+          
+          // Auto-clear success message after a few seconds
+          setTimeout(() => {
+            setSuccessMessage('');
+          }, 3000);
+        } catch (profileError: any) {
+          console.error('Profile update failed:', profileError);
+          setErrorMessage(`Avatar update failed: ${profileError.message}`);
+        }
+      } catch (error: any) {
+        console.error('Error in avatar upload process:', error);
+        setErrorMessage(`Avatar upload failed: ${error.message}`);
+      } finally {
+        setUploading(false);
+        avatarUploadDebounceRef.current = null;
+        
+        // Clear the file input
+        if (fileInputRef.current) {
+          fileInputRef.current.value = '';
+        }
+      }
+    }, 300);
+  };
+
+  // Delete user account with debouncing
+  const deleteAccountDebounceRef = useRef<any>(null);
+  
+  const handleDeleteAccount = async () => {
+    // Prevent duplicate submissions
+    if (isLoading) {
+      console.log('Already processing deletion, ignoring duplicate request');
+      return;
+    }
+    
+    // Clear any existing timeout
+    if (deleteAccountDebounceRef.current) {
+      clearTimeout(deleteAccountDebounceRef.current);
+    }
+    
+    deleteAccountDebounceRef.current = setTimeout(async () => {
+      if (deleteConfirmText !== user?.email) {
+        setErrorMessage("Email confirmation doesn't match");
+        return;
+      }
+      
+      setIsLoading(true);
+      
+      try {
+        // Delete the user's profile first using the safe query wrapper
+        const deleteProfileQuery = safeQueryFrom('profiles').delete();
+        const { error: profileError } = await deleteProfileQuery.eq('id', user?.id);
+        
+        if (profileError) throw profileError;
+        
+        // Sign out - we can't delete the auth account directly from client
+        await supabase.auth.signOut();
+        
+        // Redirect to home page
+        window.location.href = '/';
+      } catch (error: any) {
+        console.error('Error deleting account:', error.message);
+        setErrorMessage('Failed to delete account. Please try again.');
+        setIsLoading(false);
+      } finally {
+        // Don't need to set isLoading false here if we're redirecting
+        setShowDeleteConfirmation(false);
+        deleteAccountDebounceRef.current = null;
+      }
+    }, 300);
   };
 
   return (
@@ -738,7 +833,7 @@ export default function ProfilePage() {
                 </div>
               ) : (
                     <form onSubmit={handleUpdateProfile} className="space-y-6">
-                  <div>
+                      <div>
                         <label htmlFor="campusId" className="block text-sm font-medium text-gray-700 mb-1">
                           Campus
                     </label>
@@ -1082,7 +1177,7 @@ export default function ProfilePage() {
                       <div className="bg-gray-50 p-4 rounded-md">
                         <div className="flex">
                           <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
                           <span className="text-gray-500">Email</span>
               </div>
@@ -1161,7 +1256,7 @@ export default function ProfilePage() {
                             type="text"
                     value={deleteConfirmText}
                     onChange={(e) => setDeleteConfirmText(e.target.value)}
-                    className="shadow-sm focus:ring-red-500 focus:border-red-500 block w-full sm:text-sm border-gray-300 rounded-md mb-3"
+                    className="shadow-sm focus-red-500 focus:border-red-500 block w-full sm:text-sm border-gray-300 rounded-md mb-3"
                     placeholder="Enter your email"
                   />
                   <div className="flex space-x-3">

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 
 type LogoProps = {
   size?: 'sm' | 'md' | 'lg';
@@ -20,8 +21,13 @@ export default function Logo({ size = 'md', withText = true }: LogoProps) {
 
   return (
     <Link href="/" className="flex items-center gap-2">
-      <div className={`${sizeClasses[size]} bg-primary-600 rounded-lg flex items-center justify-center text-white font-bold`}>
-        <span>ES</span>
+      <div className={`${sizeClasses[size]} relative`}>
+        <Image 
+          src="/Emsi-share.png" 
+          alt="EMSI-Share Logo" 
+          fill
+          className="object-contain"
+        />
       </div>
       {withText && (
         <span className={`${textSizeClasses[size]} font-bold text-primary-600`}>

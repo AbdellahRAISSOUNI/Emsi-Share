@@ -22,6 +22,18 @@ const clearAuthStorage = () => {
     // Remove all auth-related items
     window.localStorage.removeItem('emsi-share-auth');
     window.localStorage.removeItem('supabase.auth.token');
+    
+    // Remove any other potential Supabase auth keys that might be causing conflicts
+    const keysToRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && (key.startsWith('supabase.auth.') || key.includes('emsi-share-auth'))) {
+        keysToRemove.push(key);
+      }
+    }
+    
+    // Remove all identified keys
+    keysToRemove.forEach(key => localStorage.removeItem(key));
   }
 };
 
@@ -46,6 +58,9 @@ try {
               // Try localStorage first
               if (typeof window !== 'undefined') {
                 const value = window.localStorage.getItem(key);
+                if (process.env.NODE_ENV === 'development') {
+                  console.log(`Auth storage: Retrieved ${key}`, value ? 'value exists' : 'value is null');
+                }
                 return value;
               }
               return null;
@@ -58,7 +73,25 @@ try {
             try {
               // Store in localStorage
               if (typeof window !== 'undefined') {
+                // Clear any potentially conflicting keys first
+                if (key.includes('auth') && key !== 'emsi-share-auth') {
+                  const keysToRemove = [];
+                  for (let i = 0; i < localStorage.length; i++) {
+                    const existingKey = localStorage.key(i);
+                    if (existingKey && existingKey !== key && 
+                        (existingKey.startsWith('supabase.auth.') || existingKey.includes('emsi-share-auth'))) {
+                      if (existingKey !== 'emsi-share-auth') {
+                        keysToRemove.push(existingKey);
+                      }
+                    }
+                  }
+                  keysToRemove.forEach(k => localStorage.removeItem(k));
+                }
+                
                 window.localStorage.setItem(key, value);
+                if (process.env.NODE_ENV === 'development') {
+                  console.log(`Auth storage: Stored ${key}`);
+                }
               }
             } catch (error) {
               console.error('Error setting data in localStorage:', error);
@@ -69,6 +102,9 @@ try {
               // Remove from localStorage
               if (typeof window !== 'undefined') {
                 window.localStorage.removeItem(key);
+                if (process.env.NODE_ENV === 'development') {
+                  console.log(`Auth storage: Removed ${key}`);
+                }
               }
             } catch (error) {
               console.error('Error removing data from localStorage:', error);
@@ -89,6 +125,35 @@ try {
       clearAuthStorage();
     }
   });
+  
+  // Attempt an initial session refresh to ensure there are no stale tokens
+  if (typeof window !== 'undefined') {
+    let initialSessionCheckCompleted = false;
+    
+    supabaseInstance.auth.getSession()
+      .then(({ data, error }) => {
+        initialSessionCheckCompleted = true;
+        if (error) {
+          console.warn('Error getting initial session:', error);
+          clearAuthStorage();
+        } else {
+          console.log('Initial session check completed');
+        }
+      })
+      .catch(err => {
+        initialSessionCheckCompleted = true;
+        console.error('Failed to get initial session:', err);
+        clearAuthStorage();
+      });
+      
+    // Set a timeout to prevent hanging if the session check never completes
+    setTimeout(() => {
+      if (!initialSessionCheckCompleted) {
+        console.warn('Initial session check timed out');
+        // Don't clear storage here, just continue
+      }
+    }, 5000);
+  }
   
   console.log('Supabase client initialized successfully');
 } catch (error) {

@@ -2,7 +2,7 @@
 
 import AuthGuard from '@/components/AuthGuard';
 import { useAuth } from '@/contexts/AuthContext';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -42,6 +42,7 @@ export default function FilesPage() {
     resource_url: ''
   });
   const menuRef = useRef<HTMLDivElement>(null);
+  const initialFetchRef = useRef(false);
 
   // Close menu when clicking outside
   useEffect(() => {
@@ -57,36 +58,43 @@ export default function FilesPage() {
     };
   }, []);
 
-  // Fetch user's resources
+  // Fetch user's resources once when the component mounts and user is available
   useEffect(() => {
-    fetchUserResources();
-  }, [user]);
-
-  async function fetchUserResources() {
-    if (!user) return;
+    // Skip if we already did initial fetch or if user isn't available yet
+    if (initialFetchRef.current || !user || !user.id) return;
     
-    try {
-      setIsLoading(true);
-      
-      const { data, error } = await supabase
-        .from('resources')
-        .select(`
-          *,
-          resource_type:resource_type_id(id, name)
-        `)
-        .eq('owner_id', user.id)
-        .order('created_at', { ascending: false });
+    const fetchResources = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
         
-      if (error) throw error;
-      
-      setResources(data || []);
-    } catch (err) {
-      console.error('Error fetching resources:', err);
-      setError('Failed to load your files. Please try again.');
-    } finally {
-      setIsLoading(false);
-    }
-  }
+        console.log('Fetching resources for user:', user.id);
+        const { data, error } = await supabase
+          .from('resources')
+          .select(`
+            *,
+            resource_type:resource_type_id(id, name)
+          `)
+          .eq('owner_id', user.id)
+          .order('created_at', { ascending: false });
+          
+        if (error) {
+          console.error('Supabase query error:', error);
+          throw error;
+        }
+        
+        setResources(data || []);
+        initialFetchRef.current = true;
+      } catch (err) {
+        console.error('Error fetching resources:', err);
+        setError('Failed to load your files. Please try again.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    
+    fetchResources();
+  }, [user?.id]);
 
   // Toggle menu visibility
   const toggleMenu = (resourceId: string) => {
@@ -105,6 +113,8 @@ export default function FilesPage() {
 
   // Handle delete resource
   const handleDelete = async (resourceId: string) => {
+    if (!resourceId) return;
+    
     try {
       setIsDeleteLoading(true);
       
@@ -114,7 +124,10 @@ export default function FilesPage() {
         .delete()
         .eq('id', resourceId);
         
-      if (error) throw error;
+      if (error) {
+        console.error('Supabase delete error:', error);
+        throw error;
+      }
       
       // Update local state
       setResources(resources.filter(r => r.id !== resourceId));
@@ -168,7 +181,10 @@ export default function FilesPage() {
         })
         .eq('id', editResource.id);
         
-      if (error) throw error;
+      if (error) {
+        console.error('Supabase update error:', error);
+        throw error;
+      }
       
       // Update local state
       setResources(resources.map(r => 

@@ -13,6 +13,17 @@ export const getAuthSession = async () => {
     
     if (error) {
       console.error('Error getting session:', error);
+      // Clear localStorage if there's a session error to prevent lingering bad tokens
+      if (typeof window !== 'undefined') {
+        const keysToRemove = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key && (key.startsWith('supabase.auth.') || key.includes('emsi-share-auth'))) {
+            keysToRemove.push(key);
+          }
+        }
+        keysToRemove.forEach(key => localStorage.removeItem(key));
+      }
       return null;
     }
     
@@ -39,14 +50,31 @@ export const handleAuthError = async (error: any, redirectCallback?: () => void)
     errorMessage.includes('Invalid Refresh Token') || 
     errorMessage.includes('Refresh Token Not Found') ||
     errorMessage.includes('JWT expired') ||
-    errorMessage.includes('Token expired');
+    errorMessage.includes('Token expired') ||
+    errorMessage.includes('JWT invalid');
   
   if (isRefreshTokenError) {
+    console.log('Auth token error detected:', errorMessage);
+    
     // Try to get the current session
     const sessionData = await getAuthSession();
     
     // If no valid session exists, sign out and redirect
     if (!sessionData || !sessionData.session) {
+      console.log('No valid session found, signing out');
+      
+      // Clear local storage of any auth tokens that might be invalid
+      if (typeof window !== 'undefined') {
+        const keysToRemove = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key && (key.startsWith('supabase.auth.') || key.includes('emsi-share-auth'))) {
+            keysToRemove.push(key);
+          }
+        }
+        keysToRemove.forEach(key => localStorage.removeItem(key));
+      }
+      
       // Clear auth state
       await supabase.auth.signOut();
       
@@ -64,7 +92,51 @@ export const handleAuthError = async (error: any, redirectCallback?: () => void)
       return true;
     }
     
-    // Session is still valid
+    // We have a session, let's try to refresh it
+    try {
+      console.log('Attempting to refresh session');
+      const { data, error: refreshError } = await supabase.auth.getSession();
+      
+      if (refreshError) {
+        console.error('Failed to refresh session:', refreshError);
+        // Force sign out if refresh fails
+        await supabase.auth.signOut();
+        toast.error('Unable to refresh your session. Please sign in again.');
+        
+        if (redirectCallback) {
+          redirectCallback();
+        } else if (typeof window !== 'undefined') {
+          window.location.href = '/auth/login';
+        }
+      } else {
+        console.log('Session refreshed successfully');
+        if (data.session) {
+          toast.success('Session refreshed');
+          return true;
+        } else {
+          // No session found in the refresh response
+          await supabase.auth.signOut();
+          toast.error('Session expired. Please sign in again.');
+          
+          if (redirectCallback) {
+            redirectCallback();
+          } else if (typeof window !== 'undefined') {
+            window.location.href = '/auth/login';
+          }
+        }
+      }
+    } catch (refreshErr) {
+      console.error('Error during session refresh:', refreshErr);
+      await supabase.auth.signOut();
+      toast.error('Session error. Please sign in again.');
+      
+      if (redirectCallback) {
+        redirectCallback();
+      } else if (typeof window !== 'undefined') {
+        window.location.href = '/auth/login';
+      }
+    }
+    
     return true;
   }
   

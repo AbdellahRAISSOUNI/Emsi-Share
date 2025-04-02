@@ -1,11 +1,14 @@
 "use client";
 
-import { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '@/contexts/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
+import { createClient } from '@/lib/supabase/client';
+import Cookies from 'js-cookie';
+import useUserProfile from '@/lib/hooks/useUserProfile';
 
 // Mock profile data for demonstration
 const mockProfiles = [
@@ -347,8 +350,13 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                 <div className="bg-gradient-to-r from-green-600 to-green-700 py-5 px-4">
                   <div className="flex items-center justify-between">
                     <Link href="/dashboard/feed" className="text-xl font-bold text-white flex items-center">
-                      <div className="w-8 h-8 rounded-md bg-white/20 flex items-center justify-center mr-2">
-                        <span className="text-white font-bold">ES</span>
+                      <div className="w-8 h-8 relative mr-2">
+                        <Image 
+                          src="/Emsi-share.png" 
+                          alt="EMSI-Share Logo" 
+                          fill
+                          className="object-contain"
+                        />
                       </div>
                       EMSI-Share
                     </Link>
@@ -428,8 +436,13 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           <div className="flex flex-1 flex-col overflow-y-auto pb-4">
             <div className="bg-gradient-to-r from-green-600 to-green-700 py-4 px-4">
               <Link href="/dashboard/feed" className="text-xl font-bold text-white flex items-center">
-                <div className="w-8 h-8 rounded-md bg-white/20 flex items-center justify-center mr-2">
-                  <span className="text-white font-bold">ES</span>
+                <div className="w-8 h-8 relative mr-2">
+                  <Image 
+                    src="/Emsi-share.png" 
+                    alt="EMSI-Share Logo" 
+                    fill
+                    className="object-contain"
+                  />
                 </div>
                 EMSI-Share
               </Link>
