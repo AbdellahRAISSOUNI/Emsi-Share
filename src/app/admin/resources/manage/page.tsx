@@ -551,160 +551,160 @@ export default function ResourceManagement() {
                   
                   {/* Desktop Table View - Only visible on md screens and larger */}
                   <div className="hidden md:block overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-700">
-                      <thead className="bg-gray-700/50">
-                        <tr>
-                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
-                            Resource <button onClick={() => handleSortChange('title')} className="ml-1 focus:outline-none"><SortIndicator field="title" /></button>
-                          </th>
-                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
-                            Type
-                          </th>
-                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
-                            Date <button onClick={() => handleSortChange('created_at')} className="ml-1 focus:outline-none"><SortIndicator field="created_at" /></button>
-                          </th>
-                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
-                            Stats <button onClick={() => handleSortChange('views_count')} className="ml-1 focus:outline-none"><SortIndicator field="views_count" /></button>
-                          </th>
-                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
-                            Owner
-                          </th>
-                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
-                            Actions
-                          </th>
-                        </tr>
-                      </thead>
-                      <motion.tbody
-                        variants={container}
-                        initial="hidden"
-                        animate="show"
-                        className="bg-transparent divide-y divide-gray-700/50"
-                      >
-                        {filteredResources.map((resource) => (
-                          <motion.tr 
-                            key={resource.id} 
-                            variants={item}
-                            whileHover={{ backgroundColor: 'rgba(75, 85, 99, 0.4)' }}
-                            className="bg-gray-800/50 backdrop-blur-sm hover:bg-gray-700/50 transition-colors"
-                          >
-                            <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="flex items-center">
-                                <div className="mr-3 flex-shrink-0">
-                                  {resource.is_drive_link ? (
-                                    <div className="w-10 h-10 rounded-full bg-blue-500 bg-opacity-20 flex items-center justify-center">
-                                      <svg className="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M12 11l8.571-5L7.429 1 5 4l7 7z" />
-                                        <path d="M5 4l-5 9h7.143L12 4H5z" />
-                                        <path d="M12 4h7l5 9h-7.143L12 4z" />
-                                        <path d="M5 13l2.429 7 9.142-7H5z" />
-                                        <path d="M12 20l7.571-7H24l-2.429 7H12z" />
-                                        <path d="M12 20H9.571L0 13h7.143L12 20z" />
-                                      </svg>
-                                    </div>
-                                  ) : (
-                                    <div className="w-10 h-10 rounded-full bg-purple-500 bg-opacity-20 flex items-center justify-center">
-                                      <svg className="h-5 w-5 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-                                      </svg>
-                                    </div>
-                                  )}
-                                </div>
-                                <div>
-                                  <div className="text-sm font-medium text-white truncate max-w-xs">
-                                    {resource.title}
+                  <table className="min-w-full divide-y divide-gray-700">
+                    <thead className="bg-gray-700/50">
+                      <tr>
+                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
+                          Resource <button onClick={() => handleSortChange('title')} className="ml-1 focus:outline-none"><SortIndicator field="title" /></button>
+                        </th>
+                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
+                          Type
+                        </th>
+                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
+                          Date <button onClick={() => handleSortChange('created_at')} className="ml-1 focus:outline-none"><SortIndicator field="created_at" /></button>
+                        </th>
+                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
+                          Stats <button onClick={() => handleSortChange('views_count')} className="ml-1 focus:outline-none"><SortIndicator field="views_count" /></button>
+                        </th>
+                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
+                          Owner
+                        </th>
+                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <motion.tbody
+                      variants={container}
+                      initial="hidden"
+                      animate="show"
+                      className="bg-transparent divide-y divide-gray-700/50"
+                    >
+                      {filteredResources.map((resource) => (
+                        <motion.tr 
+                          key={resource.id} 
+                          variants={item}
+                          whileHover={{ backgroundColor: 'rgba(75, 85, 99, 0.4)' }}
+                          className="bg-gray-800/50 backdrop-blur-sm hover:bg-gray-700/50 transition-colors"
+                        >
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="flex items-center">
+                              <div className="mr-3 flex-shrink-0">
+                                {resource.is_drive_link ? (
+                                  <div className="w-10 h-10 rounded-full bg-blue-500 bg-opacity-20 flex items-center justify-center">
+                                    <svg className="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 24 24">
+                                      <path d="M12 11l8.571-5L7.429 1 5 4l7 7z" />
+                                      <path d="M5 4l-5 9h7.143L12 4H5z" />
+                                      <path d="M12 4h7l5 9h-7.143L12 4z" />
+                                      <path d="M5 13l2.429 7 9.142-7H5z" />
+                                      <path d="M12 20l7.571-7H24l-2.429 7H12z" />
+                                      <path d="M12 20H9.571L0 13h7.143L12 20z" />
+                                    </svg>
                                   </div>
-                                  <div className="text-sm text-gray-400 truncate max-w-xs">
-                                    {resource.description ? (
-                                      resource.description.length > 50 
-                                        ? `${resource.description.slice(0, 50)}...` 
-                                        : resource.description
-                                    ) : 'No description'}
+                                ) : (
+                                  <div className="w-10 h-10 rounded-full bg-purple-500 bg-opacity-20 flex items-center justify-center">
+                                    <svg className="h-5 w-5 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                                    </svg>
                                   </div>
-                                </div>
-                              </div>
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
-                              <span className="px-2 py-1 text-xs rounded-full bg-blue-900/50 text-blue-300 border border-blue-700/50">
-                                {resource.resource_type?.name || 'N/A'}
-                              </span>
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="text-sm text-gray-300">
-                                {formatDate(resource.created_at)}
-                              </div>
-                              <div className="text-xs text-gray-500">
-                                {new Date(resource.updated_at).getTime() > new Date(resource.created_at).getTime() && (
-                                  <span>Updated: {formatDate(resource.updated_at)}</span>
                                 )}
                               </div>
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="flex items-center space-x-4">
-                                <div className="flex items-center" title="Views">
-                                  <svg className="h-4 w-4 text-blue-400 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                  </svg>
-                                  <span className="text-sm text-gray-300">{resource.views_count}</span>
+                              <div>
+                                <div className="text-sm font-medium text-white truncate max-w-xs">
+                                  {resource.title}
                                 </div>
-                                <div className="flex items-center" title="Likes">
-                                  <svg className="h-4 w-4 text-red-400 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                                  </svg>
-                                  <span className="text-sm text-gray-300">{resource.likes_count}</span>
+                                <div className="text-sm text-gray-400 truncate max-w-xs">
+                                  {resource.description ? (
+                                    resource.description.length > 50 
+                                      ? `${resource.description.slice(0, 50)}...` 
+                                      : resource.description
+                                  ) : 'No description'}
                                 </div>
                               </div>
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="text-sm text-gray-300 truncate max-w-[150px]" title={
-                                resource.owner && (resource.owner.first_name || resource.owner.last_name) 
-                                  ? `${resource.owner.first_name || ''} ${resource.owner.last_name || ''}`.trim() 
-                                  : 'Unknown'
-                              }>
-                                {resource.owner && (resource.owner.first_name || resource.owner.last_name) 
-                                  ? `${resource.owner.first_name || ''} ${resource.owner.last_name || ''}`.trim() 
-                                  : 'Unknown'}
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <span className="px-2 py-1 text-xs rounded-full bg-blue-900/50 text-blue-300 border border-blue-700/50">
+                              {resource.resource_type?.name || 'N/A'}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="text-sm text-gray-300">
+                              {formatDate(resource.created_at)}
+                            </div>
+                            <div className="text-xs text-gray-500">
+                              {new Date(resource.updated_at).getTime() > new Date(resource.created_at).getTime() && (
+                                <span>Updated: {formatDate(resource.updated_at)}</span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="flex items-center space-x-4">
+                              <div className="flex items-center" title="Views">
+                                <svg className="h-4 w-4 text-blue-400 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                <span className="text-sm text-gray-300">{resource.views_count}</span>
                               </div>
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm">
-                              <div className="flex items-center space-x-2">
-                                <button
-                                  onClick={() => setSelectedResource(resource)}
-                                  className="flex items-center justify-center p-1.5 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white rounded-lg transition-all cursor-pointer shadow-md shadow-blue-500/20"
-                                  title="View details"
-                                >
-                                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                  </svg>
-                                </button>
-                                <a
-                                  href={resource.resource_url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="flex items-center justify-center p-1.5 bg-gradient-to-r from-green-600 to-green-500 hover:from-green-700 hover:to-green-600 text-white rounded-lg transition-all cursor-pointer shadow-md shadow-green-500/20"
-                                  title="Open resource"
-                                >
-                                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                                  </svg>
-                                </a>
-                                <button
-                                  onClick={() => setConfirmDelete(resource.id)}
-                                  className="flex items-center justify-center p-1.5 bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white rounded-lg transition-all cursor-pointer shadow-md shadow-red-500/20"
-                                  title="Delete"
-                                >
-                                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                  </svg>
-                                </button>
+                              <div className="flex items-center" title="Likes">
+                                <svg className="h-4 w-4 text-red-400 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                </svg>
+                                <span className="text-sm text-gray-300">{resource.likes_count}</span>
                               </div>
-                            </td>
-                          </motion.tr>
-                        ))}
-                      </motion.tbody>
-                    </table>
-                  </div>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="text-sm text-gray-300 truncate max-w-[150px]" title={
+                              resource.owner && (resource.owner.first_name || resource.owner.last_name) 
+                                ? `${resource.owner.first_name || ''} ${resource.owner.last_name || ''}`.trim() 
+                                : 'Unknown'
+                            }>
+                              {resource.owner && (resource.owner.first_name || resource.owner.last_name) 
+                                ? `${resource.owner.first_name || ''} ${resource.owner.last_name || ''}`.trim() 
+                                : 'Unknown'}
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm">
+                            <div className="flex items-center space-x-2">
+                              <button
+                                onClick={() => setSelectedResource(resource)}
+                                className="flex items-center justify-center p-1.5 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white rounded-lg transition-all cursor-pointer shadow-md shadow-blue-500/20"
+                                title="View details"
+                              >
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                              </button>
+                              <a
+                                href={resource.resource_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center justify-center p-1.5 bg-gradient-to-r from-green-600 to-green-500 hover:from-green-700 hover:to-green-600 text-white rounded-lg transition-all cursor-pointer shadow-md shadow-green-500/20"
+                                title="Open resource"
+                              >
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                </svg>
+                              </a>
+                              <button
+                                onClick={() => setConfirmDelete(resource.id)}
+                                className="flex items-center justify-center p-1.5 bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white rounded-lg transition-all cursor-pointer shadow-md shadow-red-500/20"
+                                title="Delete"
+                              >
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                              </button>
+                            </div>
+                          </td>
+                        </motion.tr>
+                      ))}
+                    </motion.tbody>
+                  </table>
+                </div>
                 </>
               ) : (
                 // Enhanced Grid view with more details and better styling
@@ -955,7 +955,7 @@ export default function ResourceManagement() {
                         {resources.find(r => r.id === confirmDelete)?.views_count > 0 && (
                           <div className="text-sm bg-yellow-900/30 border border-yellow-700/50 rounded-lg p-3 mb-2">
                             <span className="font-medium text-yellow-400">Warning:</span> This resource has been viewed {resources.find(r => r.id === confirmDelete)?.views_count} times by users. Deleting it may impact their access to learning materials.
-                          </div>
+                      </div>
                         )}
                         {resources.find(r => r.id === confirmDelete)?.likes_count > 0 && (
                           <div className="text-sm bg-blue-900/30 border border-blue-700/50 rounded-lg p-3">

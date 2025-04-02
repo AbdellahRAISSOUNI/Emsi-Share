@@ -575,14 +575,14 @@ export default function ModuleManagement() {
                 <option value={12}>12 per page</option>
                 <option value={24}>24 per page</option>
               </select>
-              {(searchTerm || filters.filiere || filters.semester || filters.hasResources !== 'any') && (
-                <button
-                  onClick={resetFilters}
-                  className="text-green-400 hover:text-green-300 transition-colors"
-                >
-                  Clear All
-                </button>
-              )}
+            {(searchTerm || filters.filiere || filters.semester || filters.hasResources !== 'any') && (
+              <button
+                onClick={resetFilters}
+                className="text-green-400 hover:text-green-300 transition-colors"
+              >
+                Clear All
+              </button>
+            )}
             </div>
           </div>
         </div>
@@ -599,170 +599,170 @@ export default function ModuleManagement() {
               {filteredModules.length > 0 ? (
                 <>
                   {viewMode === 'list' ? (
-                    /* List View */
+                  /* List View */
                     <div className="bg-gradient-to-br from-gray-800/90 to-gray-900/90 rounded-xl shadow-xl overflow-hidden border border-gray-700/50">
                       <table className="min-w-full divide-y divide-gray-700/70">
                         <thead className="bg-gray-800/80">
                           <tr>
                             <th scope="col" className="px-6 py-3.5 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
-                              Module
-                            </th>
+                            Module
+                          </th>
                             <th scope="col" className="px-6 py-3.5 text-left text-xs font-medium text-gray-300 uppercase tracking-wider hidden sm:table-cell">
-                              Filières
-                            </th>
+                            Filières
+                          </th>
                             <th scope="col" className="px-6 py-3.5 text-right text-xs font-medium text-gray-300 uppercase tracking-wider">
-                              Actions
-                            </th>
-                          </tr>
-                        </thead>
-                        <motion.tbody
-                          variants={container}
-                          initial="hidden"
-                          animate="show"
+                            Actions
+                          </th>
+                        </tr>
+                      </thead>
+                      <motion.tbody
+                        variants={container}
+                        initial="hidden"
+                        animate="show"
                           className="bg-transparent divide-y divide-gray-700/50"
-                        >
+                      >
                           {currentModules.map((module) => (
-                            <motion.tr
-                              key={module.id}
+                          <motion.tr
+                            key={module.id}
                               className={`hover:bg-gray-700/30 cursor-pointer transition-colors ${selectedModuleId === module.id ? 'bg-gray-700/40 border-l-2 border-green-500' : ''}`}
-                              onClick={() => setSelectedModuleId(module.id)}
-                              variants={item}
-                            >
-                              <td className="px-6 py-4 whitespace-nowrap">
-                                <div className="flex items-center">
+                            onClick={() => setSelectedModuleId(module.id)}
+                            variants={item}
+                          >
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="flex items-center">
                                   <div className="flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-lg bg-green-500/10 text-green-400">
-                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                    </svg>
-                                  </div>
-                                  <div className="ml-4">
-                                    <div className="text-sm font-medium text-white">{module.name}</div>
-                                    {module.description && (
-                                      <div className="text-sm text-gray-400 line-clamp-1">{module.description}</div>
-                                    )}
-                                  </div>
+                                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                  </svg>
                                 </div>
-                              </td>
-                              <td className="px-6 py-4 whitespace-nowrap hidden sm:table-cell">
-                                <div className="flex flex-wrap gap-1">
-                                  {module.relationships && module.relationships.length > 0 ? (
-                                    <>
+                                <div className="ml-4">
+                                  <div className="text-sm font-medium text-white">{module.name}</div>
+                                  {module.description && (
+                                    <div className="text-sm text-gray-400 line-clamp-1">{module.description}</div>
+                                  )}
+                                </div>
+                              </div>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap hidden sm:table-cell">
+                              <div className="flex flex-wrap gap-1">
+                                {module.relationships && module.relationships.length > 0 ? (
+                                  <>
                                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-300 border border-blue-500/20">
-                                        {module.relationships.length} filière{module.relationships.length !== 1 ? 's' : ''}
-                                      </span>
+                                      {module.relationships.length} filière{module.relationships.length !== 1 ? 's' : ''}
+                                    </span>
                                       {module.resourceCount && module.resourceCount > 0 && (
                                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-500/10 text-purple-300 border border-purple-500/20 ml-1">
                                           {module.resourceCount} resource{module.resourceCount !== 1 ? 's' : ''}
                                         </span>
                                       )}
-                                    </>
-                                  ) : (
-                                    <span className="text-gray-500 text-xs">No filières</span>
-                                  )}
-                                </div>
-                              </td>
-                              <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                <div className="flex items-center justify-end space-x-3" onClick={(e) => e.stopPropagation()}>
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleEdit(module);
-                                    }}
-                                    className="text-yellow-400 hover:text-yellow-300 transition-colors p-1.5 bg-yellow-400/5 rounded-lg hover:bg-yellow-400/10"
-                                    aria-label="Edit module"
-                                  >
-                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                    </svg>
-                                  </button>
-                                  {confirmDelete === module.id ? (
-                                    <div className="flex items-center space-x-2 bg-gray-700/50 rounded-lg p-1">
-                                      <button
-                                        onClick={() => handleDelete(module.id)}
-                                        className="text-red-400 hover:text-red-300 transition-colors text-xs px-2 py-1 bg-red-500/10 rounded-md hover:bg-red-500/20"
-                                      >
-                                        Confirm
-                                      </button>
-                                      <button
-                                        onClick={() => setConfirmDelete(null)}
-                                        className="text-gray-400 hover:text-gray-300 transition-colors text-xs px-2 py-1 bg-gray-500/10 rounded-md hover:bg-gray-500/20"
-                                      >
-                                        Cancel
-                                      </button>
-                                    </div>
-                                  ) : (
-                                    <button
-                                      onClick={() => setConfirmDelete(module.id)}
-                                      className="text-red-400 hover:text-red-300 transition-colors p-1.5 bg-red-400/5 rounded-lg hover:bg-red-400/10"
-                                      aria-label="Delete module"
-                                    >
-                                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                      </svg>
-                                    </button>
-                                  )}
-                                </div>
-                              </td>
-                            </motion.tr>
-                          ))}
-                        </motion.tbody>
-                      </table>
-                    </div>
-                  ) : (
-                    /* Grid View */
-                    <motion.div 
-                      variants={container}
-                      initial="hidden"
-                      animate="show"
-                      className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"
-                    >
-                      {currentModules.map((module) => (
-                        <motion.div
-                          key={module.id}
-                          variants={item}
-                          className={`bg-gradient-to-br from-gray-800/90 to-gray-900/90 rounded-xl shadow-xl overflow-hidden cursor-pointer hover:shadow-2xl transition-all border ${
-                            selectedModuleId === module.id ? 'border-green-500/50 ring-2 ring-green-500/20' : 'border-gray-700/50 hover:border-blue-500/30'
-                          }`}
-                          onClick={() => setSelectedModuleId(module.id)}
-                        >
-                          <div className="p-5">
-                            <div className="flex items-center justify-between mb-3">
-                              <div className="h-10 w-10 flex items-center justify-center rounded-lg bg-green-500/10 text-green-400">
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                </svg>
+                                  </>
+                                ) : (
+                                  <span className="text-gray-500 text-xs">No filières</span>
+                                )}
                               </div>
-                              <div className="flex items-center space-x-2" onClick={(e) => e.stopPropagation()}>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                              <div className="flex items-center justify-end space-x-3" onClick={(e) => e.stopPropagation()}>
                                 <button
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     handleEdit(module);
                                   }}
-                                  className="text-yellow-400 hover:text-yellow-300 transition-colors p-1.5 bg-yellow-400/5 rounded-lg hover:bg-yellow-400/10"
+                                    className="text-yellow-400 hover:text-yellow-300 transition-colors p-1.5 bg-yellow-400/5 rounded-lg hover:bg-yellow-400/10"
                                   aria-label="Edit module"
                                 >
-                                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                   </svg>
                                 </button>
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setConfirmDelete(confirmDelete === module.id ? null : module.id);
-                                  }}
-                                  className="text-red-400 hover:text-red-300 transition-colors p-1.5 bg-red-400/5 rounded-lg hover:bg-red-400/10"
-                                  aria-label="Delete module"
-                                >
-                                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                  </svg>
-                                </button>
+                                {confirmDelete === module.id ? (
+                                    <div className="flex items-center space-x-2 bg-gray-700/50 rounded-lg p-1">
+                                    <button
+                                      onClick={() => handleDelete(module.id)}
+                                        className="text-red-400 hover:text-red-300 transition-colors text-xs px-2 py-1 bg-red-500/10 rounded-md hover:bg-red-500/20"
+                                    >
+                                      Confirm
+                                    </button>
+                                    <button
+                                      onClick={() => setConfirmDelete(null)}
+                                        className="text-gray-400 hover:text-gray-300 transition-colors text-xs px-2 py-1 bg-gray-500/10 rounded-md hover:bg-gray-500/20"
+                                    >
+                                      Cancel
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <button
+                                    onClick={() => setConfirmDelete(module.id)}
+                                      className="text-red-400 hover:text-red-300 transition-colors p-1.5 bg-red-400/5 rounded-lg hover:bg-red-400/10"
+                                    aria-label="Delete module"
+                                  >
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                  </button>
+                                )}
                               </div>
+                            </td>
+                          </motion.tr>
+                        ))}
+                      </motion.tbody>
+                    </table>
+                  </div>
+                ) : (
+                  /* Grid View */
+                  <motion.div 
+                    variants={container}
+                    initial="hidden"
+                    animate="show"
+                    className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"
+                  >
+                      {currentModules.map((module) => (
+                      <motion.div
+                        key={module.id}
+                        variants={item}
+                          className={`bg-gradient-to-br from-gray-800/90 to-gray-900/90 rounded-xl shadow-xl overflow-hidden cursor-pointer hover:shadow-2xl transition-all border ${
+                            selectedModuleId === module.id ? 'border-green-500/50 ring-2 ring-green-500/20' : 'border-gray-700/50 hover:border-blue-500/30'
+                        }`}
+                        onClick={() => setSelectedModuleId(module.id)}
+                      >
+                          <div className="p-5">
+                          <div className="flex items-center justify-between mb-3">
+                              <div className="h-10 w-10 flex items-center justify-center rounded-lg bg-green-500/10 text-green-400">
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                              </svg>
                             </div>
+                            <div className="flex items-center space-x-2" onClick={(e) => e.stopPropagation()}>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleEdit(module);
+                                }}
+                                  className="text-yellow-400 hover:text-yellow-300 transition-colors p-1.5 bg-yellow-400/5 rounded-lg hover:bg-yellow-400/10"
+                                aria-label="Edit module"
+                              >
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
+                              </button>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setConfirmDelete(confirmDelete === module.id ? null : module.id);
+                                }}
+                                  className="text-red-400 hover:text-red-300 transition-colors p-1.5 bg-red-400/5 rounded-lg hover:bg-red-400/10"
+                                aria-label="Delete module"
+                              >
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                              </button>
+                            </div>
+                          </div>
                             <h3 className="text-white font-medium mb-1 line-clamp-1">{module.name}</h3>
-                            {module.description && (
-                              <p className="text-gray-400 text-sm mb-3 line-clamp-2">{module.description}</p>
-                            )}
+                          {module.description && (
+                            <p className="text-gray-400 text-sm mb-3 line-clamp-2">{module.description}</p>
+                          )}
                             
                             {/* Module Stats */}
                             <div className="grid grid-cols-2 gap-2 mt-4 mb-3">
@@ -791,30 +791,30 @@ export default function ModuleManagement() {
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                 </svg>
-                                {new Date(module.created_at).toLocaleDateString()}
-                              </span>
-                            </div>
-                            
-                            {confirmDelete === module.id && (
-                              <div className="mt-3 pt-3 border-t border-gray-700/50 flex justify-end space-x-2" onClick={e => e.stopPropagation()}>
-                                <button
-                                  onClick={() => handleDelete(module.id)}
-                                  className="text-xs px-2 py-1 bg-red-900/50 text-red-300 rounded hover:bg-red-800/50 transition-colors"
-                                >
-                                  Confirm Delete
-                                </button>
-                                <button
-                                  onClick={() => setConfirmDelete(null)}
-                                  className="text-xs px-2 py-1 bg-gray-700/50 text-gray-300 rounded hover:bg-gray-600/50 transition-colors"
-                                >
-                                  Cancel
-                                </button>
-                              </div>
-                            )}
+                              {new Date(module.created_at).toLocaleDateString()}
+                            </span>
                           </div>
-                        </motion.div>
-                      ))}
-                    </motion.div>
+                            
+                          {confirmDelete === module.id && (
+                              <div className="mt-3 pt-3 border-t border-gray-700/50 flex justify-end space-x-2" onClick={e => e.stopPropagation()}>
+                              <button
+                                onClick={() => handleDelete(module.id)}
+                                  className="text-xs px-2 py-1 bg-red-900/50 text-red-300 rounded hover:bg-red-800/50 transition-colors"
+                              >
+                                Confirm Delete
+                              </button>
+                              <button
+                                onClick={() => setConfirmDelete(null)}
+                                  className="text-xs px-2 py-1 bg-gray-700/50 text-gray-300 rounded hover:bg-gray-600/50 transition-colors"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </motion.div>
+                    ))}
+                  </motion.div>
                   )}
                   
                   {/* Pagination Controls */}
