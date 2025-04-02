@@ -1,11 +1,20 @@
 "use client";
 
-import { useRef } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 
 type Contributor = {
   name: string;
+};
+
+type DotStyle = {
+  width: string;
+  height: string;
+  top: string;
+  left: string;
+  opacity: number;
+  filter: string;
 };
 
 const Remerciements = () => {
@@ -14,6 +23,48 @@ const Remerciements = () => {
     triggerOnce: true,
     threshold: 0.1,
   });
+
+  // State for generated styles to avoid client/server mismatch
+  const [dotStyles, setDotStyles] = useState<DotStyle[]>([]);
+  const [heartStyles, setHeartStyles] = useState<any[]>([]);
+  
+  // Generate deterministic styles on client side only
+  useEffect(() => {
+    const dotStylesArr = [...Array(5)].map((_, i) => ({
+      width: `${4 + i}px`,
+      height: `${4 + i}px`,
+      top: `${20 + i * 15}%`,
+      left: `${10 + i * 15}%`,
+      opacity: 0.3 + (i * 0.1),
+      filter: `blur(${i * 0.2}px)`
+    }));
+    
+    const heartStylesArr = [...Array(5)].map((_, i) => ({
+      initial: { 
+        x: i * 20 - 40,
+        y: 100,
+        scale: 0.6 + (i * 0.1),
+        opacity: 0.3,
+        rotate: -10 + (i * 5)
+      },
+      animate: { 
+        y: [100, -20],
+        opacity: [0.3, 0.8, 0],
+      },
+      transition: { 
+        duration: 5 + i,
+        repeat: Infinity,
+        delay: i * 0.8 + 2
+      },
+      style: {
+        left: `${20 + (i * 15)}%`,
+      },
+      size: 4 + Math.floor(i/2)
+    }));
+    
+    setDotStyles(dotStylesArr);
+    setHeartStyles(heartStylesArr);
+  }, []);
 
   // Parallax effect for background elements
   const { scrollYProgress } = useScroll({
@@ -384,19 +435,30 @@ const Remerciements = () => {
             </div>
             
             {/* Subtle accent dots */}
-            {[...Array(5)].map((_, i) => (
+            {dotStyles.map((style, i) => (
               <div 
                 key={`dot-${i}`}
                 className="absolute rounded-full bg-green-400/20" 
                 style={{
-                  width: 4 + Math.random() * 4 + 'px',
-                  height: 4 + Math.random() * 4 + 'px',
-                  top: 20 + Math.random() * 80 + '%',
-                  left: 10 + Math.random() * 80 + '%',
-                  opacity: 0.3 + Math.random() * 0.3,
-                  filter: `blur(${Math.random()}px)`
+                  ...style
                 }}
               ></div>
+            ))}
+            
+            {/* Heart symbols floating up */}
+            {heartStyles.map((config, i) => (
+              <motion.div
+                key={`heart-${i}`}
+                className="absolute text-green-500"
+                initial={config.initial}
+                animate={config.animate}
+                transition={config.transition}
+                style={config.style}
+              >
+                <svg className={`w-${config.size} h-${config.size}`} fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                </svg>
+              </motion.div>
             ))}
             
             {/* Professional accent shapes */}
