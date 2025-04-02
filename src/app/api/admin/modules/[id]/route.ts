@@ -186,13 +186,11 @@ export async function DELETE(
     
     // Optional: Prevent deletion if module is in use
     // Uncomment if you want to add this restriction
-    /*
     if (count && count > 0) {
       return NextResponse.json({ 
         error: `Cannot delete module that is used by ${count} resources` 
       }, { status: 400 });
     }
-    */
     
     // Delete relationships first (foreign key constraint)
     const { error: relError } = await supabase

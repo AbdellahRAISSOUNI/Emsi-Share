@@ -261,12 +261,12 @@ export default function AdminDashboard() {
           </div>
           
           {/* Main Stats Summary */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mt-4 md:mt-6">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.05 }}
-              className="bg-gradient-to-br from-gray-800 to-gray-800/70 rounded-xl shadow-lg p-5 border border-gray-700 hover:border-green-500/50 transition-all group relative overflow-hidden"
+              className="bg-gradient-to-br from-gray-800 to-gray-800/70 rounded-xl shadow-lg p-4 md:p-5 border border-gray-700 hover:border-green-500/50 transition-all group relative overflow-hidden"
             >
               {/* Glow effect on hover */}
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-all duration-500"
@@ -274,14 +274,14 @@ export default function AdminDashboard() {
               </div>
             
               <div className="flex items-center relative z-10">
-                <div className="p-3 rounded-full bg-green-600/20 text-green-500 mr-4 group-hover:bg-green-600/30 group-hover:text-green-400 transition-all">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div className="p-2 md:p-3 rounded-full bg-green-600/20 text-green-500 mr-3 md:mr-4 group-hover:bg-green-600/30 group-hover:text-green-400 transition-all">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 md:h-6 md:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                   </svg>
                 </div>
                 <div>
                   <h3 className="text-gray-400 text-xs uppercase tracking-wider">USERS</h3>
-                  <p className="text-2xl font-bold text-white">{stats.userCount.toLocaleString()}</p>
+                  <p className="text-xl md:text-2xl font-bold text-white">{stats.userCount.toLocaleString()}</p>
                 </div>
               </div>
             </motion.div>
@@ -290,7 +290,7 @@ export default function AdminDashboard() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="bg-gradient-to-br from-gray-800 to-gray-800/70 rounded-xl shadow-lg p-5 border border-gray-700 hover:border-blue-500/50 transition-all group relative overflow-hidden"
+              className="bg-gradient-to-br from-gray-800 to-gray-800/70 rounded-xl shadow-lg p-4 md:p-5 border border-gray-700 hover:border-blue-500/50 transition-all group relative overflow-hidden"
             >
               {/* Glow effect on hover */}
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-all duration-500"
@@ -298,14 +298,14 @@ export default function AdminDashboard() {
               </div>
 
               <div className="flex items-center relative z-10">
-                <div className="p-3 rounded-full bg-blue-600/20 text-blue-500 mr-4 group-hover:bg-blue-600/30 group-hover:text-blue-400 transition-all">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div className="p-2 md:p-3 rounded-full bg-blue-600/20 text-blue-500 mr-3 md:mr-4 group-hover:bg-blue-600/30 group-hover:text-blue-400 transition-all">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 md:h-6 md:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>
                 </div>
                 <div>
                   <h3 className="text-gray-400 text-xs uppercase tracking-wider">RESOURCES</h3>
-                  <p className="text-2xl font-bold text-white">{stats.resourceCount.toLocaleString()}</p>
+                  <p className="text-xl md:text-2xl font-bold text-white">{stats.resourceCount.toLocaleString()}</p>
                 </div>
               </div>
             </motion.div>
@@ -314,7 +314,7 @@ export default function AdminDashboard() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15 }}
-              className="bg-gradient-to-br from-gray-800 to-gray-800/70 rounded-xl shadow-lg p-5 border border-gray-700 hover:border-purple-500/50 transition-all group relative overflow-hidden"
+              className="bg-gradient-to-br from-gray-800 to-gray-800/70 rounded-xl shadow-lg p-4 md:p-5 border border-gray-700 hover:border-purple-500/50 transition-all group relative overflow-hidden"
             >
               {/* Glow effect on hover */}
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-all duration-500"
@@ -322,14 +322,14 @@ export default function AdminDashboard() {
               </div>
 
               <div className="flex items-center relative z-10">
-                <div className="p-3 rounded-full bg-purple-600/20 text-purple-500 mr-4 group-hover:bg-purple-600/30 group-hover:text-purple-400 transition-all">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div className="p-2 md:p-3 rounded-full bg-purple-600/20 text-purple-500 mr-3 md:mr-4 group-hover:bg-purple-600/30 group-hover:text-purple-400 transition-all">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 md:h-6 md:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                   </svg>
                 </div>
                 <div>
                   <h3 className="text-gray-400 text-xs uppercase tracking-wider">CAMPUSES</h3>
-                  <p className="text-2xl font-bold text-white">{stats.campusCount.toLocaleString()}</p>
+                  <p className="text-xl md:text-2xl font-bold text-white">{stats.campusCount.toLocaleString()}</p>
                 </div>
               </div>
             </motion.div>
@@ -338,7 +338,7 @@ export default function AdminDashboard() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="bg-gradient-to-br from-gray-800 to-gray-800/70 rounded-xl shadow-lg p-5 border border-gray-700 hover:border-teal-500/50 transition-all group relative overflow-hidden"
+              className="bg-gradient-to-br from-gray-800 to-gray-800/70 rounded-xl shadow-lg p-4 md:p-5 border border-gray-700 hover:border-teal-500/50 transition-all group relative overflow-hidden"
             >
               {/* Glow effect on hover */}
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-all duration-500"
@@ -346,14 +346,14 @@ export default function AdminDashboard() {
               </div>
 
               <div className="flex items-center relative z-10">
-                <div className="p-3 rounded-full bg-teal-600/20 text-teal-500 mr-4 group-hover:bg-teal-600/30 group-hover:text-teal-400 transition-all">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div className="p-2 md:p-3 rounded-full bg-teal-600/20 text-teal-500 mr-3 md:mr-4 group-hover:bg-teal-600/30 group-hover:text-teal-400 transition-all">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 md:h-6 md:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                   </svg>
                 </div>
                 <div>
                   <h3 className="text-gray-400 text-xs uppercase tracking-wider">MODULES</h3>
-                  <p className="text-2xl font-bold text-white">{stats.moduleCount.toLocaleString()}</p>
+                  <p className="text-xl md:text-2xl font-bold text-white">{stats.moduleCount.toLocaleString()}</p>
                 </div>
               </div>
             </motion.div>
@@ -361,16 +361,16 @@ export default function AdminDashboard() {
         </div>
 
         {/* Quick Actions */}
-        <div className="mb-10">
-          <h2 className="text-xl font-bold text-white mb-4">Quick Actions</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="mb-8 md:mb-10">
+          <h2 className="text-xl font-bold text-white mb-3 md:mb-4">Quick Actions</h2>
+          <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
             {quickActions.map((action, index) => (
               <Link href={action.href} key={index}>
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.05 * index }}
-                  className={`relative overflow-hidden rounded-xl p-4 text-white cursor-pointer shadow-lg transition-all duration-300 h-full border border-white/5 hover:shadow-xl hover:scale-[1.02] group`}
+                  className={`relative overflow-hidden rounded-xl p-3 md:p-4 text-white cursor-pointer shadow-lg transition-all duration-300 h-full border border-white/5 hover:shadow-xl hover:scale-[1.02] group`}
                   style={{
                     background: `linear-gradient(135deg, ${action.bgColor}CC 0%, ${action.bgColor} 100%)`
                   }}
@@ -392,10 +392,10 @@ export default function AdminDashboard() {
                   {/* Card content */}
                   <div className="flex items-center justify-between relative z-10">
                     <div className="flex items-center">
-                      <div className="p-2.5 rounded-lg mr-3 bg-white/10 backdrop-blur-sm shadow-inner transition-all duration-300 group-hover:bg-white/20">
+                      <div className="p-2 rounded-lg mr-2 md:mr-3 bg-white/10 backdrop-blur-sm shadow-inner transition-all duration-300 group-hover:bg-white/20">
                         {action.icon}
                       </div>
-                      <span className="font-medium text-white/90 group-hover:text-white">{action.name}</span>
+                      <span className="font-medium text-sm md:text-base text-white/90 group-hover:text-white">{action.name}</span>
                     </div>
                     
                     {/* Right arrow that appears on hover */}
@@ -420,7 +420,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Main Dashboard Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8 md:mb-10">
           {dashboardCards.map((card, index) => (
             <motion.div
               key={index}

@@ -14,6 +14,7 @@ export default function AdminLayout({ children, title = 'Admin Dashboard' }: Adm
   const { admin, loading } = useAdmin();
   const router = useRouter();
   const [isClient, setIsClient] = useState(false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
@@ -44,12 +45,27 @@ export default function AdminLayout({ children, title = 'Admin Dashboard' }: Adm
   // Render the admin layout with sidebar
   return (
     <div className="flex min-h-screen bg-gray-900 text-white">
-      <AdminSidebar />
+      <AdminSidebar isMobileOpen={isMobileOpen} setIsMobileOpen={setIsMobileOpen} />
       
-      <div className="flex-1 flex flex-col overflow-hidden ml-72">
+      <div className="flex-1 flex flex-col overflow-hidden lg:ml-72">
         {/* Header */}
-        <header className="bg-gray-800 border-b border-gray-700 shadow-md px-6 py-4 sticky top-0 z-10">
+        <header className="bg-gray-800 border-b border-gray-700 shadow-md px-6 py-4 sticky top-0 z-10 flex justify-between items-center">
+          {/* Mobile menu button */}
+          <button 
+            className="lg:hidden text-gray-400 hover:text-white -ml-2 mr-3"
+            onClick={() => setIsMobileOpen(true)}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          
           <h2 className="text-xl font-semibold">{title}</h2>
+          
+          {/* Right side of header - can add user profile, notifications, etc. here */}
+          <div>
+            {/* Placeholder for future header elements */}
+          </div>
         </header>
 
         {/* Main Content */}

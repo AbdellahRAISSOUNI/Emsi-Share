@@ -1360,21 +1360,25 @@ export default function FeedPage() {
               {/* Resource Grid/List */}
               <div className={viewMode === 'grid' 
                 ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" 
-                : "flex flex-col space-y-3"
+                : "flex flex-col space-y-5"
               }>
                 {sortedResources.map((resource) => (
                   <div 
                     key={resource.id} 
-                    className={`bg-white rounded-md shadow-sm hover:shadow border border-gray-100 transition-all duration-300 group ${
-                      viewMode === 'grid' ? 'flex flex-col' : 'flex flex-row h-[130px]'
-                    }`}
+                    className={viewMode === 'grid' 
+                      ? 'flex flex-col bg-white rounded-md shadow-sm hover:shadow border border-gray-100 transition-all duration-300 group' 
+                      : 'relative flex bg-white/80 backdrop-blur-sm rounded-xl shadow-sm hover:shadow-md border border-gray-100/70 transition-all duration-300 group'
+                    }
                   >
-                    {/* Resource type indicator - enhanced with icon and name */}
+                    {/* Resource type indicator */}
                     <div 
                       className={`
                         ${getResourceTypeColor(resource.resource_type?.name)} 
                         text-white
-                        ${viewMode === 'grid' ? 'w-full py-2 rounded-t-md' : 'w-[30px] h-full rounded-l-md flex items-center justify-center'}
+                        ${viewMode === 'grid' 
+                          ? 'w-full py-2 rounded-t-md' 
+                          : 'absolute top-0 left-0 h-full w-1.5'
+                        }
                       `}
                     >
                       {viewMode === 'grid' ? (
@@ -1401,67 +1405,164 @@ export default function FeedPage() {
                             </div>
                           </div>
                         </div>
-                      ) : (
-                        <div className="writing-mode-vertical-rl text-xs font-medium whitespace-nowrap rotate-180 flex items-center">
-                          {getResourceTypeIcon(resource.resource_type?.name)}
-                          <span className="mt-2">{resource.resource_type?.name}</span>
-                        </div>
-                      )}
-                        </div>
+                      ) : null}
+                    </div>
                         
-                    <div className={`${viewMode === 'list' ? 'flex-1 flex min-w-0' : 'p-3'}`}>
-                      {viewMode === 'list' && (
-                        <div className="flex flex-col justify-center space-y-0.5 p-3 w-[70px]">
-                          <div className="flex items-center justify-center mb-1">
-                            <Link href={`/dashboard/profile/${resource.owner.id}`} className="group no-underline">
-                              <div className="h-10 w-10 rounded-full overflow-hidden bg-gray-100 flex-shrink-0 border border-white group-hover:border-green-200 transition-colors">
-                                <Image 
-                                  src={getUserAvatar(resource.owner)} 
-                                  alt={getUserDisplayName(resource.owner)}
-                                  className="h-full w-full object-cover" 
-                                  width={40} 
-                                  height={40}
-                                />
-                              </div>
-                            </Link>
-                          </div>
-                          <div className="flex space-x-1 items-center mt-1 justify-center">
-                            <div className="flex items-center text-gray-400">
-                              <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                </svg>
-                              <span className="text-[11px] font-medium ml-0.5">{resource.views_count || 0}</span>
+                    {viewMode === 'list' ? (
+                      // Modern List View
+                      <div className="flex-1 flex min-w-0 p-5 pl-6">
+                        {/* Resource Type Icon */}
+                        <div className="flex-shrink-0 mr-5">
+                          <div className="p-2 mb-1.5 bg-gray-50 rounded-lg shadow-sm">
+                            <div className={`h-12 w-12 flex items-center justify-center text-white rounded-lg ${getResourceTypeColor(resource.resource_type?.name)}`}>
+                              {getResourceTypeIcon(resource.resource_type?.name)}
                             </div>
-                            <div className="flex items-center text-gray-400">
-                              <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                                </svg>
-                              <span className="text-[11px] font-medium ml-0.5">{resource.likes_count || 0}</span>
                           </div>
+                          <div className="text-xs font-medium text-center text-gray-600">
+                            {resource.resource_type?.name || 'Resource'}
                           </div>
                         </div>
-                      )}
-                      
-                      <div className={`${viewMode === 'list' ? 'flex-1 py-2.5 pr-3' : ''}`}>
+                          
+                        {/* Main Content */}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-wrap items-start justify-between">
+                            <div className="flex-1 min-w-0 mr-4">
+                              <h3 className="text-lg font-semibold text-gray-900 line-clamp-1 mb-1.5">
+                                <a 
+                                  href={resource.resource_url} 
+                                  target="_blank" 
+                                  rel="noopener noreferrer" 
+                                  className="relative inline-block no-underline hover:text-green-600"
+                                >
+                                  {resource.title}
+                                </a>
+                              </h3>
+                              
+                              <div className="flex items-center mb-2 flex-wrap">
+                                <Link href={`/dashboard/profile/${resource.owner.id}`} className="flex items-center group no-underline mr-3">
+                                  <div className="h-6 w-6 rounded-full overflow-hidden bg-gray-100 flex-shrink-0 border border-white ring-1 ring-gray-100 group-hover:ring-green-200 transition-colors">
+                                    <Image 
+                                      src={getUserAvatar(resource.owner)} 
+                                      alt={getUserDisplayName(resource.owner)}
+                                      className="h-full w-full object-cover" 
+                                      width={24} 
+                                      height={24}
+                                    />
+                                  </div>
+                                  <div className="ml-1.5 overflow-hidden">
+                                    <p className="text-sm font-medium text-gray-600 truncate group-hover:text-green-600 transition-colors">
+                                      {getUserDisplayName(resource.owner)}
+                                    </p>
+                                  </div>
+                                </Link>
+                                
+                                <span className="flex items-center text-xs text-gray-500">
+                                  <svg className="h-3.5 w-3.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                  </svg>
+                                  {getTimeElapsed(resource.created_at)}
+                                </span>
+                              </div>
+                              
+                              {resource.description && (
+                                <p className="text-sm text-gray-600 mb-2.5 line-clamp-2">
+                                  {resource.description}
+                                </p>
+                              )}
+                              
+                              <div className="flex flex-wrap gap-1.5 mb-1.5">
+                                {resource.filiere && (
+                                  <span className="inline-flex items-center text-xs px-2 py-0.5 rounded-md bg-blue-50 text-blue-600">
+                                    {resource.filiere.name}
+                                  </span>
+                                )}
+                                {resource.module && (
+                                  <span className="inline-flex items-center text-xs px-2 py-0.5 rounded-md bg-purple-50 text-purple-600">
+                                    {resource.module.name}
+                                  </span>
+                                )}
+                                {resource.campus && (
+                                  <span className="inline-flex items-center text-xs px-2 py-0.5 rounded-md bg-teal-50 text-teal-600">
+                                    {resource.campus.name}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            
+                            {/* Action Section */}
+                            <div className="flex flex-col items-end justify-between h-full space-y-3">
+                              <div className="flex items-center space-x-2 text-gray-500 text-sm">
+                                <div className="flex items-center">
+                                  <svg className="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                  </svg>
+                                  <span>{resource.views_count || 0}</span>
+                                </div>
+                                <div className="flex items-center">
+                                  <svg className="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                  </svg>
+                                  <span>{resource.likes_count || 0}</span>
+                                </div>
+                              </div>
+                              
+                              <div className="flex space-x-2">
+                                <a 
+                                  href={resource.resource_url} 
+                                  target="_blank" 
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center text-sm font-medium rounded-lg no-underline bg-gradient-to-r from-green-500 to-green-600 text-white hover:from-green-600 hover:to-green-700 px-4 py-2 transition-all duration-200 shadow-sm"
+                                >
+                                  <svg className="mr-1.5 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                  </svg>
+                                  View
+                                </a>
+                                
+                                <button 
+                                  className={`inline-flex items-center justify-center rounded-lg p-2 transition-all duration-200 ${
+                                    savedResources.includes(resource.id)
+                                      ? 'bg-green-50 text-green-600 hover:bg-green-100 border border-green-200'
+                                      : 'bg-gray-50 text-gray-500 hover:text-gray-700 hover:bg-gray-100 border border-gray-200'
+                                  }`}
+                                  onClick={() => toggleSaveResource(resource.id)}
+                                  aria-label={savedResources.includes(resource.id) ? 'Unsave resource' : 'Save resource'}
+                                >
+                                  {savedResources.includes(resource.id) ? (
+                                    <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                      <path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z" />
+                                    </svg>
+                                  ) : (
+                                    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                                    </svg>
+                                  )}
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      // Grid View (Keep Mostly Unchanged)
+                      <div className="p-3">
                         <div className="flex justify-between items-start mb-2">
                           <div className="flex-1 pr-2">
-                            {/* Title - larger and at the top */}
                             <h3 className="text-base font-semibold text-gray-800 line-clamp-2 mb-1.5">
                               <a 
-                            href={resource.resource_url} 
-                            target="_blank" 
-                            rel="noopener noreferrer" 
+                                href={resource.resource_url} 
+                                target="_blank" 
+                                rel="noopener noreferrer" 
                                 className="relative inline-block no-underline 
                                   after:absolute after:bottom-0 after:left-0 after:bg-green-500 
                                   after:h-0.5 after:w-0 hover:after:w-full after:transition-all 
                                   after:duration-300 group-hover:text-green-600 transition-colors"
-                          >
-                              {resource.title}
+                              >
+                                {resource.title}
                               </a>
                             </h3>
                             
-                            {/* Resource condensed meta-info */}
                             <div className="flex flex-wrap items-center text-[12px] text-gray-500 mb-1.5">
                               <span className="flex items-center">
                                 <svg className="h-3.5 w-3.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1473,17 +1574,8 @@ export default function FeedPage() {
                                   day: 'numeric'
                                 })}
                               </span>
-                              {viewMode === 'list' && (
-                                <span className="flex items-center ml-2">
-                                  <svg className="h-3.5 w-3.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                                  {getTimeElapsed(resource.created_at)}
-                              </span>
-                            )}
-                          </div>
+                            </div>
                           
-                            {/* User profile moved below title */}
                             <div className="flex items-center mb-1.5">
                               <Link href={`/dashboard/profile/${resource.owner.id}`} className="flex items-center group no-underline">
                                 <div className="h-6 w-6 rounded-full overflow-hidden bg-gray-100 flex-shrink-0 border border-white group-hover:border-green-200 transition-colors">
@@ -1499,7 +1591,7 @@ export default function FeedPage() {
                                   <p className="text-[12px] font-medium text-gray-700 truncate group-hover:text-green-600 transition-colors">
                                     {getUserDisplayName(resource.owner)}
                                   </p>
-                              </div>
+                                </div>
                               </Link>
                               
                               <div className="flex items-center ml-auto space-x-1.5 text-gray-400">
@@ -1507,7 +1599,7 @@ export default function FeedPage() {
                                   <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                </svg>
+                                  </svg>
                                   <span className="text-[11px] font-medium ml-0.5">{resource.views_count || 0}</span>
                                 </div>
                                 <div className="flex items-center ml-1">
@@ -1515,11 +1607,10 @@ export default function FeedPage() {
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                                   </svg>
                                   <span className="text-[11px] font-medium ml-0.5">{resource.likes_count || 0}</span>
-                              </div>
+                                </div>
                               </div>
                             </div>
                             
-                            {/* Extended metadata - Compact tag format */}
                             <div className="flex flex-wrap gap-1 mb-1">
                               {resource.filiere && (
                                 <span className="inline-flex items-center text-[12px] px-1.5 py-0.5 rounded-sm bg-blue-50 text-blue-600 border border-blue-100">
@@ -1531,7 +1622,7 @@ export default function FeedPage() {
                                   {resource.module.name}
                                 </span>
                               )}
-                            {resource.semester && (
+                              {resource.semester && (
                                 <span className="inline-flex items-center text-[12px] px-1.5 py-0.5 rounded-sm bg-amber-50 text-amber-600 border border-amber-100">
                                   {resource.semester.name}
                                 </span>
@@ -1546,12 +1637,10 @@ export default function FeedPage() {
                                   {resource.academicYear.year_range}
                                 </span>
                               )}
-                                </div>
-                              </div>
-                          
-                          {/* Action area */}
+                            </div>
+                          </div>
+                      
                           <div className="flex flex-col items-end space-y-1.5">
-                            {/* Bookmark Button */}
                             <Tooltip text={savedResources.includes(resource.id) ? 'Unsave resource' : 'Save resource'}>
                               <button 
                                 className={`flex-shrink-0 flex items-center justify-center p-1 rounded-full transition-colors ${
@@ -1574,20 +1663,17 @@ export default function FeedPage() {
                               </button>
                             </Tooltip>
                           </div>
-                          </div>
-                          
-                        {/* View Resource Button - Larger and more prominent */}
-                        <div className={`${viewMode === 'list' ? 'mt-1' : 'mt-0.5'}`}>
+                        </div>
+                      
+                        <div className="mt-0.5">
                           <a 
                             href={resource.resource_url} 
                             target="_blank" 
                             rel="noopener noreferrer"
-                            className={`
-                              inline-flex items-center justify-center text-sm font-medium 
-                              rounded no-underline w-full bg-gradient-to-r from-green-500 to-green-600
+                            className="inline-flex items-center justify-center text-sm font-medium 
+                              rounded-lg no-underline w-full bg-gradient-to-r from-green-500 to-green-600
                               text-white hover:from-green-600 hover:to-green-700 
-                              px-3 py-2 transition-all duration-200 shadow-sm
-                            `}
+                              px-3 py-2 transition-all duration-200 shadow-sm"
                           >
                             <svg className="mr-1.5 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
@@ -1596,7 +1682,7 @@ export default function FeedPage() {
                           </a>
                         </div>
                       </div>
-                    </div>
+                    )}
                   </div>
                 ))}
               </div>

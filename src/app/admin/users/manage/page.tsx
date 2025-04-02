@@ -46,6 +46,144 @@ export default function UserManagement() {
   const [campuses, setCampuses] = useState<{id: string, name: string}[]>([]);
   const [filieres, setFilieres] = useState<{id: string, name: string}[]>([]);
 
+  // Form state
+  const [formData, setFormData] = useState({
+    id: '',
+    full_name: '',
+    email: '',
+    campus_id: '',
+    filiere_id: '',
+    password: ''
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+
+  // Update form data when a user is selected
+  useEffect(() => {
+    if (selectedUser) {
+      if (selectedUser.id === 'new') {
+        setFormData({
+          id: 'new',
+          full_name: '',
+          email: '',
+          campus_id: '',
+          filiere_id: '',
+          password: ''
+        });
+      } else {
+        setFormData({
+          id: selectedUser.id,
+          full_name: selectedUser.full_name || '',
+          email: selectedUser.email || '',
+          campus_id: selectedUser.campus?.id || '',
+          filiere_id: selectedUser.filiere?.id || '',
+          password: ''
+        });
+      }
+      setErrorMessage('');
+    }
+  }, [selectedUser]);
+
+  // Handle form field changes
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  // Handle form submission
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setErrorMessage('');
+
+    try {
+      if (formData.id === 'new') {
+        // Create new user
+        const response = await fetch('/api/admin/users', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(formData),
+        });
+        
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.message || 'Failed to create user');
+        }
+        
+        const data = await response.json();
+        
+        // Add the new user to the list
+        setUsers(prevUsers => [...prevUsers, data.user]);
+        toast.success('User created successfully');
+      } else {
+        // Update existing user
+        const response = await fetch('/api/admin/users', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(formData),
+        });
+        
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.message || 'Failed to update user');
+        }
+        
+        // Update the user in the list
+        setUsers(prevUsers => prevUsers.map(user => 
+          user.id === formData.id ? { ...user, ...formData } : user
+        ));
+        toast.success('User updated successfully');
+      }
+      
+      // Reset form and close modal
+      setSelectedUser(null);
+    } catch (error: any) {
+      setErrorMessage(error.message || 'An error occurred');
+      toast.error(error.message || 'Failed to save user');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Handle user deletion
+  const handleDeleteUser = async () => {
+    if (!confirmDelete) return;
+    
+    setIsDeleting(true);
+    try {
+      const response = await fetch(`/api/admin/users?id=${confirmDelete}`, {
+        method: 'DELETE',
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to delete user');
+      }
+      
+      // Remove the deleted user from the list
+      setUsers(prevUsers => prevUsers.filter(u => u.id !== confirmDelete));
+      
+      // Clear selected user if it's the one that was deleted
+      if (selectedUser && selectedUser.id === confirmDelete) {
+        setSelectedUser(null);
+      }
+      
+      toast.success('User deleted successfully');
+      setConfirmDelete(null);
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to delete user');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   // Fetch users with specified filters
   const fetchUsers = async (resetPagination = false) => {
     try {
@@ -143,32 +281,6 @@ export default function UserManagement() {
     } catch (error: any) {
       toast.error(error.message || 'Failed to update user');
       throw error;
-    }
-  };
-
-  // Handle deleting a user
-  const handleDeleteUser = async (id: string) => {
-    try {
-      const response = await fetch(`/api/admin/users?id=${id}`, {
-        method: 'DELETE',
-      });
-      
-      if (!response.ok) {
-        throw new Error('Failed to delete user');
-      }
-      
-      // Remove the deleted user from the list
-      setUsers(users.filter(u => u.id !== id));
-      
-      // Clear selected user if it's the one that was deleted
-      if (selectedUser && selectedUser.id === id) {
-        setSelectedUser(null);
-      }
-      
-      toast.success('User deleted successfully');
-      setConfirmDelete(null);
-    } catch (error: any) {
-      toast.error(error.message || 'Failed to delete user');
     }
   };
 
@@ -337,14 +449,14 @@ export default function UserManagement() {
 
   return (
     <AdminLayout title="User Management">
-      <div className="p-6 space-y-6">
+      <div className="p-4 md:p-6 space-y-4 md:space-y-6">
         {/* Header with Search and Filters */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 md:gap-4">
           <div className="flex-1">
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent mb-2">
+            <h1 className="text-xl md:text-2xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent mb-1 md:mb-2">
               User Management
             </h1>
-            <p className="text-gray-400">
+            <p className="text-sm text-gray-400">
               Manage users, their roles and account information
             </p>
           </div>
@@ -361,12 +473,23 @@ export default function UserManagement() {
               placeholder="Search users..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 w-full px-4 py-2.5 bg-gray-800/50 border border-gray-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all"
+              className="pl-10 w-full px-4 py-2 md:py-2.5 bg-gray-800/50 border border-gray-700 rounded-lg md:rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all"
             />
           </div>
           
+          {/* Add New User Button */}
+          <button
+            onClick={() => setSelectedUser({ id: 'new' } as User)}
+            className="px-4 py-2 md:py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg md:rounded-xl text-sm font-medium shadow-sm hover:shadow-md transition-all flex items-center justify-center"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
+            New User
+          </button>
+          
           {/* View Toggles */}
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-2 mt-3 sm:mt-0">
             <button
               onClick={() => setViewMode('list')}
               className={`p-2 rounded-lg ${viewMode === 'list' 
@@ -393,14 +516,14 @@ export default function UserManagement() {
         </div>
 
         {/* Filter Controls */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-gray-800/50 p-3 rounded-xl border border-gray-700/50">
-          <div className="flex flex-wrap items-center gap-3 w-full">
-            <div className="flex items-center space-x-2">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-3 md:gap-4 bg-gray-800/50 p-3 rounded-lg md:rounded-xl border border-gray-700/50">
+          <div className="flex flex-wrap items-center gap-2 md:gap-3 w-full">
+            <div className="flex flex-wrap items-center gap-2 md:gap-3">
               <select
                 id="filter-campus"
                 value={filterCampus}
                 onChange={(e) => setFilterCampus(e.target.value)}
-                className="bg-gray-700 border border-gray-600 text-white rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50"
+                className="bg-gray-700 border border-gray-600 text-white rounded-lg px-2 md:px-3 py-1.5 text-xs md:text-sm focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50"
               >
                 <option value="">All Campuses</option>
                 {campuses.map((campus) => (
@@ -412,7 +535,7 @@ export default function UserManagement() {
                 id="filter-filiere"
                 value={filterFiliere}
                 onChange={(e) => setFilterFiliere(e.target.value)}
-                className="bg-gray-700 border border-gray-600 text-white rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50"
+                className="bg-gray-700 border border-gray-600 text-white rounded-lg px-2 md:px-3 py-1.5 text-xs md:text-sm focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50"
               >
                 <option value="">All Filieres</option>
                 {filieres.map((filiere) => (
@@ -424,7 +547,7 @@ export default function UserManagement() {
                 id="sort-field"
                 value={sortField}
                 onChange={(e) => setSortField(e.target.value as SortField)}
-                className="bg-gray-700 border border-gray-600 text-white rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50"
+                className="bg-gray-700 border border-gray-600 text-white rounded-lg px-2 md:px-3 py-1.5 text-xs md:text-sm focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50"
               >
                 <option value="full_name">Sort by Name</option>
                 <option value="campus">Sort by Campus</option>
@@ -437,14 +560,14 @@ export default function UserManagement() {
                 id="sort-direction"
                 value={sortDirection}
                 onChange={(e) => setSortDirection(e.target.value as SortDirection)}
-                className="bg-gray-700 border border-gray-600 text-white rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50"
+                className="bg-gray-700 border border-gray-600 text-white rounded-lg px-2 md:px-3 py-1.5 text-xs md:text-sm focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50"
               >
                 <option value="asc">↑ Ascending</option>
                 <option value="desc">↓ Descending</option>
               </select>
             </div>
             
-            <div className="ml-auto">
+            <div className="ml-auto flex mt-2 md:mt-0">
               <button 
                 onClick={() => {
                   setSearchTerm('');
@@ -453,9 +576,9 @@ export default function UserManagement() {
                   setSortField('full_name');
                   setSortDirection('asc');
                 }}
-                className="px-3 py-1.5 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors text-sm"
+                className="px-2 md:px-3 py-1.5 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors text-xs md:text-sm flex items-center"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 inline mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 md:h-4 md:w-4 mr-1 md:mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
                 Reset
@@ -463,7 +586,7 @@ export default function UserManagement() {
               
               <button
                 onClick={() => setShowStats(!showStats)}
-                className="px-3 py-1.5 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors text-sm ml-2"
+                className="px-2 md:px-3 py-1.5 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors text-xs md:text-sm ml-2 flex items-center"
               >
                 {showStats ? 'Hide Stats' : 'Show Stats'}
               </button>
@@ -473,18 +596,18 @@ export default function UserManagement() {
 
         {/* Stats Summary */}
         {showStats && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
             <motion.div 
               variants={itemVariants}
-              className="bg-gradient-to-br from-gray-800/90 to-gray-900/90 backdrop-blur-sm rounded-2xl shadow-xl p-6 border border-gray-700/50 hover:border-blue-500/30 transition-all group"
+              className="bg-gradient-to-br from-gray-800/90 to-gray-900/90 backdrop-blur-sm rounded-xl md:rounded-2xl shadow-lg md:shadow-xl p-4 md:p-6 border border-gray-700/50 hover:border-blue-500/30 transition-all group"
             >
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-400">Total Users</p>
-                  <p className="text-2xl font-bold text-white mt-1">{users.length}</p>
+                  <p className="text-xl md:text-2xl font-bold text-white mt-1">{users.length}</p>
                 </div>
-                <div className="p-3 bg-blue-500/10 rounded-xl group-hover:bg-blue-500/20 transition-all">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div className="p-2.5 md:p-3 bg-blue-500/10 rounded-lg md:rounded-xl group-hover:bg-blue-500/20 transition-all">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 md:h-8 md:w-8 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                   </svg>
                 </div>
@@ -498,12 +621,12 @@ export default function UserManagement() {
 
             <motion.div 
               variants={itemVariants}
-              className="bg-gradient-to-br from-gray-800/90 to-gray-900/90 backdrop-blur-sm rounded-2xl shadow-xl p-6 border border-gray-700/50 hover:border-purple-500/30 transition-all group"
+              className="bg-gradient-to-br from-gray-800/90 to-gray-900/90 backdrop-blur-sm rounded-xl md:rounded-2xl shadow-lg md:shadow-xl p-4 md:p-6 border border-gray-700/50 hover:border-purple-500/30 transition-all group"
             >
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-400">Recently Joined</p>
-                  <p className="text-2xl font-bold text-white mt-1">
+                  <p className="text-xl md:text-2xl font-bold text-white mt-1 line-clamp-1">
                     {users.length > 0 ? 
                       (() => {
                         const mostRecent = [...users].sort((a, b) => 
@@ -514,7 +637,7 @@ export default function UserManagement() {
                       : 'None'
                     }
                   </p>
-                  <p className="text-sm text-gray-400 mt-1">
+                  <p className="text-xs md:text-sm text-gray-400 mt-1">
                     {users.length > 0 ? 
                       formatDate([...users].sort((a, b) => 
                         new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
@@ -523,8 +646,8 @@ export default function UserManagement() {
                     }
                   </p>
                 </div>
-                <div className="p-3 bg-purple-500/10 rounded-xl group-hover:bg-purple-500/20 transition-all">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div className="p-2.5 md:p-3 bg-purple-500/10 rounded-lg md:rounded-xl group-hover:bg-purple-500/20 transition-all">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 md:h-8 md:w-8 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
@@ -533,18 +656,18 @@ export default function UserManagement() {
 
             <motion.div 
               variants={itemVariants}
-              className="bg-gradient-to-br from-gray-800/90 to-gray-900/90 backdrop-blur-sm rounded-2xl shadow-xl p-6 border border-gray-700/50 hover:border-green-500/30 transition-all group"
+              className="bg-gradient-to-br from-gray-800/90 to-gray-900/90 backdrop-blur-sm rounded-xl md:rounded-2xl shadow-lg md:shadow-xl p-4 md:p-6 border border-gray-700/50 hover:border-green-500/30 transition-all group"
             >
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-400">Active Contributors</p>
-                  <p className="text-2xl font-bold text-white mt-1">
+                  <p className="text-xl md:text-2xl font-bold text-white mt-1">
                     {filteredUsers.filter(user => user.resource_count > 0).length}
                   </p>
-                  <p className="text-sm text-gray-400 mt-1">Users who shared resources</p>
+                  <p className="text-xs md:text-sm text-gray-400 mt-1">Users who shared resources</p>
                 </div>
-                <div className="p-3 bg-green-500/10 rounded-xl group-hover:bg-green-500/20 transition-all">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div className="p-2.5 md:p-3 bg-green-500/10 rounded-lg md:rounded-xl group-hover:bg-green-500/20 transition-all">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 md:h-8 md:w-8 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                   </svg>
                 </div>
@@ -553,15 +676,17 @@ export default function UserManagement() {
           </div>
         )}
 
-        {/* User List */}
+        {/* Users List */}
         <motion.div 
           variants={containerVariants}
           initial="hidden"
           animate="visible"
-          className="bg-gradient-to-br from-gray-800/90 to-gray-900/90 backdrop-blur-sm rounded-2xl shadow-xl overflow-hidden border border-gray-700/50"
+          className="bg-gradient-to-br from-gray-800/90 to-gray-900/90 backdrop-blur-sm rounded-xl md:rounded-2xl shadow-lg md:shadow-xl overflow-hidden border border-gray-700/50"
         >
               {viewMode === 'list' ? (
-                <div className="overflow-x-auto">
+            <div>
+              {/* Desktop Table View - Hidden on Mobile */}
+              <div className="hidden md:block overflow-x-auto">
               <table className="w-full">
                 <thead>
                   <tr className="bg-gray-900/50 border-b border-gray-700/50">
@@ -620,7 +745,7 @@ export default function UserManagement() {
                               </div>
                               <div className="ml-4">
                               <div className="font-medium text-white group-hover:text-blue-400 transition-colors">
-                                {user.first_name || ''} {user.last_name || ''}
+                                  {user.full_name || `${user.first_name || ''} ${user.last_name || ''}`}
                                 </div>
                                 <div className="text-sm text-gray-400">
                                 Joined: {formatDate(user.created_at)}
@@ -642,7 +767,7 @@ export default function UserManagement() {
                                 ? 'bg-yellow-500/20 text-yellow-400'
                                 : 'bg-gray-500/20 text-gray-400'
                           }`}>
-                            {user.resource_count}
+                              {user.resource_count || 0}
                             </span>
                           </td>
                         <td className="px-6 py-4 whitespace-nowrap text-right">
@@ -694,11 +819,115 @@ export default function UserManagement() {
                 </tbody>
                   </table>
                 </div>
-              ) : (
-                // Grid view
-            <div className="p-6">
+
+              {/* Mobile Card View */}
+              <div className="md:hidden">
+                {filteredUsers.length > 0 ? (
+                  <div className="divide-y divide-gray-700/50">
+                    {filteredUsers.map((user) => (
+                      <motion.div 
+                        key={user.id}
+                        variants={itemVariants}
+                        className="p-4 hover:bg-gray-700/50 transition-colors"
+                        onClick={() => setSelectedUser(user)}
+                      >
+                        <div className="flex items-center mb-3">
+                          <div className="h-10 w-10 flex-shrink-0">
+                            {user.avatar_url ? (
+                              <img 
+                                src={user.avatar_url} 
+                                alt={user.full_name || 'User'} 
+                                className="h-10 w-10 rounded-full object-cover border-2 border-gray-700"
+                              />
+                            ) : (
+                              <div className="h-10 w-10 rounded-full flex items-center justify-center bg-gradient-to-br from-blue-600 to-blue-500 text-white font-medium text-lg">
+                                {(user.first_name?.charAt(0) || 'U').toUpperCase()}
+                              </div>
+                            )}
+                          </div>
+                          <div className="ml-3 flex-1 min-w-0">
+                            <div className="font-medium text-white truncate">
+                              {user.full_name || `${user.first_name || ''} ${user.last_name || ''}`}
+                            </div>
+                            <div className="text-xs text-gray-400">
+                              Joined: {formatDate(user.created_at)}
+                            </div>
+                          </div>
+                          <div>
+                            <span className={`px-2 py-1 text-xs rounded-full ${
+                              user.resource_count > 10
+                                ? 'bg-green-500/20 text-green-400'
+                                : user.resource_count > 0
+                                  ? 'bg-yellow-500/20 text-yellow-400'
+                                  : 'bg-gray-500/20 text-gray-400'
+                            }`}>
+                              {user.resource_count || 0}
+                            </span>
+                          </div>
+                        </div>
+                        
+                        <div className="flex flex-col space-y-1 mb-3">
+                          <div className="flex">
+                            <span className="text-xs text-gray-500 w-16">Campus:</span>
+                            <span className="text-xs text-gray-300 flex-1 truncate">{user.campus?.name || 'No Campus'}</span>
+                          </div>
+                          <div className="flex">
+                            <span className="text-xs text-gray-500 w-16">Filiere:</span>
+                            <span className="text-xs text-gray-300 flex-1 truncate">{user.filiere?.name || 'No Filiere'}</span>
+                          </div>
+                        </div>
+                        
+                        <div className="flex justify-end space-x-2">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedUser(user);
+                            }}
+                            className="inline-flex items-center px-2.5 py-1 text-xs bg-gray-700/50 text-blue-400 hover:bg-gray-600/50 rounded-lg transition-all cursor-pointer"
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                            View
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setConfirmDelete(user.id);
+                            }}
+                            className="inline-flex items-center px-2.5 py-1 text-xs bg-gray-700/50 text-red-400 hover:bg-gray-600/50 rounded-lg transition-all cursor-pointer"
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                            Delete
+                          </button>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="px-4 py-8 text-center text-gray-400">
+                    <div className="flex flex-col items-center justify-center">
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 text-gray-600 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                      </svg>
+                      <p className="text-lg font-medium text-gray-300 mb-1">
+                        {searchTerm || filterCampus || filterFiliere ? 'No users found' : 'No users yet'}
+                      </p>
+                      <p className="text-sm text-gray-500">
+                        {searchTerm || filterCampus || filterFiliere ? 'Try adjusting your search or filters' : 'Users will appear here once they sign up'}
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="p-4 md:p-6">
               {filteredUsers.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
                   {filteredUsers.map((user) => (
                     <motion.div
                       key={user.id}
@@ -706,7 +935,7 @@ export default function UserManagement() {
                       className="bg-gray-800/50 hover:bg-gray-700/50 border border-gray-700 hover:border-blue-500/50 rounded-xl overflow-hidden transition-all cursor-pointer shadow-sm hover:shadow-md"
                       onClick={() => setSelectedUser(user)}
                     >
-                      <div className="h-28 bg-gradient-to-r from-blue-600 to-blue-500 relative">
+                      <div className="h-24 md:h-28 bg-gradient-to-r from-blue-600 to-blue-500 relative">
                         {user.avatar_url && (
                           <div className="absolute inset-0 opacity-20" style={{
                             backgroundImage: `url(${user.avatar_url})`,
@@ -714,12 +943,12 @@ export default function UserManagement() {
                             backgroundPosition: 'center',
                           }} />
                         )}
-                        <div className="absolute bottom-0 left-0 w-full p-4 bg-gradient-to-t from-black/70 to-transparent">
-                          <div className="font-medium text-white line-clamp-1">{user.full_name || 'Unknown User'}</div>
-                          <div className="text-sm text-gray-300">{user.email || 'No email'}</div>
+                        <div className="absolute bottom-0 left-0 w-full p-3 md:p-4 bg-gradient-to-t from-black/70 to-transparent">
+                          <div className="font-medium text-white line-clamp-1 text-sm md:text-base">{user.full_name || 'Unknown User'}</div>
+                          <div className="text-xs md:text-sm text-gray-300 truncate">{user.email || 'No email'}</div>
                         </div>
                       </div>
-                      <div className="p-4">
+                      <div className="p-3 md:p-4">
                         <div className="flex items-center justify-between mb-3">
                           <span className="text-xs text-gray-400">{formatDate(user.created_at)}</span>
                           <span className={`px-2 py-1 text-xs rounded-full ${
@@ -729,14 +958,14 @@ export default function UserManagement() {
                                 ? 'bg-yellow-500/20 text-yellow-400'
                                 : 'bg-gray-500/20 text-gray-400'
                           }`}>
-                            Resources: {user.resource_count}
+                            Resources: {user.resource_count || 0}
                           </span>
                         </div>
                         <div className="flex items-center justify-between text-xs text-gray-400">
-                          <div>Campus: {user.campus?.name || 'None'}</div>
-                          <div>Filiere: {user.filiere?.name || 'None'}</div>
+                          <div className="truncate mr-2">Campus: {user.campus?.name || 'None'}</div>
+                          <div className="truncate">Filiere: {user.filiere?.name || 'None'}</div>
                       </div>
-                        <div className="flex justify-between mt-4">
+                        <div className="flex justify-between mt-3 md:mt-4">
                         <button
                             onClick={(e) => {
                               e.stopPropagation();
@@ -768,14 +997,14 @@ export default function UserManagement() {
                   ))}
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center py-12">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 text-gray-600 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div className="flex flex-col items-center justify-center py-8 md:py-12">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 md:h-16 md:w-16 text-gray-600 mb-3 md:mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                   </svg>
-                  <p className="text-lg font-medium text-gray-300 mb-1">
+                  <p className="text-base md:text-lg font-medium text-gray-300 mb-1">
                     {searchTerm || filterCampus || filterFiliere ? 'No users found' : 'No users yet'}
                   </p>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-xs md:text-sm text-gray-500">
                     {searchTerm || filterCampus || filterFiliere ? 'Try adjusting your search or filters' : 'Users will appear here once they sign up'}
                   </p>
                 </div>
@@ -785,15 +1014,15 @@ export default function UserManagement() {
           
           {/* Pagination Controls */}
           {filteredUsers.length > 0 && (
-            <div className="flex items-center justify-between px-6 py-3 bg-gray-900/50 border-t border-gray-700/50">
-                  <div className="text-sm text-gray-400">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between px-4 py-3 md:px-6 md:py-3 bg-gray-900/50 border-t border-gray-700/50">
+              <div className="text-xs md:text-sm text-gray-400 mb-2 sm:mb-0">
                 Showing {pagination.offset + 1} to {Math.min(pagination.offset + filteredUsers.length, pagination.total)} of {pagination.total} users
                   </div>
               <div className="flex space-x-2">
                     <button
                       onClick={handlePrevPage}
                       disabled={pagination.offset === 0}
-                  className={`px-3 py-1 rounded-lg text-sm ${
+                  className={`px-2 md:px-3 py-1 rounded-lg text-xs md:text-sm ${
                         pagination.offset === 0
                       ? 'bg-gray-800 text-gray-500 cursor-not-allowed'
                       : 'bg-gray-700 text-white hover:bg-gray-600'
@@ -804,7 +1033,7 @@ export default function UserManagement() {
                     <button
                       onClick={handleNextPage}
                       disabled={pagination.offset + pagination.limit >= pagination.total}
-                  className={`px-3 py-1 rounded-lg text-sm ${
+                  className={`px-2 md:px-3 py-1 rounded-lg text-xs md:text-sm ${
                         pagination.offset + pagination.limit >= pagination.total
                       ? 'bg-gray-800 text-gray-500 cursor-not-allowed'
                       : 'bg-gray-700 text-white hover:bg-gray-600'
@@ -819,144 +1048,183 @@ export default function UserManagement() {
 
         {/* User Details Modal */}
         {selectedUser && (
-          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-gradient-to-b from-gray-800/95 to-gray-900/95 rounded-2xl shadow-2xl w-full max-w-2xl my-8 overflow-hidden flex flex-col border border-gray-700/50"
+              exit={{ opacity: 0, scale: 0.9 }}
+              className="bg-gray-900 rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto"
             >
-              {/* Modal Header */}
-              <div className="p-6 border-b border-gray-700/50 sticky top-0 bg-gradient-to-r from-gray-800/95 to-gray-900/95 z-10">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h2 className="text-xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
-                      User Details
-                    </h2>
-                    <p className="text-sm text-gray-400 mt-1">
-                      View and manage user information
-                    </p>
-                  </div>
+              <div className="p-4 md:p-6 border-b border-gray-800">
+                <div className="flex justify-between items-center">
+                  <h3 className="text-lg md:text-xl font-semibold text-white">
+                    {selectedUser.id === 'new' ? 'Create New User' : 'Edit User'}
+                  </h3>
                   <button
                     onClick={() => setSelectedUser(null)}
-                    className="text-gray-400 hover:text-white cursor-pointer p-1 hover:bg-gray-700/50 rounded-full transition-colors"
+                    className="text-gray-400 hover:text-white"
                   >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-5 w-5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M6 18L18 6M6 6l12 12"
+                      />
                     </svg>
                   </button>
                 </div>
               </div>
+              <div className="p-4 md:p-6">
+                <form onSubmit={handleSubmit}>
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-400 mb-1">
+                        Full Name
+                      </label>
+                      <input
+                        type="text"
+                        name="full_name"
+                        value={formData.full_name}
+                        onChange={handleChange}
+                        className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-white text-sm"
+                        placeholder="Enter user's full name"
+                        required
+                      />
+                  </div>
 
-              {/* Modal Body */}
-              <div className="p-6 overflow-y-auto max-h-[calc(90vh-8rem)]">
-                <div className="flex flex-col md:flex-row gap-6">
-                  {/* User Avatar */}
-                  <div className="flex flex-col items-center">
-                    {selectedUser.avatar_url ? (
-                      <div className="h-32 w-32 rounded-xl overflow-hidden border-4 border-gray-700 shadow-lg">
-                        <img 
-                          src={selectedUser.avatar_url} 
-                          alt={selectedUser.full_name || 'User'} 
-                          className="h-full w-full object-cover"
+                          <div>
+                      <label className="block text-sm font-medium text-gray-400 mb-1">
+                        Email
+                      </label>
+                      <input
+                        type="email"
+                        name="email"
+                        value={formData.email}
+                        onChange={handleChange}
+                        className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-white text-sm"
+                        placeholder="Enter user's email"
+                        required
+                      />
+                    </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                        <label className="block text-sm font-medium text-gray-400 mb-1">
+                          Campus
+                        </label>
+                        <select
+                          name="campus_id"
+                          value={formData.campus_id || ''}
+                          onChange={handleChange}
+                          className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-white text-sm"
+                        >
+                          <option value="">Select Campus</option>
+                          {campuses.map((campus) => (
+                            <option key={campus.id} value={campus.id}>
+                              {campus.name}
+                            </option>
+                          ))}
+                        </select>
+                          </div>
+
+                          <div>
+                        <label className="block text-sm font-medium text-gray-400 mb-1">
+                          Filière
+                        </label>
+                        <select
+                          name="filiere_id"
+                          value={formData.filiere_id || ''}
+                          onChange={handleChange}
+                          className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-white text-sm"
+                        >
+                          <option value="">Select Filière</option>
+                          {filieres.map((filiere) => (
+                            <option key={filiere.id} value={filiere.id}>
+                              {filiere.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {selectedUser.id === 'new' && (
+                      <div>
+                        <label className="block text-sm font-medium text-gray-400 mb-1">
+                          Password
+                        </label>
+                        <input
+                          type="password"
+                          name="password"
+                          value={formData.password}
+                          onChange={handleChange}
+                          className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-white text-sm"
+                          placeholder="Enter password"
+                          required={selectedUser.id === 'new'}
                         />
                       </div>
-                    ) : (
-                      <div className="h-32 w-32 rounded-xl flex items-center justify-center bg-gradient-to-br from-blue-600 to-blue-500 text-white text-4xl font-medium border-4 border-gray-700 shadow-lg">
-                        {(selectedUser.first_name?.charAt(0) || 'U').toUpperCase()}
-                      </div>
                     )}
-                    <p className="mt-4 text-lg font-medium text-white">{selectedUser.first_name || ''} {selectedUser.last_name || ''}</p>
-                    <p className="text-sm text-gray-400">{selectedUser.email}</p>
-                    <div className="mt-2">
-                      <span className={`px-2 py-1 text-xs rounded-full ${
-                        selectedUser.resource_count > 10
-                          ? 'bg-green-500/20 text-green-400'
-                          : selectedUser.resource_count > 0
-                            ? 'bg-yellow-500/20 text-yellow-400'
-                            : 'bg-gray-500/20 text-gray-400'
-                      }`}>
-                        {selectedUser.resource_count} Resources
-                      </span>
-                    </div>
-                  </div>
 
-                  {/* User Details */}
-                  <div className="flex-1 space-y-4">
-                    <div className="space-y-2">
-                      <h3 className="text-sm uppercase text-gray-400 font-medium">Account Information</h3>
-                      <div className="bg-gray-800/50 rounded-xl p-4 border border-gray-700/50">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          <div>
-                            <p className="text-xs text-gray-400">User ID</p>
-                            <p className="text-sm text-gray-300 truncate">{selectedUser.id}</p>
-                          </div>
-                          <div>
-                            <p className="text-xs text-gray-400">Created At</p>
-                            <p className="text-sm text-gray-300">{formatDate(selectedUser.created_at)}</p>
-                          </div>
-                          <div>
-                            <p className="text-xs text-gray-400">Updated At</p>
-                            <p className="text-sm text-gray-300">{formatDate(selectedUser.updated_at)}</p>
-                          </div>
-                          <div>
-                            <p className="text-xs text-gray-400">Status</p>
-                            <p className="text-sm text-green-400">Active</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <h3 className="text-sm uppercase text-gray-400 font-medium">Academic Information</h3>
-                      <div className="bg-gray-800/50 rounded-xl p-4 border border-gray-700/50">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          <div>
-                            <p className="text-xs text-gray-400">Campus</p>
-                            <p className="text-sm text-gray-300">{selectedUser.campus?.name || 'Not set'}</p>
-                          </div>
-                          <div>
-                            <p className="text-xs text-gray-400">Filière</p>
-                            <p className="text-sm text-gray-300">{selectedUser.filiere?.name || 'Not set'}</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Last Activity */}
-                    <div className="flex-1 min-w-[200px]">
-                      <div className="text-xs text-gray-400 mb-1 block">Last Activity</div>
-                      <div className="bg-gray-700/50 rounded-lg px-3 py-2 text-sm text-gray-300 border border-gray-600/50">
-                        {selectedUser.last_active ? formatDate(selectedUser.last_active) : 'Not available'}
-                      </div>
-                    </div>
-
-                    {/* Actions */}
-                    <div className="space-y-2 pt-4">
-                      <h3 className="text-sm uppercase text-gray-400 font-medium">Actions</h3>
-                      <div className="flex flex-wrap gap-3">
-                        {/* Last Activity */}
-                        <div className="flex-1 min-w-[200px]">
-                          <div className="text-xs text-gray-400 mb-1 block">Last Activity</div>
-                          <div className="bg-gray-700/50 rounded-lg px-3 py-2 text-sm text-gray-300 border border-gray-600/50">
-                            {selectedUser.last_active ? formatDate(selectedUser.last_active) : 'Not available'}
-                          </div>
-                        </div>
-
-                        {/* Delete button */}
+                    <div className="flex flex-col sm:flex-row gap-3 pt-3">
                         <button
-                          onClick={() => setConfirmDelete(selectedUser.id)}
-                          className="flex items-center justify-center px-4 py-2 bg-gradient-to-r from-red-600 to-red-500 text-white rounded-xl hover:from-red-700 hover:to-red-600 transition-all cursor-pointer shadow-lg shadow-red-500/20"
-                        >
-                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        type="submit"
+                        disabled={isSubmitting}
+                        className={`flex-1 px-4 py-2 rounded-lg text-sm font-medium ${
+                          isSubmitting
+                            ? 'bg-blue-800/60 text-blue-300 cursor-not-allowed'
+                            : 'bg-blue-600 hover:bg-blue-700 text-white'
+                        }`}
+                      >
+                        {isSubmitting ? (
+                          <span className="flex items-center justify-center">
+                            <svg
+                              className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                              xmlns="http://www.w3.org/2000/svg"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                            >
+                              <circle
+                                className="opacity-25"
+                                cx="12"
+                                cy="12"
+                                r="10"
+                                stroke="currentColor"
+                                strokeWidth="4"
+                              ></circle>
+                              <path
+                                className="opacity-75"
+                                fill="currentColor"
+                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                              ></path>
                           </svg>
-                        Delete User
+                            Saving...
+                          </span>
+                        ) : (
+                          'Save User'
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedUser(null)}
+                        className="flex-1 px-4 py-2 rounded-lg text-sm font-medium bg-gray-700 hover:bg-gray-600 text-white"
+                      >
+                        Cancel
                         </button>
                       </div>
+                    
+                    {errorMessage && (
+                      <div className="mt-3 p-3 bg-red-900/30 border border-red-800 rounded-lg">
+                        <p className="text-sm text-red-400">{errorMessage}</p>
                     </div>
+                    )}
                   </div>
-                </div>
+                </form>
               </div>
             </motion.div>
           </div>
@@ -964,39 +1232,55 @@ export default function UserManagement() {
 
         {/* Delete Confirmation Modal */}
         {confirmDelete && (
-          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-gradient-to-b from-gray-800/95 to-gray-900/95 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-gray-700/50"
+              exit={{ opacity: 0, scale: 0.9 }}
+              className="bg-gray-900 rounded-xl shadow-xl max-w-sm w-full"
             >
-              <div className="p-6">
+              <div className="p-4 md:p-6">
                 <div className="flex items-center justify-center mb-4">
-                  <div className="h-16 w-16 bg-red-500/20 rounded-full flex items-center justify-center text-red-500">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  <div className="rounded-full bg-red-500/20 p-2 md:p-3">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-6 w-6 text-red-500"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                      />
                     </svg>
                   </div>
                 </div>
-                
-                <h3 className="text-xl font-bold text-center text-white mb-2">Confirm Deletion</h3>
-                <p className="text-gray-400 text-center mb-6">
-                  Are you sure you want to delete this user? This action cannot be undone and all associated data will be permanently removed.
+                <h3 className="text-lg md:text-xl font-medium text-white text-center mb-2">
+                  Delete User
+                </h3>
+                <p className="text-gray-400 text-center text-sm md:text-base mb-6">
+                  Are you sure you want to delete this user? This action cannot be undone.
                 </p>
-                
-                <div className="flex justify-center space-x-4">
+                <div className="flex flex-col sm:flex-row gap-3">
                   <button
                     onClick={() => setConfirmDelete(null)}
-                    className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors"
+                    className="flex-1 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white text-sm font-medium rounded-lg"
                   >
                     Cancel
                   </button>
                   <button
-                    onClick={() => handleDeleteUser(confirmDelete)}
-                    className="px-4 py-2 bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white rounded-lg transition-colors"
+                    onClick={handleDeleteUser}
+                    disabled={isDeleting}
+                    className={`flex-1 px-4 py-2 rounded-lg text-sm font-medium ${
+                      isDeleting
+                        ? 'bg-red-800/60 text-red-300 cursor-not-allowed'
+                        : 'bg-red-600 hover:bg-red-700 text-white'
+                    }`}
                   >
-                    Delete User
+                    {isDeleting ? 'Deleting...' : 'Delete'}
                   </button>
                 </div>
               </div>

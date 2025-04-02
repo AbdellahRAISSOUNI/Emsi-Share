@@ -95,6 +95,25 @@ export async function POST(request: Request) {
     
     const supabase = createAdminClient();
     
+    // Check if a module with this name already exists
+    const { data: existingModule, error: checkError } = await supabase
+      .from('modules')
+      .select('id')
+      .ilike('name', name.trim())
+      .limit(1);
+      
+    if (checkError) {
+      console.error('Error checking for existing module:', checkError);
+      return NextResponse.json({ error: 'Failed to validate module name' }, { status: 500 });
+    }
+    
+    if (existingModule && existingModule.length > 0) {
+      return NextResponse.json({ 
+        error: 'Duplicate module name', 
+        message: 'A module with this name already exists' 
+      }, { status: 409 }); // 409 Conflict status code
+    }
+    
     // Insert new module
     const { data: module, error: moduleError } = await supabase
       .from('modules')
@@ -160,16 +179,36 @@ export async function POST(request: Request) {
 // PUT update module
 export async function PUT(request: Request) {
   try {
-    const { id, name, description, filiereIds, semesterIds } = await request.json();
+    const { id, name, description, relationships } = await request.json();
 
     if (!id || !name) {
       return NextResponse.json(
-        { message: 'Module ID and name are required' },
+        { error: 'Module ID and name are required' },
         { status: 400 }
       );
     }
 
     const supabaseAdmin = createAdminClient();
+    
+    // Check if a module with this name already exists (excluding the current module)
+    const { data: existingModule, error: checkError } = await supabaseAdmin
+      .from('modules')
+      .select('id')
+      .ilike('name', name.trim())
+      .neq('id', id)
+      .limit(1);
+      
+    if (checkError) {
+      console.error('Error checking for existing module:', checkError);
+      return NextResponse.json({ error: 'Failed to validate module name' }, { status: 500 });
+    }
+    
+    if (existingModule && existingModule.length > 0) {
+      return NextResponse.json({ 
+        error: 'Duplicate module name', 
+        message: 'A module with this name already exists' 
+      }, { status: 409 }); // 409 Conflict status code
+    }
     
     // 1. Update the module
     const { data: module, error } = await supabaseAdmin
@@ -179,7 +218,10 @@ export async function PUT(request: Request) {
       .select()
       .single();
 
-    if (error) throw error;
+    if (error) {
+      console.error('Error updating module:', error);
+      return NextResponse.json({ error: 'Failed to update module' }, { status: 500 });
+    }
 
     // 2. Delete existing relationships
     const { error: deleteError } = await supabaseAdmin
@@ -187,30 +229,58 @@ export async function PUT(request: Request) {
       .delete()
       .eq('module_id', id);
 
-    if (deleteError) throw deleteError;
+    if (deleteError) {
+      console.error('Error deleting module relationships:', deleteError);
+      return NextResponse.json({ error: 'Failed to update module relationships' }, { status: 500 });
+    }
 
     // 3. Create new relationships
-    if (filiereIds && filiereIds.length > 0) {
-      const relationships = filiereIds.map((filiereId: string, index: number) => ({
+    if (relationships && relationships.length > 0) {
+      const relationshipsToInsert = relationships.map((rel: any) => ({
         module_id: id,
-        filiere_id: filiereId,
-        semester_id: semesterIds && semesterIds[index] ? semesterIds[index] : null
+        filiere_id: rel.filiere_id,
+        semester_id: rel.semester_id || null
       }));
 
       const { error: relationError } = await supabaseAdmin
         .from('module_filiere')
-        .insert(relationships);
+        .insert(relationshipsToInsert);
 
-      if (relationError) throw relationError;
+      if (relationError) {
+        console.error('Error creating module relationships:', relationError);
+        // Continue anyway since the module was updated successfully
+      }
     }
 
-    return NextResponse.json(module);
-  } catch (error: any) {
-    console.error('Error updating module:', error);
-    return NextResponse.json(
-      { message: error.message || 'Error updating module' },
-      { status: 500 }
-    );
+    // Fetch the complete module with relationships to return
+    const { data: completeModule, error: fetchError } = await supabaseAdmin
+      .from('modules')
+      .select(`
+        id,
+        name,
+        description,
+        created_at,
+        module_filiere (
+          id,
+          filiere_id,
+          semester_id
+        )
+      `)
+      .eq('id', id)
+      .single();
+      
+    if (fetchError) {
+      console.error('Error fetching updated module:', fetchError);
+      return NextResponse.json(module); // Return the simple module object
+    }
+    
+    return NextResponse.json({
+      ...completeModule,
+      relationships: completeModule.module_filiere
+    });
+  } catch (error) {
+    console.error('Error in modules PUT route:', error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
 
