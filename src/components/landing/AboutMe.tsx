@@ -171,6 +171,16 @@ const AboutMe = () => {
             variants={fadeInUpVariants}
             className="mb-6"
           >
+            <div className="flex justify-center mb-4">
+              <div className="w-16 h-16 relative">
+                <Image 
+                  src="/Emsi-share.png" 
+                  alt="EMSI-Share Logo" 
+                  fill
+                  className="object-contain"
+                />
+              </div>
+            </div>
             <h2 className="text-3xl md:text-5xl font-bold mb-4 relative inline-block">
               <span className="relative z-10 text-transparent bg-clip-text" 
                    style={{ backgroundImage: `linear-gradient(135deg, ${customGreen}, #06802e)` }}>

@@ -3,6 +3,7 @@
 import { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
+import Image from 'next/image';
 
 type Contributor = {
   name: string;
@@ -240,7 +241,32 @@ const Remerciements = () => {
       ></motion.div>
       
       {/* Main content container with z-index to display above backgrounds */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="text-center mb-16">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="flex flex-col items-center"
+          >
+            <div className="w-16 h-16 relative mb-4">
+              <Image 
+                src="/Emsi-share.png" 
+                alt="EMSI-Share Logo" 
+                fill
+                className="object-contain"
+              />
+            </div>
+          </motion.div>
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-8">
+            <span className="bg-clip-text text-transparent" style={{ 
+              backgroundImage: `linear-gradient(to right, ${customGreen}, #08b040)`
+            }}>
+              Special Thanks
+            </span>
+          </h2>
+        </div>
+        
         {/* Section Title with Animation */}
         <div className="text-center mb-20">
           <motion.div 

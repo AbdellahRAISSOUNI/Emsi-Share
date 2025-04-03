@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 
@@ -176,6 +177,20 @@ const CallToAction = () => {
             >
               <div className="w-2 h-2 rounded-full bg-green-500 mr-2"></div>
               Ready to Get Started?
+            </motion.div>
+            
+            <motion.div 
+              variants={itemVariants}
+              className="flex justify-center mb-6"
+            >
+              <div className="w-16 h-16 relative">
+                <Image 
+                  src="/Emsi-share.png" 
+                  alt="EMSI-Share Logo" 
+                  fill
+                  className="object-contain"
+                />
+              </div>
             </motion.div>
             
             <motion.h2 

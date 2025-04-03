@@ -3,6 +3,7 @@
 import { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
+import Image from 'next/image';
 
 // Actual platform features with detailed descriptions
 type FeatureItem = {
@@ -267,6 +268,23 @@ const Features = () => {
           transition={{ duration: 0.8, ease: [0.25, 0.1, 0.25, 1] }}
           className="text-center mb-20"
         >
+          {/* Logo */}
+          <motion.div 
+            className="flex justify-center mb-6"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+          >
+            <div className="w-16 h-16 relative">
+              <Image 
+                src="/Emsi-share.png" 
+                alt="EMSI-Share Logo" 
+                fill
+                className="object-contain"
+              />
+            </div>
+          </motion.div>
+
           {/* Modern heading with gradient text */}
           <motion.h2 
             className="text-4xl md:text-6xl font-bold mb-6 relative inline-block"
@@ -278,15 +296,6 @@ const Features = () => {
                  style={{ backgroundImage: `linear-gradient(135deg, ${customGreen}, #06802e, #33d17a)` }}>
               Why Choose EMSI-Share
             </span>
-            
-            {/* Animated underline with glow */}
-            <motion.div 
-              className="absolute -bottom-3 left-0 w-full h-1 z-0 opacity-80 rounded-full"
-              style={{ background: customGreen, boxShadow: `0 0 20px ${customGreen}` }}
-              initial={{ width: 0 }}
-              animate={{ width: "100%" }}
-              transition={{ duration: 1.2, delay: 0.5, ease: "easeInOut" }}
-            ></motion.div>
           </motion.h2>
           
           <motion.p 
