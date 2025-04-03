@@ -59,6 +59,7 @@ type Profile = {
   first_name: string | null;
   last_name: string | null;
   avatar_url: string | null;
+  verified: boolean | null;
 };
 
 type Owner = {
@@ -110,6 +111,7 @@ interface ProfileData {
   first_name: string | null;
   last_name: string | null;
   avatar_url: string | null;
+  verified: boolean | null;
 }
 
 interface ProfilesById {
@@ -275,7 +277,7 @@ export default function SavedPage() {
         const ownerIds = resourceData.map((r: ResourceData) => r.owner_id).filter(Boolean);
         console.log('Fetching profiles for owner IDs:', ownerIds);
         
-        const profilesQuery = safeQueryFrom('profiles').select('id, first_name, last_name, avatar_url');
+        const profilesQuery = safeQueryFrom('profiles').select('id, first_name, last_name, avatar_url, verified');
         const { data: profilesData, error: profilesError } = await profilesQuery.in('id', ownerIds);
           
         if (profilesError) {
@@ -674,6 +676,18 @@ export default function SavedPage() {
                         </h3>
                         <span className="ml-2 flex-shrink-0 text-xs text-gray-400 bg-gray-50 px-2 py-1 rounded border border-gray-100">
                           {getTimeElapsed(resource.created_at)}
+                        </span>
+                      </div>
+                      
+                      {/* Owner information with verified badge */}
+                      <div className="flex items-center mb-2 text-xs text-gray-500">
+                        <span className="flex items-center">
+                          By: {getUserDisplayName(resource.owner)}
+                          {resource.owner.profile?.verified && (
+                            <svg className="w-3.5 h-3.5 ml-1 text-blue-500" fill="currentColor" viewBox="0 0 24 24">
+                              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                            </svg>
+                          )}
                         </span>
                       </div>
                       

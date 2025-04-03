@@ -89,6 +89,7 @@ type Profile = {
   first_name: string | null;
   last_name: string | null;
   avatar_url: string | null;
+  verified: boolean | null;
 };
 
 type Owner = {
@@ -571,7 +572,7 @@ export default function FeedPage() {
         if (ownerIds.length > 0) {
           const { data: profilesData } = await supabase
             .from('profiles')
-            .select('id, first_name, last_name, avatar_url')
+            .select('id, first_name, last_name, avatar_url, verified')
             .in('id', ownerIds);
           
           if (profilesData) {
@@ -579,7 +580,8 @@ export default function FeedPage() {
               map[profile.id] = { 
                 first_name: profile.first_name,
                 last_name: profile.last_name,
-                avatar_url: profile.avatar_url
+                avatar_url: profile.avatar_url,
+                verified: profile.verified
               };
               return map;
             }, {});
@@ -1497,8 +1499,15 @@ export default function FeedPage() {
                                     />
                                   </div>
                                   <div className="ml-1.5 overflow-hidden">
-                                    <p className="text-sm font-medium text-gray-600 truncate group-hover:text-green-600 transition-colors">
+                                    <p className="text-sm font-medium text-gray-600 truncate group-hover:text-green-600 transition-colors flex items-center">
                                       {getUserDisplayName(resource.owner)}
+                                      {resource.owner.profile?.verified && (
+                                        <span className="ml-1 inline-flex" title="Verified Account">
+                                          <svg className="h-3.5 w-3.5 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                          </svg>
+                                        </span>
+                                      )}
                                     </p>
                                   </div>
                                 </Link>
@@ -1645,8 +1654,15 @@ export default function FeedPage() {
                                   />
                                 </div>
                                 <div className="ml-1.5 overflow-hidden">
-                                  <p className="text-[12px] font-medium text-gray-700 truncate group-hover:text-green-600 transition-colors">
+                                  <p className="text-[12px] font-medium text-gray-700 truncate group-hover:text-green-600 transition-colors flex items-center">
                                     {getUserDisplayName(resource.owner)}
+                                    {resource.owner.profile?.verified && (
+                                      <span className="ml-1 inline-flex" title="Verified Account">
+                                        <svg className="h-3 w-3 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                                          <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812a3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                        </svg>
+                                      </span>
+                                    )}
                                   </p>
                                 </div>
                               </Link>

@@ -12,6 +12,7 @@ interface User {
   role: string | null;
   created_at: string;
   updated_at: string;
+  verified: boolean | null;
 }
 
 interface UserDetailsProps {
@@ -199,24 +200,23 @@ export default function UserDetails({ user, onClose, onDelete, onUpdate }: UserD
                     className="mt-1 block w-full rounded-md bg-gray-700 border-gray-600 text-white focus:border-blue-500 focus:ring-blue-500 text-sm"
                   />
                 </div>
-                <div>
-                  <label htmlFor="role" className="block text-sm font-medium text-gray-400">
-                    Role
+                <div className="flex items-center">
+                  <input
+                    type="checkbox"
+                    id="verified"
+                    name="verified"
+                    checked={editedUser.verified || false}
+                    onChange={(e) => setEditedUser({ ...editedUser, verified: e.target.checked })}
+                    className="h-4 w-4 rounded border-gray-600 text-blue-600 focus:ring-blue-500 bg-gray-700"
+                  />
+                  <label htmlFor="verified" className="ml-2 block text-sm font-medium text-gray-400">
+                    Verified User
+                    <span className="ml-2 inline-flex">
+                      <svg className="h-4 w-4 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                      </svg>
+                    </span>
                   </label>
-                  <select
-                    name="role"
-                    id="role"
-                    value={editedUser.role || ''}
-                    onChange={handleInputChange}
-                    className="mt-1 block w-full rounded-md bg-gray-700 border-gray-600 text-white focus:border-blue-500 focus:ring-blue-500 text-sm"
-                  >
-                    <option value="">Select role</option>
-                    <option value="user">User</option>
-                    <option value="admin">Admin</option>
-                    <option value="moderator">Moderator</option>
-                    <option value="teacher">Teacher</option>
-                    <option value="student">Student</option>
-                  </select>
                 </div>
                 <div className="flex justify-end space-x-2 pt-3">
                   <button
@@ -332,6 +332,42 @@ export default function UserDetails({ user, onClose, onDelete, onUpdate }: UserD
                   </svg>
                   Delete
                 </button>
+              </div>
+
+              {/* Verification Status */}
+              <div className="bg-gray-800/40 rounded-lg p-4 flex items-center justify-between">
+                <div className="flex items-center">
+                  <div className="bg-gray-700 p-2 rounded-lg mr-3">
+                    <svg className="h-5 w-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-medium text-gray-300">Verification Status</h4>
+                    <p className="text-sm text-gray-400">
+                      {user.verified 
+                        ? 'User is verified with a blue checkmark' 
+                        : 'User is not verified'}
+                    </p>
+                  </div>
+                </div>
+                <div>
+                  {user.verified ? (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-900 text-blue-300">
+                      <svg className="mr-1.5 h-2 w-2 text-blue-400" fill="currentColor" viewBox="0 0 8 8">
+                        <circle cx="4" cy="4" r="3" />
+                      </svg>
+                      Verified
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-700 text-gray-300">
+                      <svg className="mr-1.5 h-2 w-2 text-gray-400" fill="currentColor" viewBox="0 0 8 8">
+                        <circle cx="4" cy="4" r="3" />
+                      </svg>
+                      Not Verified
+                    </span>
+                  )}
+                </div>
               </div>
             </>
           )}

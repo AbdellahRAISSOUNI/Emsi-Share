@@ -20,6 +20,7 @@ type Profile = {
   campus: { id: string; name: string } | null;
   filiere: { id: string; name: string } | null;
   graduation_year: { id: string; year_range: string } | null;
+  verified: boolean | null;
 };
 
 type Resource = {
@@ -68,10 +69,13 @@ export default function UserProfilePage() {
     
     // Set profile URL
     setProfileUrl(`${window.location.origin}/dashboard/profile/${userId}`);
-    
-    // Check if this is the current user's profile
-    setIsCurrentUser(user?.id === userId);
-  }, [userId, user]);
+  }, [userId]);
+  
+  // Check if this is the current user's profile in a separate effect
+  useEffect(() => {
+    if (!userId || !user) return;
+    setIsCurrentUser(user.id === userId);
+  }, [userId, user?.id]);
 
   // Generate random seed and theme on initial load
   useEffect(() => {
@@ -249,6 +253,7 @@ export default function UserProfilePage() {
           avatar_url, 
           bio, 
           company,
+          verified,
           campus:campus_id(id, name), 
           filiere:filiere_id(id, name), 
           graduation_year:graduation_year_id(id, year_range)
@@ -869,7 +874,16 @@ export default function UserProfilePage() {
               
               {/* Name and Bio */}
               <div className="mb-6">
-                <h1 className="text-3xl font-bold text-gray-900 mb-1">{getUserDisplayName()}</h1>
+                <h1 className="text-3xl font-bold text-gray-900 mb-1 flex items-center">
+                  {getUserDisplayName()}
+                  {profile?.verified && (
+                    <span className="ml-2 inline-flex" title="Verified Account">
+                      <svg className="h-6 w-6 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                      </svg>
+                    </span>
+                  )}
+                </h1>
                 <div className="flex flex-wrap items-center gap-y-2">
                   <div className="flex items-center">
                     <span className="flex items-center text-sm font-medium text-gray-600 mr-4 hover:text-green-600 transition-colors cursor-pointer group">

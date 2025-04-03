@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   campus_id UUID,
   filiere_id UUID,
   graduation_year_id UUID,
+  verified BOOLEAN DEFAULT FALSE,
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
   created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
 );
@@ -594,11 +595,12 @@ END $$;
 CREATE OR REPLACE FUNCTION public.handle_new_user() 
 RETURNS trigger AS $$
 BEGIN
-  INSERT INTO public.profiles (id, first_name, last_name)
+  INSERT INTO public.profiles (id, first_name, last_name, verified)
   VALUES (
     new.id,
     new.raw_user_meta_data->>'first_name',
-    new.raw_user_meta_data->>'last_name'
+    new.raw_user_meta_data->>'last_name',
+    FALSE
   );
   RETURN new;
 EXCEPTION

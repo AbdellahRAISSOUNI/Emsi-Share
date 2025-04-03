@@ -21,6 +21,7 @@ interface User {
   created_at: string;
   updated_at: string;
   last_active: string | null;
+  verified: boolean | null;
 }
 
 type SortField = 'full_name' | 'created_at' | 'campus' | 'filiere' | 'resource_count';
@@ -580,7 +581,7 @@ export default function UserManagement() {
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 md:h-4 md:w-4 mr-1 md:mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
+                </svg>
                 Reset
               </button>
               
@@ -744,14 +745,18 @@ export default function UserManagement() {
                                 )}
                               </div>
                               <div className="ml-4">
-                              <div className="font-medium text-white group-hover:text-blue-400 transition-colors">
+                              <div className="font-medium text-white group-hover:text-blue-400 transition-colors flex items-center">
                                   {user.full_name || `${user.first_name || ''} ${user.last_name || ''}`}
+                                  {user.verified && (
+                                    <span className="ml-1.5 inline-flex" title="Verified Account">
+                                      <svg className="h-4 w-4 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                      </svg>
+                                    </span>
+                                  )}
                                 </div>
-                                <div className="text-sm text-gray-400">
-                                Joined: {formatDate(user.created_at)}
                               </div>
                             </div>
-                          </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-gray-300">
                           {user.campus?.name || 'No Campus'}
@@ -846,8 +851,15 @@ export default function UserManagement() {
                             )}
                           </div>
                           <div className="ml-3 flex-1 min-w-0">
-                            <div className="font-medium text-white truncate">
+                            <div className="font-medium text-white truncate flex items-center">
                               {user.full_name || `${user.first_name || ''} ${user.last_name || ''}`}
+                              {user.verified && (
+                                <span className="ml-1.5 inline-flex" title="Verified Account">
+                                  <svg className="h-4 w-4 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                  </svg>
+                                </span>
+                              )}
                             </div>
                             <div className="text-xs text-gray-400">
                               Joined: {formatDate(user.created_at)}
@@ -876,7 +888,7 @@ export default function UserManagement() {
                             <span className="text-xs text-gray-300 flex-1 truncate">{user.filiere?.name || 'No Filiere'}</span>
                           </div>
                         </div>
-                        
+
                         <div className="flex justify-end space-x-2">
                           <button
                             onClick={(e) => {
@@ -964,9 +976,9 @@ export default function UserManagement() {
                         <div className="flex items-center justify-between text-xs text-gray-400">
                           <div className="truncate mr-2">Campus: {user.campus?.name || 'None'}</div>
                           <div className="truncate">Filiere: {user.filiere?.name || 'None'}</div>
-                      </div>
+                        </div>
                         <div className="flex justify-between mt-3 md:mt-4">
-                        <button
+                          <button
                             onClick={(e) => {
                               e.stopPropagation();
                               setSelectedUser(user);
@@ -978,8 +990,8 @@ export default function UserManagement() {
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                             </svg>
                             View
-                        </button>
-                        <button
+                          </button>
+                          <button
                             onClick={(e) => {
                               e.stopPropagation();
                               setConfirmDelete(user.id);
@@ -989,8 +1001,8 @@ export default function UserManagement() {
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                             </svg>
-                          Delete
-                        </button>
+                            Delete
+                          </button>
                         </div>
                       </div>
                     </motion.div>
