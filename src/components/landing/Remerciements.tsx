@@ -125,14 +125,12 @@ const Remerciements = () => {
   };
 
   const contributors: Contributor[] = [
-    { name: "Ahmed El Amrani" },
-    { name: "Sophia Martinez" },
-    { name: "Mohamed Ali" },
-    { name: "Sarah Johnson" },
-    { name: "Youssef Benali" },
-    { name: "Nadia Zaki" },
-    { name: "Omar Tazi" },
-    { name: "Leila Mansouri" }
+    { name: "Ayoub Makhlouf" },
+    { name: "Abdellah Elberkaoui" },
+    { name: "Saad Amhot" },
+    { name: "Admin page Emsi" },
+    { name: "Amina Bensouda" },
+    { name: "Niama Bouacha" }
   ];
 
   return (
@@ -381,122 +379,6 @@ const Remerciements = () => {
             </motion.div>
           ))}
         </div>
-        
-        {/* Enhanced Gratitude message section */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-          transition={{ duration: 0.8, delay: 1.2 }}
-          className="mt-24 relative"
-        >
-          {/* Clean professional background with subtle depth */}
-          <div className="absolute inset-0 -m-8 bg-gradient-to-b from-white to-green-50 rounded-2xl opacity-90"></div>
-          <div className="absolute inset-0 -m-8 border border-green-200/30 rounded-2xl shadow-[0_0_60px_rgba(22,163,74,0.1)]"></div>
-          
-          {/* Professional card with subtle green elements */}
-          <div className="relative rounded-2xl overflow-hidden backdrop-blur-sm z-10">
-            {/* Top decorative line */}
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-green-200 via-green-400 to-green-200"></div>
-            
-            {/* Minimalist content container */}
-            <div className="bg-white/90 py-16 px-10 md:px-16">
-              <div className="max-w-3xl mx-auto">
-                {/* Elegant icon */}
-                <div className="flex justify-center mb-12">
-                  <div className="relative inline-block">
-                    <svg className="w-14 h-14 text-green-500" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M12 21.35L10.55 20.03C5.4 15.36 2 12.27 2 8.5C2 5.41 4.42 3 7.5 3C9.24 3 10.91 3.81 12 5.08C13.09 3.81 14.76 3 16.5 3C19.58 3 22 5.41 22 8.5C22 12.27 18.6 15.36 13.45 20.03L12 21.35Z" 
-                        fill="currentColor" opacity="0.2" />
-                      <path d="M12 21.35L10.55 20.03C5.4 15.36 2 12.27 2 8.5C2 5.41 4.42 3 7.5 3C9.24 3 10.91 3.81 12 5.08C13.09 3.81 14.76 3 16.5 3C19.58 3 22 5.41 22 8.5C22 12.27 18.6 15.36 13.45 20.03L12 21.35Z" 
-                        stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                    <div className="absolute inset-0 bg-green-400/10 blur-xl rounded-full"></div>
-                  </div>
-                </div>
-                
-                {/* Professional typography with elegant spacing */}
-                <div className="text-center space-y-8">
-                  <h3 className="text-3xl font-semibold tracking-tight text-gray-900">
-                    <span className="relative inline-block">
-                      <span className="relative z-10">Et à tous ceux qui ont cru en ce projet</span>
-                      <span className="absolute bottom-1 left-0 w-full h-1 bg-green-200/50 -z-10"></span>
-                    </span>
-                  </h3>
-                  
-                  <div className="h-px w-20 mx-auto bg-gradient-to-r from-transparent via-green-300 to-transparent"></div>
-                  
-                  <p className="text-gray-600 text-lg leading-relaxed max-w-2xl mx-auto">
-                    Je remercie également tous les enseignants, amis et membres de famille qui m'ont encouragé 
-                    et soutenu tout au long de ce parcours.
-                  </p>
-                </div>
-              </div>
-            </div>
-            
-            {/* Professional decorative elements */}
-            <div className="absolute top-0 right-0 w-32 h-32 -mt-10 -mr-10">
-              <svg width="100%" height="100%" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="50" cy="50" r="50" fill="url(#paint0_radial)" fillOpacity="0.08" />
-                <defs>
-                  <radialGradient id="paint0_radial" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" 
-                    gradientTransform="translate(50 50) rotate(90) scale(50)">
-                    <stop stopColor="#16A34A" />
-                    <stop offset="1" stopColor="#16A34A" stopOpacity="0" />
-                  </radialGradient>
-                </defs>
-              </svg>
-            </div>
-            
-            <div className="absolute bottom-0 left-0 w-40 h-40 -mb-16 -ml-16">
-              <svg width="100%" height="100%" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="50" cy="50" r="50" fill="url(#paint1_radial)" fillOpacity="0.05" />
-                <defs>
-                  <radialGradient id="paint1_radial" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" 
-                    gradientTransform="translate(50 50) rotate(90) scale(50)">
-                    <stop stopColor="#16A34A" />
-                    <stop offset="1" stopColor="#16A34A" stopOpacity="0" />
-                  </radialGradient>
-                </defs>
-              </svg>
-            </div>
-            
-            {/* Subtle accent dots */}
-            {dotStyles.map((style, i) => (
-              <div 
-                key={`dot-${i}`}
-                className="absolute rounded-full bg-green-400/20" 
-                style={{
-                  ...style
-                }}
-              ></div>
-            ))}
-            
-            {/* Heart symbols floating up */}
-            {heartStyles.map((config, i) => (
-              <motion.div
-                key={`heart-${i}`}
-                className="absolute text-green-500"
-                initial={config.initial}
-                animate={config.animate}
-                transition={config.transition}
-                style={config.style}
-              >
-                <svg className={`w-${config.size} h-${config.size}`} fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                </svg>
-              </motion.div>
-            ))}
-            
-            {/* Professional accent shapes */}
-            <svg className="absolute top-0 right-0 w-28 h-28 text-green-500/10 transform translate-x-1/4 -translate-y-1/4" fill="currentColor" viewBox="0 0 100 100">
-              <path d="M100 0H0V100A100 100 0 0 0 100 0Z"></path>
-            </svg>
-            
-            <svg className="absolute bottom-0 left-0 w-28 h-28 text-green-500/10 transform -translate-x-1/4 translate-y-1/4" fill="currentColor" viewBox="0 0 100 100">
-              <path d="M0 100H100V0A100 100 0 0 0 0 100Z"></path>
-            </svg>
-          </div>
-        </motion.div>
       </div>
     </section>
   );

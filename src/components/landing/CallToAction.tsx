@@ -42,10 +42,18 @@ const CallToAction = () => {
     {
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+        </svg>
+      ),
+      text: "Full-Stack Development"
+    },
+    {
+      icon: (
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
         </svg>
       ),
-      text: "End-to-end encryption"
+      text: "Secure & Reliable Solutions"
     },
     {
       icon: (
@@ -53,15 +61,7 @@ const CallToAction = () => {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
       ),
-      text: "99.9% uptime guarantee"
-    },
-    {
-      icon: (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-      ),
-      text: "100% Free. Forever."
+      text: "Fast & On-time Delivery"
     },
     {
       icon: (
@@ -69,7 +69,7 @@ const CallToAction = () => {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
         </svg>
       ),
-      text: "Community-driven platform"
+      text: "Collaborative Approach"
     }
   ];
 
@@ -93,8 +93,8 @@ const CallToAction = () => {
   // Cards for the collaboration section
   const collaborationCards = [
     {
-      title: "Open Source",
-      description: "Contribute to our codebase and help shape the future of file sharing",
+      title: "Hire Me for Projects",
+      description: "Looking for a skilled developer? I can build custom solutions for your business needs",
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
@@ -102,8 +102,8 @@ const CallToAction = () => {
       )
     },
     {
-      title: "Joint Projects",
-      description: "Have an idea? Let's build something amazing together",
+      title: "Consulting Services",
+      description: "Need expert advice on your tech stack or architecture? Let's discuss your options",
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
@@ -111,8 +111,8 @@ const CallToAction = () => {
       )
     },
     {
-      title: "Business Solutions",
-      description: "Looking for custom integrations? Reach out for collaborations",
+      title: "Long-term Collaboration",
+      description: "Interested in ongoing development support? I'm available for regular partnerships",
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -176,7 +176,7 @@ const CallToAction = () => {
               className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-gradient-to-r from-green-100 to-emerald-100 text-green-700 text-sm font-medium mb-6"
             >
               <div className="w-2 h-2 rounded-full bg-green-500 mr-2"></div>
-              Ready to Get Started?
+              Looking for a Skilled Developer?
             </motion.div>
             
             <motion.div 
@@ -197,19 +197,19 @@ const CallToAction = () => {
               variants={itemVariants}
               className="text-4xl md:text-5xl font-bold text-gray-900 mb-6 leading-tight"
             >
-              Transform Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-500 to-emerald-400">File Sharing</span> Experience Today
+              Let Me <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-500 to-emerald-400">Build Your Vision</span> Into Reality
             </motion.h2>
             
             <motion.p 
               variants={itemVariants}
               className="text-xl text-gray-700 mb-8 max-w-3xl mx-auto"
             >
-              Join thousands of users who trust EMSI-Share with their files. 
-              Our platform combines security, speed, and simplicity for the ultimate file-sharing solution.
+              As the developer behind EMSI-Share, I bring creativity, technical expertise, and problem-solving skills to every project.
+              Let's work together to bring your ideas to life.
             </motion.p>
           </div>
           
-          {/* Interactive card with free tier highlight */}
+          {/* Interactive card with services highlight */}
           <motion.div
             variants={itemVariants}
             whileHover={{ y: -5 }}
@@ -220,7 +220,7 @@ const CallToAction = () => {
               <div className="absolute -left-20 -top-20 w-40 h-40 bg-gradient-to-br from-green-400/20 to-emerald-400/20 rounded-full blur-3xl"></div>
               <div className="absolute -right-20 -bottom-20 w-40 h-40 bg-gradient-to-br from-green-400/20 to-emerald-400/20 rounded-full blur-3xl"></div>
               
-              {/* Free badge */}
+              {/* Available badge */}
               <div className="absolute top-6 right-6 z-10">
                 <motion.div
                   animate={{ 
@@ -234,15 +234,15 @@ const CallToAction = () => {
                   }}
                   className="bg-gradient-to-r from-green-500 to-emerald-500 text-white text-sm font-bold px-4 py-2 rounded-full shadow-lg"
                 >
-                  100% FREE FOREVER
+                  AVAILABLE FOR HIRE
                 </motion.div>
               </div>
               
               <div className="p-8 md:p-12">
                 <div className="grid md:grid-cols-2 gap-12">
-                  {/* Left side - Features */}
+                  {/* Left side - Services */}
                   <div>
-                    <h3 className="text-2xl font-bold text-gray-900 mb-6">Everything You Need</h3>
+                    <h3 className="text-2xl font-bold text-gray-900 mb-6">My Professional Services</h3>
                     
                     <ul className="space-y-5">
               {features.map((feature, index) => (
@@ -397,10 +397,10 @@ const CallToAction = () => {
             className="w-full max-w-5xl mx-auto mt-16"
           >
             <div className="text-center mb-12">
-              <h3 className="text-2xl md:text-3xl font-bold text-gray-900">Let's Build Something Together</h3>
+              <h3 className="text-2xl md:text-3xl font-bold text-gray-900">Ready to Start Your Project?</h3>
               <p className="text-gray-600 mt-3 max-w-2xl mx-auto">
-                As the creator of EMSI-Share, I'm actively looking for collaborations and projects. 
-                Let's create something amazing together!
+                EMSI-Share is just one example of what I can create. Whether you need a web app, mobile solution, or complex system,
+                I'm ready to help you achieve your goals.
               </p>
             </div>
             
@@ -430,10 +430,10 @@ const CallToAction = () => {
               className="text-center mt-10"
             >
               <Link
-                href="/about"
+                href="mailto:your-email@example.com"
                 className="inline-flex items-center text-green-600 font-medium hover:text-green-700 transition-colors"
               >
-                <span>Learn more about me and my vision</span>
+                <span>Contact me to discuss your project</span>
                 <svg className="w-5 h-5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                 </svg>
