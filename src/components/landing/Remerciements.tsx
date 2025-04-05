@@ -130,7 +130,8 @@ const Remerciements = () => {
     { name: "Saad Amhot" },
     { name: "Admin page Emsi" },
     { name: "Amina Bensouda" },
-    { name: "Niama Bouacha" }
+    { name: "Niama Bouacha" },
+    { name: "Sahar Louazir" },
   ];
 
   return (
