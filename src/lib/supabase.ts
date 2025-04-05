@@ -186,3 +186,141 @@ try {
 }
 
 export const supabase = supabaseInstance; 
+
+// Resource service for likes and views
+export const resourceService = {
+  // Like a resource
+  async likeResource(resourceId: string) {
+    try {
+      // @ts-ignore - Supabase client typings issue
+      const { error } = await supabase
+        .from('resource_likes')
+        .insert({ 
+          resource_id: resourceId,
+          // @ts-ignore - Supabase auth typings issue
+          user_id: (await supabase.auth.getUser()).data.user?.id 
+        });
+        
+      if (error) {
+        console.error('Error liking resource:', error);
+        return { success: false, error };
+      }
+      
+      return { success: true };
+    } catch (err) {
+      console.error('Error in likeResource:', err);
+      return { success: false, error: err };
+    }
+  },
+  
+  // Unlike a resource
+  async unlikeResource(resourceId: string) {
+    try {
+      // @ts-ignore - Supabase auth typings issue
+      const user = (await supabase.auth.getUser()).data.user;
+      if (!user) return { success: false, error: 'Not authenticated' };
+      
+      // @ts-ignore - Supabase client typings issue
+      const deleteQuery = supabase
+        .from('resource_likes')
+        .delete();
+        
+      // Type assertion to make TypeScript happy
+      // @ts-ignore - Supabase client typings issue
+      const { error } = await (deleteQuery as any)
+        .eq('resource_id', resourceId)
+        .eq('user_id', user.id);
+        
+      if (error) {
+        console.error('Error unliking resource:', error);
+        return { success: false, error };
+      }
+      
+      return { success: true };
+    } catch (err) {
+      console.error('Error in unlikeResource:', err);
+      return { success: false, error: err };
+    }
+  },
+  
+  // Check if user has liked a resource
+  async hasLiked(resourceId: string) {
+    try {
+      // @ts-ignore - Supabase auth typings issue
+      const user = (await supabase.auth.getUser()).data.user;
+      if (!user) return { hasLiked: false };
+      
+      // @ts-ignore - Supabase client typings issue
+      const selectQuery = supabase
+        .from('resource_likes')
+        .select('id');
+        
+      // Type assertion to make TypeScript happy
+      // @ts-ignore - Supabase client typings issue
+      const { data, error } = await (selectQuery as any)
+        .eq('resource_id', resourceId)
+        .eq('user_id', user.id)
+        .single();
+        
+      if (error && error.code !== 'PGRST116') { // PGRST116 is the "not found" error code
+        console.error('Error checking like status:', error);
+        return { hasLiked: false, error };
+      }
+      
+      return { hasLiked: !!data };
+    } catch (err) {
+      console.error('Error in hasLiked:', err);
+      return { hasLiked: false, error: err };
+    }
+  },
+  
+  // Get all liked resource IDs for a user
+  async getLikedResourceIds() {
+    try {
+      // @ts-ignore - Supabase auth typings issue
+      const user = (await supabase.auth.getUser()).data.user;
+      if (!user) return { data: [], error: 'Not authenticated' };
+      
+      // @ts-ignore - Supabase client typings issue
+      const selectQuery = supabase
+        .from('resource_likes')
+        .select('resource_id');
+        
+      // Type assertion to make TypeScript happy
+      // @ts-ignore - Supabase client typings issue
+      const { data, error } = await (selectQuery as any)
+        .eq('user_id', user.id);
+        
+      if (error) {
+        console.error('Error fetching liked resources:', error);
+        return { data: [], error };
+      }
+      
+      // @ts-ignore - Type 'any' for item is acceptable here
+      return { data: data.map(item => item.resource_id), error: null };
+    } catch (err) {
+      console.error('Error in getLikedResourceIds:', err);
+      return { data: [], error: err };
+    }
+  },
+  
+  // Increment view count for a resource
+  async trackView(resourceId: string) {
+    try {
+      // @ts-ignore - Supabase client typings issue
+      const { error } = await supabase.rpc('increment_resource_views', {
+        resource_id: resourceId
+      });
+      
+      if (error) {
+        console.error('Error tracking view:', error);
+        return { success: false, error };
+      }
+      
+      return { success: true };
+    } catch (err) {
+      console.error('Error in trackView:', err);
+      return { success: false, error: err };
+    }
+  }
+}; 

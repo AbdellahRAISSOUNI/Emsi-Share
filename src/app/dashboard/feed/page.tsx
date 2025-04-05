@@ -5,7 +5,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import Link from 'next/link';
 import Image from 'next/image';
-import { supabase } from '@/lib/supabase';
+import { supabase, resourceService } from '@/lib/supabase';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // Add suppression for TypeScript errors that would be too complex to fix
@@ -285,6 +285,10 @@ export default function FeedPage() {
   const [hasMore, setHasMore] = useState(true);
   const ITEMS_PER_PAGE = 10;
   const [allResources, setAllResources] = useState<Resource[]>([]);
+  // Add state for liked resources
+  const [likedResources, setLikedResources] = useState<string[]>([]);
+  const [feedFilter, setFeedFilter] = useState<'all' | 'following' | 'most-viewed' | 'bookmarked'>('all');
+  const [followedUsers, setFollowedUsers] = useState<string[]>([]);
 
   // Load view preference from localStorage
   useEffect(() => {
@@ -577,34 +581,50 @@ export default function FeedPage() {
   // Filter resources based on search query and filters
   const filteredResources = useMemo(() => {
     return resources.filter(resource => {
-      const matchesSearch = 
+      // Filter by search query
+      const matchesSearch = (
+        searchQuery === "" || 
         resource.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (resource.description && resource.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (resource.tags && resource.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase())));
+        (resource.description && resource.description.toLowerCase().includes(searchQuery.toLowerCase()))
+      );
       
+      // Filter by resource type category
       const matchesCategory = 
         selectedCategory === "All" || 
-        (resource.resource_type && resource.resource_type.name === selectedCategory);
-        
-      const matchesFiliere =
-        selectedFiliere === "All" ||
+        (resource.resource_type?.name === selectedCategory);
+      
+      // Filter by filiere
+      const matchesFiliere = 
+        selectedFiliere === "All" || 
         (resource.filiere && resource.filiere.name === selectedFiliere);
       
-      const matchesCampus =
-        selectedCampus === "All" ||
+      // Filter by campus
+      const matchesCampus = 
+        selectedCampus === "All" || 
         (resource.campus && resource.campus.name === selectedCampus);
       
-      const matchesModule =
+      // Filter by module
+      const matchesModule = 
         selectedModule === "All" ||
         (resource.module && resource.module.name === selectedModule);
         
-      return matchesSearch && matchesCategory && matchesFiliere && matchesCampus && matchesModule;
+      // Filter by followed users or bookmarked resources
+      const matchesFilter = 
+        feedFilter === 'all' || 
+        feedFilter === 'most-viewed' ||
+        (feedFilter === 'following' && followedUsers.includes(resource.owner_id)) ||
+        (feedFilter === 'bookmarked' && savedResources.includes(resource.id));
+        
+      return matchesSearch && matchesCategory && matchesFiliere && matchesCampus && matchesModule && matchesFilter;
     });
-  }, [resources, searchQuery, selectedCategory, selectedFiliere, selectedCampus, selectedModule]);
+  }, [resources, searchQuery, selectedCategory, selectedFiliere, selectedCampus, selectedModule, feedFilter, followedUsers, savedResources]);
   
   // Sort resources
   const sortedResources = [...filteredResources].sort((a, b) => {
-    if (sortBy === 'newest') {
+    if (feedFilter === 'most-viewed') {
+      // Always sort by views count when the 'most-viewed' filter is selected
+      return (b.views_count || 0) - (a.views_count || 0);
+    } else if (sortBy === 'newest') {
       return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
     } else {
       return (b.views_count || 0) - (a.views_count || 0);
@@ -817,6 +837,132 @@ export default function FeedPage() {
         <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
       </svg>
     );
+  };
+
+  // Fetch saved and liked resources when user is authenticated
+  useEffect(() => {
+    if (user) {
+      fetchSavedResources();
+      fetchLikedResources();
+    }
+  }, [user]);
+  
+  // Fetch liked resources for the current user
+  const fetchLikedResources = async () => {
+    try {
+      const { data, error } = await resourceService.getLikedResourceIds();
+      if (error) {
+        console.error('Error fetching liked resources:', error);
+        return;
+      }
+      setLikedResources(data || []);
+    } catch (err) {
+      console.error('Error in fetchLikedResources:', err);
+    }
+  };
+  
+  // Fetch saved resources for the current user
+  const fetchSavedResources = async () => {
+    try {
+      if (!user) return;
+      
+      // @ts-ignore - Supabase client typings issue
+      const { data, error } = await supabase
+        .from('saved_resources')
+        .select('resource_id')
+        .eq('user_id', user.id);
+        
+      if (error) {
+        console.error('Error fetching saved resources:', error);
+        return;
+      }
+      
+      // @ts-ignore - Type 'any' for item is acceptable here
+      const savedIds = data.map(item => item.resource_id);
+      setSavedResources(savedIds || []);
+    } catch (err) {
+      console.error('Error in fetchSavedResources:', err);
+    }
+  };
+  
+  // Toggle like for a resource
+  const toggleLikeResource = async (resourceId: string) => {
+    try {
+      if (!user) {
+        // Handle unauthenticated user
+        alert('Please log in to like resources');
+        return;
+      }
+      
+      const isLiked = likedResources.includes(resourceId);
+      
+      // Optimistic update
+      if (isLiked) {
+        setLikedResources(prev => prev.filter(id => id !== resourceId));
+        
+        // Find the resource and decrement its likes_count
+        setResources(prev => 
+          prev.map(resource => 
+            resource.id === resourceId 
+              ? { ...resource, likes_count: Math.max(0, (resource.likes_count || 0) - 1) }
+              : resource
+          )
+        );
+      } else {
+        setLikedResources(prev => [...prev, resourceId]);
+        
+        // Find the resource and increment its likes_count
+        setResources(prev => 
+          prev.map(resource => 
+            resource.id === resourceId 
+              ? { ...resource, likes_count: (resource.likes_count || 0) + 1 }
+              : resource
+          )
+        );
+      }
+      
+      // Update in the database
+      const { success, error } = isLiked 
+        ? await resourceService.unlikeResource(resourceId)
+        : await resourceService.likeResource(resourceId);
+        
+      if (!success) {
+        console.error('Error toggling like:', error);
+        // Revert the optimistic update if there was an error
+        fetchLikedResources();
+        // Refresh the resource data
+        fetchResources();
+      }
+    } catch (err) {
+      console.error('Error in toggleLikeResource:', err);
+      // Revert on error
+      fetchLikedResources();
+      fetchResources();
+    }
+  };
+  
+  // Track view when a resource is opened
+  const handleResourceOpen = async (resourceId: string, resourceUrl: string) => {
+    try {
+      // Track the view
+      await resourceService.trackView(resourceId);
+      
+      // Optimistic update for views count
+      setResources(prev => 
+        prev.map(resource => 
+          resource.id === resourceId 
+            ? { ...resource, views_count: (resource.views_count || 0) + 1 }
+            : resource
+        )
+      );
+      
+      // Open the resource in a new tab
+      window.open(resourceUrl, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      console.error('Error tracking view:', err);
+      // Still open the URL even if tracking fails
+      window.open(resourceUrl, '_blank', 'noopener,noreferrer');
+    }
   };
 
   return (
@@ -1163,6 +1309,68 @@ export default function FeedPage() {
           </div>
         </div>
 
+        {/* Feed filter tabs */}
+        <div className="mt-4 mb-4">
+          <div className="border-b border-gray-200">
+            <nav className="-mb-px flex space-x-8">
+              <button
+                className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                  feedFilter === 'all'
+                    ? 'border-green-500 text-green-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+                onClick={() => setFeedFilter('all')}
+              >
+                All Resources
+              </button>
+              <button
+                className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                  feedFilter === 'following'
+                    ? 'border-green-500 text-green-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+                onClick={() => setFeedFilter('following')}
+              >
+                Following
+                {followedUsers.length > 0 && (
+                  <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-green-100 text-green-800">
+                    {followedUsers.length}
+                  </span>
+                )}
+              </button>
+              <button
+                className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                  feedFilter === 'bookmarked'
+                    ? 'border-green-500 text-green-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+                onClick={() => setFeedFilter('bookmarked')}
+              >
+                Bookmarked
+                {savedResources.length > 0 && (
+                  <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-green-100 text-green-800">
+                    {savedResources.length}
+                  </span>
+                )}
+              </button>
+              <button
+                className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                  feedFilter === 'most-viewed'
+                    ? 'border-green-500 text-green-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+                onClick={() => setFeedFilter('most-viewed')}
+              >
+                Most Viewed
+                <svg className="inline-block ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+            </nav>
+          </div>
+        </div>
+
         {/* Resources section with AnimatePresence for smooth transitions */}
         <AnimatePresence mode="wait">
           {isLoading ? (
@@ -1349,6 +1557,10 @@ export default function FeedPage() {
                               <h3 className="text-lg font-semibold text-gray-900 line-clamp-1 mb-1.5">
                                 <DescriptionTooltip text={resource.description}>
                                   <a 
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      handleResourceOpen(resource.id, resource.resource_url);
+                                    }}
                                     href={resource.resource_url} 
                                     target="_blank" 
                                     rel="noopener noreferrer" 
@@ -1440,6 +1652,10 @@ export default function FeedPage() {
                               
                               <div className="flex space-x-2">
                                 <a 
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    handleResourceOpen(resource.id, resource.resource_url);
+                                  }} 
                                   href={resource.resource_url} 
                                   target="_blank" 
                                   rel="noopener noreferrer"
@@ -1448,9 +1664,31 @@ export default function FeedPage() {
                                   <svg className="mr-1.5 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                                   </svg>
-                                  View
+                                  Open Resource
                                 </a>
                                 
+                                {/* Like button */}
+                                <button 
+                                  className={`inline-flex items-center justify-center rounded-lg p-2 transition-all duration-200 ${
+                                    likedResources.includes(resource.id)
+                                      ? 'bg-red-50 text-red-600 hover:bg-red-100 border border-red-200'
+                                      : 'bg-gray-50 text-gray-500 hover:text-gray-700 hover:bg-gray-100 border border-gray-200'
+                                  }`}
+                                  onClick={() => toggleLikeResource(resource.id)}
+                                  aria-label={likedResources.includes(resource.id) ? 'Unlike resource' : 'Like resource'}
+                                >
+                                  {likedResources.includes(resource.id) ? (
+                                    <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                      <path fillRule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clipRule="evenodd" />
+                                    </svg>
+                                  ) : (
+                                    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                    </svg>
+                                  )}
+                                </button>
+                                
+                                {/* Save button */}
                                 <button 
                                   className={`inline-flex items-center justify-center rounded-lg p-2 transition-all duration-200 ${
                                     savedResources.includes(resource.id)
@@ -1480,16 +1718,17 @@ export default function FeedPage() {
                       <div className="p-3">
                         <div className="flex justify-between items-start mb-2">
                           <div className="flex-1 pr-2">
-                            <h3 className="text-base font-semibold text-gray-800 line-clamp-2 mb-1.5">
+                            <h3 className="text-lg font-semibold text-gray-800 line-clamp-2 mb-1.5 group-hover:text-green-600 transition-colors">
                               <DescriptionTooltip text={resource.description}>
                                 <a 
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    handleResourceOpen(resource.id, resource.resource_url);
+                                  }}
                                   href={resource.resource_url} 
                                   target="_blank" 
                                   rel="noopener noreferrer" 
-                                  className="relative inline-block no-underline 
-                                    after:absolute after:bottom-0 after:left-0 after:bg-green-500 
-                                    after:h-0.5 after:w-0 hover:after:w-full after:transition-all 
-                                    after:duration-300 group-hover:text-green-600 transition-colors"
+                                  className="inline-block no-underline hover:text-green-600"
                                 >
                                   {resource.title}
                                 </a>
@@ -1603,6 +1842,28 @@ export default function FeedPage() {
                           </div>
                       
                           <div className="flex flex-col items-end space-y-1.5">
+                            <Tooltip text={likedResources.includes(resource.id) ? 'Unlike resource' : 'Like resource'}>
+                              <button 
+                                className={`flex-shrink-0 flex items-center justify-center p-1 rounded-full transition-colors ${
+                                  likedResources.includes(resource.id)
+                                    ? 'bg-red-50 text-red-600 hover:bg-red-100'
+                                    : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'
+                                }`}
+                                onClick={() => toggleLikeResource(resource.id)}
+                                aria-label={likedResources.includes(resource.id) ? 'Unlike resource' : 'Like resource'}
+                              >
+                                {likedResources.includes(resource.id) ? (
+                                  <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                    <path fillRule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clipRule="evenodd" />
+                                  </svg>
+                                ) : (
+                                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                  </svg>
+                                )}
+                              </button>
+                            </Tooltip>
+                            
                             <Tooltip text={savedResources.includes(resource.id) ? 'Unsave resource' : 'Save resource'}>
                               <button 
                                 className={`flex-shrink-0 flex items-center justify-center p-1 rounded-full transition-colors ${
@@ -1629,15 +1890,16 @@ export default function FeedPage() {
                       
                         <div className="mt-0.5">
                           <a 
+                            onClick={(e) => {
+                              e.preventDefault();
+                              handleResourceOpen(resource.id, resource.resource_url);
+                            }}
                             href={resource.resource_url} 
                             target="_blank" 
                             rel="noopener noreferrer"
-                            className="inline-flex items-center justify-center text-sm font-medium 
-                              rounded-lg no-underline w-full bg-gradient-to-r from-green-500 to-green-600
-                              text-white hover:from-green-600 hover:to-green-700 
-                              px-3 py-2 transition-all duration-200 shadow-sm"
+                            className="mt-auto px-4 py-2 text-sm font-medium rounded-md no-underline bg-gradient-to-r from-green-500 to-green-600 text-white hover:from-green-600 hover:to-green-700 transition-all duration-200 shadow-sm"
                           >
-                            <svg className="mr-1.5 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="inline-block mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                             </svg>
                             Open Resource
