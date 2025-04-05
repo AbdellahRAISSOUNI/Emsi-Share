@@ -1,7 +1,7 @@
 // @ts-nocheck - TODO: Fix Supabase client type definitions in a future update
 "use client";
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -281,6 +281,10 @@ export default function FeedPage() {
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [resourcesCache, setResourcesCache] = useState<{data: Resource[], timestamp: number} | null>(null);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const ITEMS_PER_PAGE = 10;
+  const [allResources, setAllResources] = useState<Resource[]>([]);
 
   // Load view preference from localStorage
   useEffect(() => {
@@ -307,7 +311,7 @@ export default function FeedPage() {
     ) : 
     filteredModules;
 
-  // Fetch resources from the database with caching
+  // Fetch resources from the database with pagination and improved caching
   useEffect(() => {
     async function fetchResources() {
       try {
@@ -315,96 +319,66 @@ export default function FeedPage() {
         const now = Date.now();
         if (resourcesCache && (now - resourcesCache.timestamp < 15 * 60 * 1000)) {
           console.log('Using cached resources');
-          setResources(resourcesCache.data);
+          setAllResources(resourcesCache.data);
+          setResources(resourcesCache.data.slice(0, ITEMS_PER_PAGE));
           setIsLoading(false);
+          setPage(1);
+          setHasMore(resourcesCache.data.length > ITEMS_PER_PAGE);
           return;
         }
         
         setIsLoading(true);
         setError(null);
         
-        // Add a type assertion comment to suppress TS errors
-        // @ts-ignore: Type 'order' exists on Supabase query builder
-        // Fetch resource types for categories
-        const { data: types, error: typesError } = await supabase
-          .from('resource_types')
-          .select('*')
-          .order('name', { ascending: true }) as { data: ResourceType[] | null; error: any };
-          
-        if (typesError) {
-          console.error('Error fetching resource types:', typesError.message);
-          throw new Error('Error fetching resource types: ' + typesError.message);
-        }
-        setResourceTypes(types || []);
+        // Fetch metadata in parallel to reduce wait time
+        const [
+          typesResponse,
+          filiereResponse,
+          campusResponse,
+          semesterResponse,
+          moduleResponse,
+          moduleFiliereResponse
+        ] = await Promise.all([
+          // Fetch resource types
+          supabase.from('resource_types').select('*').order('name', { ascending: true }),
+          // Fetch filieres
+          supabase.from('filieres').select('*').order('name', { ascending: true }),
+          // Fetch campuses
+          supabase.from('campuses').select('*').order('name', { ascending: true }),
+          // Fetch semesters
+          supabase.from('semesters').select('*').order('name', { ascending: true }),
+          // Fetch modules
+          supabase.from('modules').select('*').order('name', { ascending: true }),
+          // Fetch module-filiere relationships
+          supabase.from('module_filiere').select('*')
+        ]);
+
+        // Handle any errors from parallel requests
+        const errors = [];
+        if (typesResponse.error) errors.push('Error fetching resource types: ' + typesResponse.error.message);
+        if (filiereResponse.error) errors.push('Error fetching filieres: ' + filiereResponse.error.message);
+        if (campusResponse.error) errors.push('Error fetching campuses: ' + campusResponse.error.message);
+        if (semesterResponse.error) errors.push('Error fetching semesters: ' + semesterResponse.error.message);
+        if (moduleResponse.error) errors.push('Error fetching modules: ' + moduleResponse.error.message);
+        if (moduleFiliereResponse.error) errors.push('Error fetching module-filiere relationships: ' + moduleFiliereResponse.error.message);
         
-        // @ts-ignore: Type 'order' exists on Supabase query builder
-        // Fetch filieres
-        const { data: filiereData, error: filiereError } = await supabase
-          .from('filieres')
-          .select('*')
-          .order('name', { ascending: true }) as { data: Filiere[] | null; error: any };
-          
-        if (filiereError) {
-          console.error('Error fetching filieres:', filiereError.message);
-          throw new Error('Error fetching filieres: ' + filiereError.message);
+        if (errors.length > 0) {
+          throw new Error(errors.join('; '));
         }
-        setFilieres(filiereData || []);
-        
-        // @ts-ignore: Type 'order' exists on Supabase query builder
-        // Fetch campuses
-        const { data: campusData, error: campusError } = await supabase
-          .from('campuses')
-          .select('*')
-          .order('name', { ascending: true }) as { data: Campus[] | null; error: any };
-          
-        if (campusError) {
-          console.error('Error fetching campuses:', campusError.message);
-          throw new Error('Error fetching campuses: ' + campusError.message);
-        }
-        setCampuses(campusData || []);
-        
-        // @ts-ignore: Type 'order' exists on Supabase query builder
-        // Fetch semesters
-        const { data: semesterData, error: semesterError } = await supabase
-          .from('semesters')
-          .select('*')
-          .order('name', { ascending: true }) as { data: Semester[] | null; error: any };
-          
-        if (semesterError) {
-          console.error('Error fetching semesters:', semesterError.message);
-          throw new Error('Error fetching semesters: ' + semesterError.message);
-        }
-        setSemesters(semesterData || []);
-        
-        // @ts-ignore: Type 'order' exists on Supabase query builder
-        // Fetch modules
-        const { data: moduleData, error: moduleError } = await supabase
-          .from('modules')
-          .select('*')
-          .order('name', { ascending: true }) as { data: Module[] | null; error: any };
-          
-        if (moduleError) {
-          console.error('Error fetching modules:', moduleError.message);
-          throw new Error('Error fetching modules: ' + moduleError.message);
-        }
-        setModules(moduleData || []);
-        setFilteredModules(moduleData || []);
-        
-        // Fetch module-filiere relationships
-        const { data: moduleFiliereData, error: moduleFiliereError } = await supabase
-          .from('module_filiere')
-          .select('*');
-          
-        if (moduleFiliereError) {
-          console.error('Error fetching module-filiere relationships:', moduleFiliereError.message);
-          throw new Error('Error fetching module-filiere relationships: ' + moduleFiliereError.message);
-        }
+
+        // Process responses
+        setResourceTypes(typesResponse.data || []);
+        setFilieres(filiereResponse.data || []);
+        setCampuses(campusResponse.data || []);
+        setSemesters(semesterResponse.data || []);
+        setModules(moduleResponse.data || []);
+        setFilteredModules(moduleResponse.data || []);
         
         // Create mapping of filiere_id to module_ids
-        if (moduleFiliereData) {
+        if (moduleFiliereResponse.data) {
           const mapping: {[filiereId: string]: string[]} = {};
           
-          moduleFiliereData.forEach((relation) => {
+          moduleFiliereResponse.data.forEach((relation) => {
             if (!mapping[relation.filiere_id]) {
               mapping[relation.filiere_id] = [];
             }
@@ -414,8 +388,7 @@ export default function FeedPage() {
           setModulesByFiliere(mapping);
         }
         
-        // Fetch resources with their related data in a single query to improve performance
-        // Include the campus_id field in the query
+        // Fetch limited number of resources initially for faster loading
         const { data, error: resourcesError } = await supabase
           .from('resources')
           .select(`
@@ -434,35 +407,15 @@ export default function FeedPage() {
             likes_count,
             views_count
           `)
-          .order('created_at', { ascending: false }) as { 
-            data: Array<{
-              id: string;
-              title: string;
-              description: string | null;
-              resource_url: string;
-              created_at: string;
-              resource_type_id: string | null;
-              filiere_id: string | null;
-              module_id: string | null;
-              campus_id: string | null;
-              semester_id: string | null;
-              academic_year_id: string | null;
-              owner_id: string;
-              likes_count: number;
-              views_count: number;
-            }> | null; 
-            error: any 
-          };
+          .order('created_at', { ascending: false })
+          .limit(50); // Limit initial fetch to 50 items
           
         if (resourcesError) {
           console.error('Resource query error:', resourcesError.message);
           throw new Error('Error fetching resources: ' + resourcesError.message);
         }
 
-        // We'll use a more efficient approach by fetching all related data in batches first
-        // This reduces the number of individual queries to Supabase
-
-        // Get all unique IDs we need to fetch
+        // Get all unique IDs we need to fetch - only for the current batch
         const resourceTypeIds = [...new Set((data || []).map((r: any) => r.resource_type_id).filter(Boolean))];
         const filiereIds = [...new Set((data || []).map((r: any) => r.filiere_id).filter(Boolean))];
         const moduleIds = [...new Set((data || []).map((r: any) => r.module_id).filter(Boolean))];
@@ -471,124 +424,85 @@ export default function FeedPage() {
         const academicYearIds = [...new Set((data || []).map((r: any) => r.academic_year_id).filter(Boolean))];
         const ownerIds = [...new Set((data || []).map((r: any) => r.owner_id).filter(Boolean))];
 
-        // Fetch all resource types in a single query
-        let resourceTypeMap: {[id: string]: ResourceType} = {};
-        if (resourceTypeIds.length > 0) {
-          const { data: resourceTypesData } = await supabase
-            .from('resource_types')
-            .select('id, name')
-            .in('id', resourceTypeIds);
+        // Fetch all related data in parallel batches
+        const [
+          resourceTypesData,
+          filieresData,
+          modulesData,
+          campusesData,
+          semestersData,
+          academicYearsData,
+          profilesData,
+          savedData
+        ] = await Promise.all([
+          // Fetch resource types
+          resourceTypeIds.length > 0 ? 
+            supabase.from('resource_types').select('id, name').in('id', resourceTypeIds) : 
+            Promise.resolve({data: []}),
           
-          if (resourceTypesData) {
-            resourceTypeMap = resourceTypesData.reduce((map: {[id: string]: ResourceType}, type) => {
-              map[type.id] = { id: type.id, name: type.name };
-              return map;
-            }, {});
-          }
+          // Fetch filieres
+          filiereIds.length > 0 ? 
+            supabase.from('filieres').select('id, name').in('id', filiereIds) : 
+            Promise.resolve({data: []}),
+          
+          // Fetch modules
+          moduleIds.length > 0 ? 
+            supabase.from('modules').select('id, name').in('id', moduleIds) : 
+            Promise.resolve({data: []}),
+          
+          // Fetch campuses
+          campusIds.length > 0 ? 
+            supabase.from('campuses').select('id, name').in('id', campusIds) : 
+            Promise.resolve({data: []}),
+          
+          // Fetch semesters
+          semesterIds.length > 0 ? 
+            supabase.from('semesters').select('id, name').in('id', semesterIds) : 
+            Promise.resolve({data: []}),
+          
+          // Fetch academic years
+          academicYearIds.length > 0 ? 
+            supabase.from('academic_years').select('id, year_range').in('id', academicYearIds) : 
+            Promise.resolve({data: []}),
+          
+          // Fetch profiles
+          ownerIds.length > 0 ? 
+            supabase.from('profiles').select('id, first_name, last_name, avatar_url, verified').in('id', ownerIds) : 
+            Promise.resolve({data: []}),
+          
+          // Fetch user's saved resources
+          user ? 
+            supabase.from('saved_resources').select('resource_id').eq('user_id', user.id) : 
+            Promise.resolve({data: []})
+        ]);
+
+        // Create lookup maps for efficient data access
+        const resourceTypeMap = createLookupMap(resourceTypesData.data || [], 'id');
+        const filiereMap = createLookupMap(filieresData.data || [], 'id');
+        const moduleMap = createLookupMap(modulesData.data || [], 'id');
+        const campusMap = createLookupMap(campusesData.data || [], 'id');
+        const semesterMap = createLookupMap(semestersData.data || [], 'id');
+        const academicYearMap = academicYearsData.data?.reduce((map: {[id: string]: AcademicYear}, year) => {
+          map[year.id] = { id: year.id, year_range: year.year_range };
+          return map;
+        }, {}) || {};
+        
+        const profileMap = profilesData.data?.reduce((map: {[id: string]: Profile}, profile) => {
+          map[profile.id] = { 
+            first_name: profile.first_name,
+            last_name: profile.last_name,
+            avatar_url: profile.avatar_url,
+            verified: profile.verified
+          };
+          return map;
+        }, {}) || {};
+
+        // Set saved resources
+        if (savedData.data) {
+          setSavedResources(savedData.data?.map(item => item.resource_id) || []);
         }
 
-        // Fetch all filieres in a single query
-        let filiereMap: {[id: string]: Filiere} = {};
-        if (filiereIds.length > 0) {
-          const { data: filieresData } = await supabase
-            .from('filieres')
-            .select('id, name')
-            .in('id', filiereIds);
-          
-          if (filieresData) {
-            filiereMap = filieresData.reduce((map: {[id: string]: Filiere}, filiere) => {
-              map[filiere.id] = { id: filiere.id, name: filiere.name };
-              return map;
-            }, {});
-          }
-        }
-
-        // Fetch all modules in a single query
-        let moduleMap: {[id: string]: Module} = {};
-        if (moduleIds.length > 0) {
-          const { data: modulesData } = await supabase
-            .from('modules')
-            .select('id, name')
-            .in('id', moduleIds);
-          
-          if (modulesData) {
-            moduleMap = modulesData.reduce((map: {[id: string]: Module}, module) => {
-              map[module.id] = { id: module.id, name: module.name };
-              return map;
-            }, {});
-          }
-        }
-
-        // Fetch all campuses in a single query
-        let campusMap: {[id: string]: Campus} = {};
-        if (campusIds.length > 0) {
-          const { data: campusesData } = await supabase
-            .from('campuses')
-            .select('id, name')
-            .in('id', campusIds);
-          
-          if (campusesData) {
-            campusMap = campusesData.reduce((map: {[id: string]: Campus}, campus) => {
-              map[campus.id] = { id: campus.id, name: campus.name };
-              return map;
-            }, {});
-          }
-        }
-
-        // Fetch all semesters in a single query
-        let semesterMap: {[id: string]: Semester} = {};
-        if (semesterIds.length > 0) {
-          const { data: semestersData } = await supabase
-            .from('semesters')
-            .select('id, name')
-            .in('id', semesterIds);
-          
-          if (semestersData) {
-            semesterMap = semestersData.reduce((map: {[id: string]: Semester}, semester) => {
-              map[semester.id] = { id: semester.id, name: semester.name };
-              return map;
-            }, {});
-          }
-        }
-
-        // Fetch all academic years in a single query
-        let academicYearMap: {[id: string]: AcademicYear} = {};
-        if (academicYearIds.length > 0) {
-          const { data: academicYearsData } = await supabase
-            .from('academic_years')
-            .select('id, year_range')
-            .in('id', academicYearIds);
-          
-          if (academicYearsData) {
-            academicYearMap = academicYearsData.reduce((map: {[id: string]: AcademicYear}, year) => {
-              map[year.id] = { id: year.id, year_range: year.year_range };
-              return map;
-            }, {});
-          }
-        }
-
-        // Fetch all profiles in a single query
-        let profileMap: {[id: string]: Profile} = {};
-        if (ownerIds.length > 0) {
-          const { data: profilesData } = await supabase
-            .from('profiles')
-            .select('id, first_name, last_name, avatar_url, verified')
-            .in('id', ownerIds);
-          
-          if (profilesData) {
-            profileMap = profilesData.reduce((map: {[id: string]: Profile}, profile) => {
-              map[profile.id] = { 
-                first_name: profile.first_name,
-                last_name: profile.last_name,
-                avatar_url: profile.avatar_url,
-                verified: profile.verified
-              };
-              return map;
-            }, {});
-          }
-        }
-
-        // Now map the resources with the related data without making individual queries
+        // Map the resources with the related data
         const enhancedResources: Resource[] = (data || []).map((resource) => {
           return {
             id: resource.id,
@@ -613,26 +527,10 @@ export default function FeedPage() {
           };
         });
         
-        // Fetch user's saved resources
-        if (user) {
-          try {
-            const { data: savedData, error: savedError } = await supabase
-              .from('saved_resources')
-              .select('resource_id')
-              .eq('user_id', user.id);
-              
-            if (savedError) {
-              console.warn('Error fetching saved resources:', savedError.message);
-            } else {
-              setSavedResources(savedData?.map(item => item.resource_id) || []);
-            }
-          } catch (err) {
-            console.warn('Error fetching saved resources:', err);
-            // Don't fail the whole operation if saved resources fail
-          }
-        }
-        
-        setResources(enhancedResources);
+        setAllResources(enhancedResources);
+        setResources(enhancedResources.slice(0, ITEMS_PER_PAGE));
+        setPage(1);
+        setHasMore(enhancedResources.length > ITEMS_PER_PAGE);
         
         // Cache the resources
         setResourcesCache({
@@ -650,85 +548,59 @@ export default function FeedPage() {
     fetchResources();
   }, [user]);
 
-  // Update filtered modules when filiere changes or search query
-  useEffect(() => {
-    if (selectedFiliere === "All") {
-      // Show all modules if no filiere is selected
-      setFilteredModules(modules);
+  // Helper function to create lookup maps
+  const createLookupMap = (items: any[], key: string) => {
+    return items.reduce((map: any, item: any) => {
+      map[item[key]] = item;
+      return map;
+    }, {});
+  };
+
+  // Load more resources when user scrolls
+  const loadMoreResources = useCallback(() => {
+    if (!hasMore || isLoading) return;
+    
+    const nextPage = page + 1;
+    const start = (nextPage - 1) * ITEMS_PER_PAGE;
+    const end = start + ITEMS_PER_PAGE;
+    
+    const nextResources = allResources.slice(start, end);
+    if (nextResources.length > 0) {
+      setResources(prevResources => [...prevResources, ...nextResources]);
+      setPage(nextPage);
+      setHasMore(end < allResources.length);
     } else {
-      // Get the selected filiere ID
-      const selectedFiliereObj = filieres.find(f => f.name === selectedFiliere);
-      if (selectedFiliereObj && modulesByFiliere[selectedFiliereObj.id]) {
-        // Filter modules that belong to this filiere
-        const moduleIds = modulesByFiliere[selectedFiliereObj.id];
-        const filteredModules = modules.filter(mod => moduleIds.includes(mod.id));
-        setFilteredModules(filteredModules);
-      } else {
-        setFilteredModules([]);
-      }
+      setHasMore(false);
     }
-    
-    // Reset selected module if it's not in the filtered list anymore
-    if (selectedModule !== "All" && filteredModules.length > 0 && 
-        !filteredModules.some(m => m.name === selectedModule)) {
-      setSelectedModule("All");
-    }
-    
-    // Reset search query when filiere changes
-    setModuleSearchQuery('');
-  }, [selectedFiliere, modules, filieres, modulesByFiliere]);
+  }, [allResources, hasMore, isLoading, page, ITEMS_PER_PAGE]);
 
   // Filter resources based on search query and filters
-  const filteredResources = resources.filter(resource => {
-    const matchesSearch = 
-      resource.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (resource.description && resource.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (resource.tags && resource.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase())));
-    
-    const matchesCategory = 
-      selectedCategory === "All" || 
-      (resource.resource_type && resource.resource_type.name === selectedCategory);
+  const filteredResources = useMemo(() => {
+    return resources.filter(resource => {
+      const matchesSearch = 
+        resource.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (resource.description && resource.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (resource.tags && resource.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase())));
       
-    const matchesFiliere =
-      selectedFiliere === "All" ||
-      (resource.filiere && resource.filiere.name === selectedFiliere);
-    
-    const matchesCampus =
-      selectedCampus === "All" ||
-      (resource.campus && resource.campus.name === selectedCampus);
-    
-    const matchesSemester =
-      selectedSemester === "All" ||
-      (resource.semester && resource.semester.name === selectedSemester);
-    
-    const matchesModule =
-      selectedModule === "All" ||
-      (resource.module && resource.module.name === selectedModule);
-    
-    // Date range filtering
-    let matchesDateRange = true;
-    if (dateRange.start || dateRange.end) {
-      const resourceDate = new Date(resource.created_at);
+      const matchesCategory = 
+        selectedCategory === "All" || 
+        (resource.resource_type && resource.resource_type.name === selectedCategory);
+        
+      const matchesFiliere =
+        selectedFiliere === "All" ||
+        (resource.filiere && resource.filiere.name === selectedFiliere);
       
-      if (dateRange.start) {
-        const startDate = new Date(dateRange.start);
-        if (resourceDate < startDate) {
-          matchesDateRange = false;
-        }
-      }
+      const matchesCampus =
+        selectedCampus === "All" ||
+        (resource.campus && resource.campus.name === selectedCampus);
       
-      if (dateRange.end) {
-        const endDate = new Date(dateRange.end);
-        endDate.setHours(23, 59, 59, 999); // Set to end of day
-        if (resourceDate > endDate) {
-          matchesDateRange = false;
-        }
-      }
-    }
-    
-    return matchesSearch && matchesCategory && matchesFiliere && 
-           matchesCampus && matchesSemester && matchesModule && matchesDateRange;
-  });
+      const matchesModule =
+        selectedModule === "All" ||
+        (resource.module && resource.module.name === selectedModule);
+        
+      return matchesSearch && matchesCategory && matchesFiliere && matchesCampus && matchesModule;
+    });
+  }, [resources, searchQuery, selectedCategory, selectedFiliere, selectedCampus, selectedModule]);
   
   // Sort resources
   const sortedResources = [...filteredResources].sort((a, b) => {
@@ -1780,6 +1652,42 @@ export default function FeedPage() {
           )}
         </AnimatePresence>
       </div>
+      
+      {/* Load more button */}
+      {hasMore && !isLoading && filteredResources.length > 0 && (
+        <div className="flex justify-center mt-6 mb-8">
+          <button
+            onClick={loadMoreResources}
+            className="px-6 py-2.5 bg-white text-green-600 border border-green-600 rounded-lg hover:bg-green-50 transition-colors duration-200 shadow-sm font-medium flex items-center gap-2"
+          >
+            Load More
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+        </div>
+      )}
+      
+      {/* Bottom observer for infinite scroll */}
+      {hasMore && !isLoading && (
+        <div 
+          ref={(el) => {
+            if (el) {
+              const observer = new IntersectionObserver(
+                (entries) => {
+                  if (entries[0].isIntersecting) {
+                    loadMoreResources();
+                  }
+                },
+                { threshold: 0.1 }
+              );
+              observer.observe(el);
+              return () => observer.disconnect();
+            }
+          }}
+          className="h-10"
+        />
+      )}
     </div>
   );
 } 

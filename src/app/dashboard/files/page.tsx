@@ -14,10 +14,35 @@ interface Resource {
   description: string;
   resource_url: string;
   created_at: string;
+  updated_at: string;
+  is_drive_link: boolean;
+  likes_count: number;
+  views_count: number;
+  is_approved: boolean;
   resource_type: {
     id: string;
     name: string;
   };
+  module: {
+    id: string;
+    name: string;
+  } | null;
+  filiere: {
+    id: string;
+    name: string;
+  } | null;
+  semester: {
+    id: string;
+    name: string;
+  } | null;
+  academic_year: {
+    id: string;
+    year_range: string;
+  } | null;
+  campus: {
+    id: string;
+    name: string;
+  } | null;
 }
 
 export default function FilesPage() {
@@ -30,6 +55,11 @@ export default function FilesPage() {
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [resourceTypeFilter, setResourceTypeFilter] = useState("All files");
+  const [filiereFilter, setFiliereFilter] = useState("All departments");
+  const [moduleFilter, setModuleFilter] = useState("All modules");
+  const [semesterFilter, setSemesterFilter] = useState("All semesters");
+  const [academicYearFilter, setAcademicYearFilter] = useState("All years");
+  const [campusFilter, setCampusFilter] = useState("All campuses");
   const [sortOption, setSortOption] = useState("Last modified");
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [deleteConfirmation, setDeleteConfirmation] = useState<string | null>(null);
@@ -39,7 +69,19 @@ export default function FilesPage() {
   const [editForm, setEditForm] = useState({
     title: '',
     description: '',
-    resource_url: ''
+    resource_url: '',
+    resource_type_id: '',
+    module_id: '',
+    filiere_id: '',
+    semester_id: '',
+    academic_year_id: '',
+    campus_id: ''
+  });
+  const [showFilters, setShowFilters] = useState(false);
+  const [resourceStats, setResourceStats] = useState({
+    totalCount: 0,
+    mostViewed: null as Resource | null,
+    mostLiked: null as Resource | null
   });
   const menuRef = useRef<HTMLDivElement>(null);
   const initialFetchRef = useRef(false);
@@ -73,17 +115,44 @@ export default function FilesPage() {
           .from('resources')
           .select(`
             *,
-            resource_type:resource_type_id(id, name)
+            resource_type:resource_type_id(id, name),
+            module:module_id(id, name),
+            filiere:filiere_id(id, name),
+            semester:semester_id(id, name),
+            academic_year:academic_year_id(id, year_range),
+            campus:campus_id(id, name)
           `)
           .eq('owner_id', user.id)
-          .order('created_at', { ascending: false });
+          .order('updated_at', { ascending: false });
           
         if (error) {
           console.error('Supabase query error:', error);
           throw error;
         }
         
-        setResources(data || []);
+        // Calculate resource statistics
+        const allResources = data || [];
+        setResources(allResources);
+        
+        // Find most viewed and most liked resources
+        let mostViewed = allResources.length > 0 ? allResources[0] : null;
+        let mostLiked = allResources.length > 0 ? allResources[0] : null;
+        
+        allResources.forEach(resource => {
+          if (resource.views_count > (mostViewed?.views_count || 0)) {
+            mostViewed = resource;
+          }
+          if (resource.likes_count > (mostLiked?.likes_count || 0)) {
+            mostLiked = resource;
+          }
+        });
+        
+        setResourceStats({
+          totalCount: allResources.length,
+          mostViewed,
+          mostLiked
+        });
+        
         initialFetchRef.current = true;
       } catch (err) {
         console.error('Error fetching resources:', err);
@@ -118,20 +187,22 @@ export default function FilesPage() {
     try {
       setIsDeleteLoading(true);
       
-      // Delete the resource
       const { error } = await supabase
         .from('resources')
         .delete()
         .eq('id', resourceId);
         
       if (error) {
-        console.error('Supabase delete error:', error);
+        console.error('Error deleting resource:', error);
         throw error;
       }
       
       // Update local state
       setResources(resources.filter(r => r.id !== resourceId));
       setDeleteConfirmation(null);
+      
+      // Show success message
+      alert('Resource deleted successfully');
     } catch (err) {
       console.error('Error deleting resource:', err);
       alert('Failed to delete resource. Please try again.');
@@ -159,7 +230,13 @@ export default function FilesPage() {
     setEditForm({
       title: resource.title,
       description: resource.description || '',
-      resource_url: resource.resource_url
+      resource_url: resource.resource_url,
+      resource_type_id: resource.resource_type?.name || '',
+      module_id: resource.module?.name || '',
+      filiere_id: resource.filiere?.name || '',
+      semester_id: resource.semester?.name || '',
+      academic_year_id: resource.academic_year?.year_range || '',
+      campus_id: resource.campus?.name || ''
     });
     setIsEditModalOpen(true);
     setActiveMenu(null);
@@ -177,9 +254,16 @@ export default function FilesPage() {
         .update({
           title: editForm.title,
           description: editForm.description,
-          resource_url: editForm.resource_url
+          resource_url: editForm.resource_url,
+          resource_type_id: editForm.resource_type_id || null,
+          module_id: editForm.module_id || null,
+          filiere_id: editForm.filiere_id || null,
+          semester_id: editForm.semester_id || null,
+          academic_year_id: editForm.academic_year_id || null,
+          campus_id: editForm.campus_id || null,
+          updated_at: new Date().toISOString()
         })
-        .eq('id', editResource.id);
+        .match({ id: editResource.id });
         
       if (error) {
         console.error('Supabase update error:', error);
@@ -193,7 +277,14 @@ export default function FilesPage() {
               ...r, 
               title: editForm.title, 
               description: editForm.description, 
-              resource_url: editForm.resource_url 
+              resource_url: editForm.resource_url,
+              resource_type: editForm.resource_type_id ? { id: editForm.resource_type_id, name: editForm.resource_type_id } : r.resource_type,
+              module: editForm.module_id ? { id: editForm.module_id, name: editForm.module_id } : r.module,
+              filiere: editForm.filiere_id ? { id: editForm.filiere_id, name: editForm.filiere_id } : r.filiere,
+              semester: editForm.semester_id ? { id: editForm.semester_id, name: editForm.semester_id } : r.semester,
+              academic_year: editForm.academic_year_id ? { id: editForm.academic_year_id, year_range: editForm.academic_year_id } : r.academic_year,
+              campus: editForm.campus_id ? { id: editForm.campus_id, name: editForm.campus_id } : r.campus,
+              updated_at: new Date().toISOString()
             } 
           : r
       ));
@@ -206,8 +297,13 @@ export default function FilesPage() {
     }
   };
 
-  // Get unique resource types for filter dropdown
+  // Get unique options for filter dropdowns
   const resourceTypes = ['All files', ...new Set(resources.map(r => r.resource_type?.name || 'Others').filter(Boolean))];
+  const filieres = ['All departments', ...new Set(resources.map(r => r.filiere?.name).filter(Boolean) as string[])];
+  const modules = ['All modules', ...new Set(resources.map(r => r.module?.name).filter(Boolean) as string[])];
+  const semesters = ['All semesters', ...new Set(resources.map(r => r.semester?.name).filter(Boolean) as string[])];
+  const academicYears = ['All years', ...new Set(resources.map(r => r.academic_year?.year_range).filter(Boolean) as string[])];
+  const campuses = ['All campuses', ...new Set(resources.map(r => r.campus?.name).filter(Boolean) as string[])];
 
   // Filter and sort resources
   const filteredResources = resources
@@ -221,7 +317,28 @@ export default function FilesPage() {
       const matchesType = resourceTypeFilter === 'All files' || 
         resource.resource_type?.name === resourceTypeFilter;
       
-      return matchesSearch && matchesType;
+      // Filter by filiere (department)
+      const matchesFiliere = filiereFilter === 'All departments' ||
+        resource.filiere?.name === filiereFilter;
+        
+      // Filter by module
+      const matchesModule = moduleFilter === 'All modules' ||
+        resource.module?.name === moduleFilter;
+        
+      // Filter by semester
+      const matchesSemester = semesterFilter === 'All semesters' ||
+        resource.semester?.name === semesterFilter;
+        
+      // Filter by academic year
+      const matchesYear = academicYearFilter === 'All years' ||
+        resource.academic_year?.year_range === academicYearFilter;
+        
+      // Filter by campus
+      const matchesCampus = campusFilter === 'All campuses' ||
+        resource.campus?.name === campusFilter;
+      
+      return matchesSearch && matchesType && matchesFiliere && 
+             matchesModule && matchesSemester && matchesYear && matchesCampus;
     })
     .sort((a, b) => {
       // Sort based on selected option
@@ -230,9 +347,14 @@ export default function FilesPage() {
           return a.title.localeCompare(b.title);
         case 'Name (Z-A)':
           return b.title.localeCompare(a.title);
+        case 'Most viewed':
+          return (b.views_count || 0) - (a.views_count || 0);
+        case 'Most liked':
+          return (b.likes_count || 0) - (a.likes_count || 0);
         case 'Last modified':
         default:
-          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+          return new Date(b.updated_at || b.created_at).getTime() - 
+                 new Date(a.updated_at || a.created_at).getTime();
       }
     });
 
@@ -340,43 +462,213 @@ export default function FilesPage() {
           </div>
         </div>
 
+        {/* Resource Statistics */}
+        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+          <h2 className="text-lg font-medium text-gray-900 mb-4">Resource Statistics</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="bg-gradient-to-br from-green-50 to-green-100 p-4 rounded-lg border border-green-200">
+              <div className="flex items-center">
+                <div className="p-3 rounded-full bg-green-100">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </div>
+                <div className="ml-4">
+                  <h3 className="text-gray-500 text-sm">Total Resources</h3>
+                  <p className="text-2xl font-semibold text-gray-900">{resourceStats.totalCount}</p>
+                </div>
+              </div>
+            </div>
+            
+            {resourceStats.mostViewed && (
+              <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-4 rounded-lg border border-blue-200">
+                <div className="flex items-center">
+                  <div className="p-3 rounded-full bg-blue-100">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                  </div>
+                  <div className="ml-4">
+                    <h3 className="text-gray-500 text-sm">Most Viewed</h3>
+                    <p className="text-md font-semibold text-gray-900 truncate max-w-[180px]">{resourceStats.mostViewed.title}</p>
+                    <p className="text-sm text-gray-500">{resourceStats.mostViewed.views_count} views</p>
+                  </div>
+                </div>
+              </div>
+            )}
+            
+            {resourceStats.mostLiked && (
+              <div className="bg-gradient-to-br from-red-50 to-red-100 p-4 rounded-lg border border-red-200">
+                <div className="flex items-center">
+                  <div className="p-3 rounded-full bg-red-100">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                  </div>
+                  <div className="ml-4">
+                    <h3 className="text-gray-500 text-sm">Most Liked</h3>
+                    <p className="text-md font-semibold text-gray-900 truncate max-w-[180px]">{resourceStats.mostLiked.title}</p>
+                    <p className="text-sm text-gray-500">{resourceStats.mostLiked.likes_count} likes</p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
         {/* Search and Filter */}
         <div className="bg-white rounded-xl shadow-sm p-4 border border-gray-100">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="relative flex-grow">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <svg className="h-5 w-5 text-gray-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
-                </svg>
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+              <div className="relative flex-grow">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <svg className="h-5 w-5 text-gray-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <input
+                  type="text"
+                  className="focus:ring-green-500 focus:border-green-500 block w-full pl-10 pr-12 py-2 sm:text-sm border-gray-300 rounded-md"
+                  placeholder="Search files..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
               </div>
-              <input
-                type="text"
-                className="focus:ring-green-500 focus:border-green-500 block w-full pl-10 pr-12 py-2 sm:text-sm border-gray-300 rounded-md"
-                placeholder="Search files..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
+              <div className="flex space-x-3">
+                <select 
+                  className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm rounded-md"
+                  value={resourceTypeFilter}
+                  onChange={(e) => setResourceTypeFilter(e.target.value)}
+                >
+                  {resourceTypes.map(type => (
+                    <option key={type} value={type}>{type}</option>
+                  ))}
+                </select>
+                <select 
+                  className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm rounded-md"
+                  value={sortOption}
+                  onChange={(e) => setSortOption(e.target.value)}
+                >
+                  <option value="Last modified">Last modified</option>
+                  <option value="Name (A-Z)">Name (A-Z)</option>
+                  <option value="Name (Z-A)">Name (Z-A)</option>
+                  <option value="Most viewed">Most viewed</option>
+                  <option value="Most liked">Most liked</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={() => setShowFilters(!showFilters)}
+                  className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                >
+                  {showFilters ? (
+                    <>
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                        <path fillRule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z" clipRule="evenodd" />
+                      </svg>
+                      Hide Filters
+                    </>
+                  ) : (
+                    <>
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                        <path fillRule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z" clipRule="evenodd" />
+                      </svg>
+                      Advanced Filters
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
-            <div className="flex space-x-3">
-              <select 
-                className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm rounded-md"
-                value={resourceTypeFilter}
-                onChange={(e) => setResourceTypeFilter(e.target.value)}
-              >
-                {resourceTypes.map(type => (
-                  <option key={type} value={type}>{type}</option>
-                ))}
-              </select>
-              <select 
-                className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm rounded-md"
-                value={sortOption}
-                onChange={(e) => setSortOption(e.target.value)}
-              >
-                <option value="Last modified">Last modified</option>
-                <option value="Name (A-Z)">Name (A-Z)</option>
-                <option value="Name (Z-A)">Name (Z-A)</option>
-              </select>
-            </div>
+            
+            {/* Advanced Filters */}
+            {showFilters && (
+              <div className="pt-3 border-t border-gray-200 mt-2">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <label htmlFor="filiereFilter" className="block text-sm font-medium text-gray-700 mb-1">Department</label>
+                    <select
+                      id="filiereFilter"
+                      className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm rounded-md"
+                      value={filiereFilter}
+                      onChange={(e) => setFiliereFilter(e.target.value)}
+                    >
+                      {filieres.map(filiere => (
+                        <option key={filiere} value={filiere}>{filiere}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="moduleFilter" className="block text-sm font-medium text-gray-700 mb-1">Module</label>
+                    <select
+                      id="moduleFilter"
+                      className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm rounded-md"
+                      value={moduleFilter}
+                      onChange={(e) => setModuleFilter(e.target.value)}
+                    >
+                      {modules.map(module => (
+                        <option key={module} value={module}>{module}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="semesterFilter" className="block text-sm font-medium text-gray-700 mb-1">Semester</label>
+                    <select
+                      id="semesterFilter"
+                      className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm rounded-md"
+                      value={semesterFilter}
+                      onChange={(e) => setSemesterFilter(e.target.value)}
+                    >
+                      {semesters.map(semester => (
+                        <option key={semester} value={semester}>{semester}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="academicYearFilter" className="block text-sm font-medium text-gray-700 mb-1">Academic Year</label>
+                    <select
+                      id="academicYearFilter"
+                      className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm rounded-md"
+                      value={academicYearFilter}
+                      onChange={(e) => setAcademicYearFilter(e.target.value)}
+                    >
+                      {academicYears.map(year => (
+                        <option key={year} value={year}>{year}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="campusFilter" className="block text-sm font-medium text-gray-700 mb-1">Campus</label>
+                    <select
+                      id="campusFilter"
+                      className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm rounded-md"
+                      value={campusFilter}
+                      onChange={(e) => setCampusFilter(e.target.value)}
+                    >
+                      {campuses.map(campus => (
+                        <option key={campus} value={campus}>{campus}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="flex items-end">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setResourceTypeFilter("All files");
+                        setFiliereFilter("All departments");
+                        setModuleFilter("All modules");
+                        setSemesterFilter("All semesters");
+                        setAcademicYearFilter("All years");
+                        setCampusFilter("All campuses");
+                        setSearchTerm("");
+                      }}
+                      className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                    >
+                      Clear Filters
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
@@ -432,7 +724,7 @@ export default function FilesPage() {
                           
                           {/* Dropdown menu */}
                           {activeMenu === resource.id && (
-                            <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-10 ring-1 ring-black ring-opacity-5 divide-y divide-gray-100">
+                            <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-50 ring-1 ring-black ring-opacity-5 divide-y divide-gray-100">
                               <div className="py-1">
                                 <button
                                   onClick={() => openEditModal(resource)}
@@ -450,7 +742,7 @@ export default function FilesPage() {
                               <div className="py-1">
                                 <button
                                   onClick={() => confirmDelete(resource.id)}
-                                  className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100"
+                                  className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-100"
                                 >
                                   Delete
                                 </button>
@@ -463,7 +755,66 @@ export default function FilesPage() {
                         {resource.description && (
                           <p className="text-xs text-gray-600 mb-3 line-clamp-2">{resource.description}</p>
                         )}
-                        <p className="text-xs text-gray-500">Added on {formatDate(resource.created_at)}</p>
+                        
+                        {/* Resource metadata */}
+                        <div className="grid grid-cols-2 gap-2 mb-3">
+                          {resource.module && (
+                            <div className="flex items-center text-xs text-gray-500">
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 4v12l-4-2-4 2V4M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                              </svg>
+                              {resource.module.name}
+                            </div>
+                          )}
+                          
+                          {resource.filiere && (
+                            <div className="flex items-center text-xs text-gray-500">
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                              </svg>
+                              {resource.filiere.name}
+                            </div>
+                          )}
+                          
+                          {resource.semester && (
+                            <div className="flex items-center text-xs text-gray-500">
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                              </svg>
+                              {resource.semester.name}
+                            </div>
+                          )}
+                          
+                          {resource.academic_year && (
+                            <div className="flex items-center text-xs text-gray-500">
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                              </svg>
+                              {resource.academic_year.year_range}
+                            </div>
+                          )}
+                        </div>
+                        
+                        {/* Stats and upload date */}
+                        <div className="flex justify-between items-center mb-4">
+                          <p className="text-xs text-gray-500">Added on {formatDate(resource.created_at)}</p>
+                          <div className="flex items-center space-x-2">
+                            <span className="flex items-center text-xs text-gray-500">
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                              </svg>
+                              {resource.views_count || 0}
+                            </span>
+                            <span className="flex items-center text-xs text-gray-500">
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                              </svg>
+                              {resource.likes_count || 0}
+                            </span>
+                          </div>
+                        </div>
+                        
                         <div className="mt-4 flex justify-between">
                           <a
                             href={resource.resource_url}
@@ -476,10 +827,14 @@ export default function FilesPage() {
                             </svg>
                             Open
                           </a>
-                          <button className="text-gray-500 hover:text-gray-700 text-sm">
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <button 
+                            onClick={() => copyLink(resource.resource_url)}
+                            className="text-gray-500 hover:text-gray-700 text-sm flex items-center"
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
                             </svg>
+                            Share
                           </button>
                         </div>
                       </div>
@@ -494,7 +849,44 @@ export default function FilesPage() {
                           <h3 className="text-sm font-medium text-gray-900">{resource.title}</h3>
                           <p className="text-xs text-gray-500">{formatDate(resource.created_at)}</p>
                         </div>
-                        <p className="text-xs text-gray-500">{resource.resource_type?.name || 'File'}</p>
+                        <div className="flex items-center mt-1 space-x-3">
+                          <p className="text-xs text-gray-500">{resource.resource_type?.name || 'File'}</p>
+                          
+                          {resource.module && (
+                            <span className="flex items-center text-xs text-gray-500">
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 4v12l-4-2-4 2V4M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                              </svg>
+                              {resource.module.name}
+                            </span>
+                          )}
+                          
+                          {resource.semester && (
+                            <span className="flex items-center text-xs text-gray-500">
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                              </svg>
+                              {resource.semester.name}
+                            </span>
+                          )}
+                          
+                          <div className="flex items-center space-x-2">
+                            <span className="flex items-center text-xs text-gray-500">
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                              </svg>
+                              {resource.views_count || 0}
+                            </span>
+                            <span className="flex items-center text-xs text-gray-500">
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                              </svg>
+                              {resource.likes_count || 0}
+                            </span>
+                          </div>
+                        </div>
+                        
                         {resource.description && (
                           <p className="text-xs text-gray-600 mt-1 line-clamp-1">{resource.description}</p>
                         )}
@@ -523,7 +915,7 @@ export default function FilesPage() {
                           
                           {/* Dropdown menu */}
                           {activeMenu === resource.id && (
-                            <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-10 ring-1 ring-black ring-opacity-5 divide-y divide-gray-100">
+                            <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-50 ring-1 ring-black ring-opacity-5 divide-y divide-gray-100">
                               <div className="py-1">
                                 <button
                                   onClick={() => openEditModal(resource)}
@@ -541,7 +933,7 @@ export default function FilesPage() {
                               <div className="py-1">
                                 <button
                                   onClick={() => confirmDelete(resource.id)}
-                                  className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100"
+                                  className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-100"
                                 >
                                   Delete
                                 </button>
@@ -584,12 +976,22 @@ export default function FilesPage() {
       {deleteConfirmation && (
         <div className="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg max-w-md w-full p-6">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">Delete Resource</h3>
-            <p className="text-gray-600 mb-4">
-              Are you sure you want to delete this resource? This action cannot be undone.
-            </p>
-            <div className="flex justify-end space-x-3">
+            <div className="flex items-start">
+              <div className="flex-shrink-0">
+                <svg className="h-6 w-6 text-red-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </div>
+              <div className="ml-3">
+                <h3 className="text-lg font-medium text-gray-900">Delete Resource</h3>
+                <p className="mt-2 text-sm text-gray-500">
+                  Are you sure you want to delete this resource? This action cannot be undone.
+                </p>
+              </div>
+            </div>
+            <div className="mt-6 flex justify-end space-x-3">
               <button
+                type="button"
                 onClick={() => setDeleteConfirmation(null)}
                 className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
                 disabled={isDeleteLoading}
@@ -597,11 +999,22 @@ export default function FilesPage() {
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={() => handleDelete(deleteConfirmation)}
-                className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                className="inline-flex justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
                 disabled={isDeleteLoading}
               >
-                {isDeleteLoading ? 'Deleting...' : 'Delete'}
+                {isDeleteLoading ? (
+                  <>
+                    <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Deleting...
+                  </>
+                ) : (
+                  'Yes, delete'
+                )}
               </button>
             </div>
           </div>
@@ -611,12 +1024,23 @@ export default function FilesPage() {
       {/* Edit modal */}
       {isEditModalOpen && editResource && (
         <div className="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg max-w-lg w-full p-6">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">Edit Resource</h3>
-            <form onSubmit={handleEditSubmit}>
-              <div className="space-y-4">
+          <div className="bg-white rounded-lg max-w-4xl w-full p-6">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-lg font-medium text-gray-900">Edit Resource</h3>
+              <button
+                onClick={() => setIsEditModalOpen(false)}
+                className="text-gray-400 hover:text-gray-500"
+              >
+                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            
+            <form onSubmit={handleEditSubmit} className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label htmlFor="title" className="block text-sm font-medium text-gray-700">Title</label>
+                  <label htmlFor="title" className="block text-sm font-medium text-gray-700">Title *</label>
                   <input
                     type="text"
                     id="title"
@@ -626,18 +1050,9 @@ export default function FilesPage() {
                     className="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
                   />
                 </div>
+                
                 <div>
-                  <label htmlFor="description" className="block text-sm font-medium text-gray-700">Description</label>
-                  <textarea
-                    id="description"
-                    value={editForm.description}
-                    onChange={(e) => setEditForm({...editForm, description: e.target.value})}
-                    rows={3}
-                    className="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="resource_url" className="block text-sm font-medium text-gray-700">Resource URL</label>
+                  <label htmlFor="resource_url" className="block text-sm font-medium text-gray-700">Resource URL *</label>
                   <input
                     type="url"
                     id="resource_url"
@@ -647,8 +1062,140 @@ export default function FilesPage() {
                     className="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
                   />
                 </div>
+                
+                <div className="col-span-2">
+                  <label htmlFor="description" className="block text-sm font-medium text-gray-700">Description</label>
+                  <textarea
+                    id="description"
+                    value={editForm.description}
+                    onChange={(e) => setEditForm({...editForm, description: e.target.value})}
+                    rows={3}
+                    className="mt-1 focus:ring-green-500 focus:border-green-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
+                  />
+                </div>
+                
+                <div>
+                  <label htmlFor="resource_type" className="block text-sm font-medium text-gray-700">Resource Type</label>
+                  <select
+                    id="resource_type"
+                    value={editForm.resource_type_id}
+                    onChange={(e) => setEditForm({...editForm, resource_type_id: e.target.value})}
+                    className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm"
+                  >
+                    <option value="">Select type</option>
+                    {resourceTypes.map(type => (
+                      <option key={type} value={type === 'All files' ? '' : type}>
+                        {type === 'All files' ? 'Select type' : type}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                
+                <div>
+                  <label htmlFor="module" className="block text-sm font-medium text-gray-700">Module</label>
+                  <select
+                    id="module"
+                    value={editForm.module_id}
+                    onChange={(e) => setEditForm({...editForm, module_id: e.target.value})}
+                    className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm"
+                  >
+                    <option value="">Select module</option>
+                    {modules.map(module => (
+                      <option key={module} value={module === 'All modules' ? '' : module}>
+                        {module === 'All modules' ? 'Select module' : module}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                
+                <div>
+                  <label htmlFor="filiere" className="block text-sm font-medium text-gray-700">Department</label>
+                  <select
+                    id="filiere"
+                    value={editForm.filiere_id}
+                    onChange={(e) => setEditForm({...editForm, filiere_id: e.target.value})}
+                    className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm"
+                  >
+                    <option value="">Select department</option>
+                    {filieres.map(filiere => (
+                      <option key={filiere} value={filiere === 'All departments' ? '' : filiere}>
+                        {filiere === 'All departments' ? 'Select department' : filiere}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                
+                <div>
+                  <label htmlFor="semester" className="block text-sm font-medium text-gray-700">Semester</label>
+                  <select
+                    id="semester"
+                    value={editForm.semester_id}
+                    onChange={(e) => setEditForm({...editForm, semester_id: e.target.value})}
+                    className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm"
+                  >
+                    <option value="">Select semester</option>
+                    {semesters.map(semester => (
+                      <option key={semester} value={semester === 'All semesters' ? '' : semester}>
+                        {semester === 'All semesters' ? 'Select semester' : semester}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                
+                <div>
+                  <label htmlFor="academic_year" className="block text-sm font-medium text-gray-700">Academic Year</label>
+                  <select
+                    id="academic_year"
+                    value={editForm.academic_year_id}
+                    onChange={(e) => setEditForm({...editForm, academic_year_id: e.target.value})}
+                    className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm"
+                  >
+                    <option value="">Select year</option>
+                    {academicYears.map(year => (
+                      <option key={year} value={year === 'All years' ? '' : year}>
+                        {year === 'All years' ? 'Select year' : year}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                
+                <div>
+                  <label htmlFor="campus" className="block text-sm font-medium text-gray-700">Campus</label>
+                  <select
+                    id="campus"
+                    value={editForm.campus_id}
+                    onChange={(e) => setEditForm({...editForm, campus_id: e.target.value})}
+                    className="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm"
+                  >
+                    <option value="">Select campus</option>
+                    {campuses.map(campus => (
+                      <option key={campus} value={campus === 'All campuses' ? '' : campus}>
+                        {campus === 'All campuses' ? 'Select campus' : campus}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
-              <div className="mt-5 flex justify-end space-x-3">
+
+              <div className="bg-gray-50 p-4 rounded-md">
+                <h4 className="text-sm font-medium text-gray-700 mb-2">Resource Statistics</h4>
+                <div className="grid grid-cols-3 gap-4">
+                  <div>
+                    <p className="text-xs text-gray-500">Views</p>
+                    <p className="text-lg font-semibold text-gray-900">{editResource.views_count || 0}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500">Likes</p>
+                    <p className="text-lg font-semibold text-gray-900">{editResource.likes_count || 0}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500">Created</p>
+                    <p className="text-sm text-gray-900">{formatDate(editResource.created_at)}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-end space-x-3">
                 <button
                   type="button"
                   onClick={() => setIsEditModalOpen(false)}
