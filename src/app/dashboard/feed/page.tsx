@@ -1310,62 +1310,79 @@ export default function FeedPage() {
         </div>
 
         {/* Feed filter tabs */}
-        <div className="mt-4 mb-4">
-          <div className="border-b border-gray-200">
-            <nav className="-mb-px flex space-x-8">
+        <div className="mt-4 mb-4 overflow-x-auto">
+          <div className="border-b border-gray-200 min-w-max">
+            <nav className="-mb-px flex sm:space-x-8 space-x-4">
               <button
-                className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                className={`whitespace-nowrap py-4 px-1 sm:px-3 border-b-2 font-medium text-xs sm:text-sm ${
                   feedFilter === 'all'
                     ? 'border-green-500 text-green-600'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 }`}
                 onClick={() => setFeedFilter('all')}
               >
-                All Resources
+                <span className="flex items-center">
+                  <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                  </svg>
+                  <span>All Resources</span>
+                </span>
               </button>
               <button
-                className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                className={`whitespace-nowrap py-4 px-1 sm:px-3 border-b-2 font-medium text-xs sm:text-sm ${
                   feedFilter === 'following'
                     ? 'border-green-500 text-green-600'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 }`}
                 onClick={() => setFeedFilter('following')}
               >
-                Following
-                {followedUsers.length > 0 && (
-                  <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-green-100 text-green-800">
-                    {followedUsers.length}
-                  </span>
-                )}
+                <span className="flex items-center">
+                  <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                  </svg>
+                  <span>Following</span>
+                  {followedUsers.length > 0 && (
+                    <span className="ml-1 sm:ml-2 px-1.5 sm:px-2 py-0.5 text-xs rounded-full bg-green-100 text-green-800">
+                      {followedUsers.length}
+                    </span>
+                  )}
+                </span>
               </button>
               <button
-                className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                className={`whitespace-nowrap py-4 px-1 sm:px-3 border-b-2 font-medium text-xs sm:text-sm ${
                   feedFilter === 'bookmarked'
                     ? 'border-green-500 text-green-600'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 }`}
                 onClick={() => setFeedFilter('bookmarked')}
               >
-                Bookmarked
-                {savedResources.length > 0 && (
-                  <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-green-100 text-green-800">
-                    {savedResources.length}
-                  </span>
-                )}
+                <span className="flex items-center">
+                  <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                  </svg>
+                  <span>Bookmarked</span>
+                  {savedResources.length > 0 && (
+                    <span className="ml-1 sm:ml-2 px-1.5 sm:px-2 py-0.5 text-xs rounded-full bg-green-100 text-green-800">
+                      {savedResources.length}
+                    </span>
+                  )}
+                </span>
               </button>
               <button
-                className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                className={`whitespace-nowrap py-4 px-1 sm:px-3 border-b-2 font-medium text-xs sm:text-sm ${
                   feedFilter === 'most-viewed'
                     ? 'border-green-500 text-green-600'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 }`}
                 onClick={() => setFeedFilter('most-viewed')}
               >
-                Most Viewed
-                <svg className="inline-block ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                </svg>
+                <span className="flex items-center">
+                  <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  <span>Most Viewed</span>
+                </span>
               </button>
             </nav>
           </div>
