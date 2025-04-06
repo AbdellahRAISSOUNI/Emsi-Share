@@ -95,7 +95,7 @@ export default function ResetPassword() {
     <div className="flex flex-col min-h-screen overflow-x-hidden">
       {/* Custom Auth Header */}
       <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100 shadow-sm">
-        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
+        <div className="container mx-auto px-4 py-3 sm:py-4 flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-0">
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -104,7 +104,7 @@ export default function ResetPassword() {
           >
             {/* Logo Icon */}
             <motion.div 
-              className="relative mr-3 w-10 h-10 flex items-center justify-center"
+              className="relative mr-2 sm:mr-3 w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center"
               whileHover={{ scale: 1.05 }}
               transition={{ type: "spring", stiffness: 400, damping: 10 }}
             >
@@ -117,14 +117,14 @@ export default function ResetPassword() {
             </motion.div>
             
             {/* Brand Name */}
-            <h1 className="text-3xl font-black tracking-tight text-transparent bg-clip-text"
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-transparent bg-clip-text"
                style={{ backgroundImage: `linear-gradient(to right, ${customGreen}, #06802e)` }}>
               EMSI-Share
             </h1>
             
             {/* Decorative Element */}
-            <div className="ml-3 h-6 w-[1px] bg-gradient-to-b from-transparent via-green-300 to-transparent opacity-50"></div>
-            <span className="ml-3 text-sm font-medium text-gray-500">Set New Password</span>
+            <div className="ml-2 sm:ml-3 h-6 w-[1px] bg-gradient-to-b from-transparent via-green-300 to-transparent opacity-50"></div>
+            <span className="ml-2 sm:ml-3 text-xs sm:text-sm font-medium text-gray-500">Set New Password</span>
           </motion.div>
           
           {/* Back to login button */}
@@ -135,9 +135,9 @@ export default function ResetPassword() {
           >
             <Link 
               href="/auth/login" 
-              className="inline-flex items-center px-4 py-2 rounded-lg text-white bg-gradient-to-r from-green-600 to-green-500 hover:from-green-500 hover:to-green-400 shadow-sm hover:shadow-md transition-all duration-300"
+              className="inline-flex items-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-white bg-gradient-to-r from-green-600 to-green-500 hover:from-green-500 hover:to-green-400 shadow-sm hover:shadow-md transition-all duration-300 text-sm sm:text-base"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5 mr-1 sm:mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
               </svg>
               Back to Login
@@ -149,17 +149,17 @@ export default function ResetPassword() {
         <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-green-500 to-transparent"></div>
       </header>
 
-      <div className="relative min-h-[80vh] flex items-center justify-center py-16 px-4 mt-16 w-full max-w-full mx-auto">
+      <div className="relative min-h-[85vh] flex items-center justify-center py-8 sm:py-16 px-4 mt-16 sm:mt-20 w-full max-w-full mx-auto">
         {/* Background elements */}
         <div className="absolute inset-0 bg-gradient-to-br from-green-50/90 via-white/80 to-green-50/90 -z-10" />
         
         {/* Decorative elements */}
         <div 
-          className="absolute -top-20 -right-20 w-96 h-96 rounded-full opacity-50 blur-[100px] -z-10 animate-pulse-slow"
+          className="absolute -top-20 -right-20 w-64 sm:w-96 h-64 sm:h-96 rounded-full opacity-50 blur-[80px] sm:blur-[100px] -z-10 animate-pulse-slow"
           style={{ background: `radial-gradient(circle, ${customGreen}60 0%, ${customGreen}30 60%, transparent 100%)` }}
         ></div>
         <div 
-          className="absolute -bottom-20 -left-20 w-96 h-96 rounded-full opacity-45 blur-[100px] -z-10 animate-pulse-slow-reverse"
+          className="absolute -bottom-20 -left-20 w-64 sm:w-96 h-64 sm:h-96 rounded-full opacity-45 blur-[80px] sm:blur-[100px] -z-10 animate-pulse-slow-reverse"
           style={{ background: `radial-gradient(circle, ${customGreen}50 0%, ${customGreen}25 70%, transparent 100%)` }}
         ></div>
         
@@ -169,31 +169,31 @@ export default function ResetPassword() {
           animate="visible"
           variants={containerVariants}
         >
-          <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-xl overflow-hidden border border-green-100/50 relative">
+          <div className="bg-white/90 backdrop-blur-sm rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden border border-green-100/50 relative">
             {/* Decorative corner accent */}
             <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-bl from-green-100/70 to-transparent rounded-bl-full -z-1"></div>
             <div className="absolute bottom-0 left-0 w-40 h-40 bg-gradient-to-tr from-green-100/50 to-transparent rounded-tr-full -z-1"></div>
             
-            <motion.div className="p-8 text-center relative bg-gradient-to-b from-green-50/80 to-transparent" variants={itemVariants}>
+            <motion.div className="p-6 sm:p-8 text-center relative bg-gradient-to-b from-green-50/80 to-transparent" variants={itemVariants}>
               <div className="absolute top-0 right-0 w-24 h-24 bg-green-50 rounded-full opacity-30 blur-xl -z-1"></div>
               
-              <div className="mx-auto bg-gradient-to-br from-green-500/30 to-green-600/20 rounded-2xl w-24 h-24 flex items-center justify-center mb-6 relative overflow-hidden shadow-lg shadow-green-200/50 border border-green-200/60 group-hover:scale-105 transition-transform duration-300">
+              <div className="mx-auto bg-gradient-to-br from-green-500/30 to-green-600/20 rounded-2xl w-16 h-16 sm:w-24 sm:h-24 flex items-center justify-center mb-4 sm:mb-6 relative overflow-hidden shadow-lg shadow-green-200/50 border border-green-200/60 group-hover:scale-105 transition-transform duration-300">
                 <div className="absolute inset-0 bg-gradient-to-br opacity-20"
                     style={{ background: `linear-gradient(135deg, transparent, ${customGreen}50)` }}></div>
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 text-green-600 group-hover:text-green-500 transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 sm:h-12 sm:w-12 text-green-600 group-hover:text-green-500 transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
                 </svg>
               </div>
               
-              <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-green-700 to-green-500 mb-2">
+              <h2 className="text-2xl sm:text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-green-700 to-green-500 mb-2">
                 Set New Password
               </h2>
-              <p className="text-gray-500 mt-2 text-center text-sm">Please enter your new password below</p>
+              <p className="text-gray-500 mt-2 text-center text-xs sm:text-sm">Please enter your new password below</p>
             </motion.div>
 
-            <motion.div className="px-8 pb-8" variants={itemVariants}>
+            <motion.div className="px-6 sm:px-8 pb-6 sm:pb-8" variants={itemVariants}>
               {error && (
-                <motion.div variants={itemVariants} className="mb-6 p-4 bg-red-50 rounded-xl border border-red-100">
+                <motion.div variants={itemVariants} className="mb-4 sm:mb-6 p-3 sm:p-4 bg-red-50 rounded-xl border border-red-100">
                   <div className="flex">
                     <div className="flex-shrink-0">
                       <svg className="h-5 w-5 text-red-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
@@ -201,14 +201,14 @@ export default function ResetPassword() {
                       </svg>
                     </div>
                     <div className="ml-3">
-                      <p className="text-sm text-red-600">{error}</p>
+                      <p className="text-xs sm:text-sm text-red-600">{error}</p>
                     </div>
                   </div>
                 </motion.div>
               )}
 
               {success ? (
-                <motion.div variants={itemVariants} className="mb-6 p-4 bg-green-50 rounded-xl border border-green-100">
+                <motion.div variants={itemVariants} className="mb-4 sm:mb-6 p-3 sm:p-4 bg-green-50 rounded-xl border border-green-100">
                   <div className="flex">
                     <div className="flex-shrink-0">
                       <svg className="h-5 w-5 text-green-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
@@ -216,19 +216,19 @@ export default function ResetPassword() {
                       </svg>
                     </div>
                     <div className="ml-3">
-                      <p className="text-sm text-green-600">
+                      <p className="text-xs sm:text-sm text-green-600">
                         Password updated successfully! Redirecting to login...
                       </p>
                     </div>
                   </div>
                 </motion.div>
               ) : (
-                <motion.form className="space-y-6" onSubmit={handleSubmit} variants={itemVariants}>
+                <motion.form className="space-y-4 sm:space-y-6" onSubmit={handleSubmit} variants={itemVariants}>
                   <div>
-                    <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">New password</label>
+                    <label htmlFor="password" className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">New password</label>
                     <div className="relative group">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400 group-hover:text-green-500 transition-colors duration-300" viewBox="0 0 20 20" fill="currentColor">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 group-hover:text-green-500 transition-colors duration-300" viewBox="0 0 20 20" fill="currentColor">
                           <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
                         </svg>
                       </div>
@@ -238,7 +238,7 @@ export default function ResetPassword() {
                         type="password"
                         autoComplete="new-password"
                         required
-                        className="appearance-none block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-xl placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 focus:z-10 sm:text-sm transition-colors duration-200"
+                        className="appearance-none block w-full pl-10 pr-3 py-2 sm:py-3 border border-gray-300 rounded-xl placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 focus:z-10 text-xs sm:text-sm transition-colors duration-200"
                         placeholder="New password (min. 8 characters)"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
@@ -249,11 +249,11 @@ export default function ResetPassword() {
                   </div>
 
                   <div>
-                    <label htmlFor="confirm-password" className="block text-sm font-medium text-gray-700 mb-1">Confirm new password</label>
+                    <label htmlFor="confirm-password" className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Confirm new password</label>
                     <div className="relative group">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400 group-hover:text-green-500 transition-colors duration-300" viewBox="0 0 20 20" fill="currentColor">
-                          <path fillRule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 group-hover:text-green-500 transition-colors duration-300" viewBox="0 0 20 20" fill="currentColor">
+                          <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
                         </svg>
                       </div>
                       <input
@@ -262,13 +262,11 @@ export default function ResetPassword() {
                         type="password"
                         autoComplete="new-password"
                         required
-                        className="appearance-none block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-xl placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 focus:z-10 sm:text-sm transition-colors duration-200"
+                        className="appearance-none block w-full pl-10 pr-3 py-2 sm:py-3 border border-gray-300 rounded-xl placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 focus:z-10 text-xs sm:text-sm transition-colors duration-200"
                         placeholder="Confirm new password"
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
-                        style={{ 
-                          borderColor: password && confirmPassword && password === confirmPassword ? '#10B981' : confirmPassword ? `${customGreen}40` : ''
-                        }}
+                        style={{ borderColor: confirmPassword ? `${customGreen}40` : '' }}
                       />
                       <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-green-500 to-green-300 transform scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300 rounded-b-xl"></div>
                     </div>
@@ -278,7 +276,7 @@ export default function ResetPassword() {
                     <motion.button
                       type="submit"
                       disabled={isLoading}
-                      className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-offset-2 transition-all duration-300 shadow-md hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed overflow-hidden"
+                      className="group relative w-full flex justify-center py-2 sm:py-3 px-4 border border-transparent text-sm font-medium rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-offset-2 transition-all duration-300 shadow-md hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed overflow-hidden"
                       style={{ 
                         backgroundImage: `linear-gradient(135deg, ${customGreen} 0%, #06802e 100%)`,
                         boxShadow: '0 4px 14px 0 rgba(4, 148, 52, 0.25)'
@@ -308,20 +306,10 @@ export default function ResetPassword() {
                           </>
                         )}
                       </span>
-                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-green-400 to-green-300 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-out origin-left"></span>
                     </motion.button>
                   </div>
                 </motion.form>
               )}
-                            
-              <motion.div className="mt-8 text-center" variants={itemVariants}>
-                <p className="text-sm text-gray-600">
-                  Remember your password?{' '}
-                  <Link href="/auth/login" className="font-medium text-green-600 hover:text-green-700 transition-colors duration-200">
-                    Sign in here
-                  </Link>
-                </p>
-              </motion.div>
             </motion.div>
           </div>
         </motion.div>

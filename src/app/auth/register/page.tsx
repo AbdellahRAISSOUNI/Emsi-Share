@@ -91,7 +91,7 @@ export default function Register() {
       <div className="flex flex-col min-h-screen overflow-x-hidden">
         {/* Custom Auth Header - Only shows platform name */}
         <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100 shadow-sm">
-          <div className="container mx-auto px-4 py-4 flex justify-between items-center">
+          <div className="container mx-auto px-4 py-3 sm:py-4 flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-0">
             <motion.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -100,7 +100,7 @@ export default function Register() {
             >
               {/* Logo Icon */}
               <motion.div 
-                className="relative mr-3 w-10 h-10 flex items-center justify-center"
+                className="relative mr-2 sm:mr-3 w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center"
                 whileHover={{ scale: 1.05 }}
                 transition={{ type: "spring", stiffness: 400, damping: 10 }}
               >
@@ -113,14 +113,14 @@ export default function Register() {
               </motion.div>
               
               {/* Brand Name */}
-              <h1 className="text-3xl font-black tracking-tight text-transparent bg-clip-text"
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-transparent bg-clip-text"
                  style={{ backgroundImage: `linear-gradient(to right, ${customGreen}, #06802e)` }}>
                 EMSI-Share
               </h1>
               
               {/* Decorative Element */}
-              <div className="ml-3 h-6 w-[1px] bg-gradient-to-b from-transparent via-green-300 to-transparent opacity-50"></div>
-              <span className="ml-3 text-sm font-medium text-gray-500">Registration Complete</span>
+              <div className="ml-2 sm:ml-3 h-6 w-[1px] bg-gradient-to-b from-transparent via-green-300 to-transparent opacity-50"></div>
+              <span className="ml-2 sm:ml-3 text-xs sm:text-sm font-medium text-gray-500">Registration Complete</span>
             </motion.div>
             
             {/* Go back home button at the top */}
@@ -131,9 +131,9 @@ export default function Register() {
             >
               <Link 
                 href="/" 
-                className="inline-flex items-center px-4 py-2 rounded-lg text-white bg-gradient-to-r from-green-600 to-green-500 hover:from-green-500 hover:to-green-400 shadow-sm hover:shadow-md transition-all duration-300"
+                className="inline-flex items-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-white bg-gradient-to-r from-green-600 to-green-500 hover:from-green-500 hover:to-green-400 shadow-sm hover:shadow-md transition-all duration-300 text-sm sm:text-base"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5 mr-1 sm:mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                 </svg>
                 Go back home
@@ -245,7 +245,7 @@ export default function Register() {
     <div className="flex flex-col min-h-screen overflow-x-hidden">
       {/* Custom Auth Header - Only shows platform name */}
       <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100 shadow-sm">
-        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
+        <div className="container mx-auto px-4 py-3 sm:py-4 flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-0">
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -254,7 +254,7 @@ export default function Register() {
           >
             {/* Logo Icon */}
             <motion.div 
-              className="relative mr-3 w-10 h-10 flex items-center justify-center"
+              className="relative mr-2 sm:mr-3 w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center"
               whileHover={{ scale: 1.05 }}
               transition={{ type: "spring", stiffness: 400, damping: 10 }}
             >
@@ -267,17 +267,17 @@ export default function Register() {
             </motion.div>
             
             {/* Brand Name */}
-            <h1 className="text-3xl font-black tracking-tight text-transparent bg-clip-text"
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-transparent bg-clip-text"
                style={{ backgroundImage: `linear-gradient(to right, ${customGreen}, #06802e)` }}>
               EMSI-Share
             </h1>
             
             {/* Decorative Element */}
-            <div className="ml-3 h-6 w-[1px] bg-gradient-to-b from-transparent via-green-300 to-transparent opacity-50"></div>
-            <span className="ml-3 text-sm font-medium text-gray-500">Register</span>
+            <div className="ml-2 sm:ml-3 h-6 w-[1px] bg-gradient-to-b from-transparent via-green-300 to-transparent opacity-50"></div>
+            <span className="ml-2 sm:ml-3 text-xs sm:text-sm font-medium text-gray-500">Create Account</span>
           </motion.div>
           
-          {/* Go back home button at the top */}
+          {/* Go back button */}
           <motion.div
             initial={{ opacity: 0, x: 10 }}
             animate={{ opacity: 1, x: 0 }}
@@ -285,9 +285,9 @@ export default function Register() {
           >
             <Link 
               href="/auth" 
-              className="inline-flex items-center px-4 py-2 rounded-lg text-white bg-gradient-to-r from-green-600 to-green-500 hover:from-green-500 hover:to-green-400 shadow-sm hover:shadow-md transition-all duration-300"
+              className="inline-flex items-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-white bg-gradient-to-r from-green-600 to-green-500 hover:from-green-500 hover:to-green-400 shadow-sm hover:shadow-md transition-all duration-300 text-sm sm:text-base"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5 mr-1 sm:mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
               </svg>
               Back to Auth
