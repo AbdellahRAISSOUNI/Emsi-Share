@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -14,8 +14,28 @@ export default function AuthGuard({ children }: AuthGuardProps) {
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [localLoading, setLocalLoading] = useState(true);
   const [redirected, setRedirected] = useState(false);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
+    // Start a longer timeout to avoid race conditions
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+    
+    timeoutRef.current = setTimeout(() => {
+      // Only force completion if still loading
+      if (localLoading) {
+        console.warn('Auth guard timeout - forcing load completion after 10s');
+        setLocalLoading(false);
+        
+        // If still no user, redirect
+        if (!user && !redirected) {
+          setRedirected(true);
+          router.push('/auth/login');
+        }
+      }
+    }, 10000); // 10 seconds timeout - longer to ensure auth context has time to initialize
+    
     // Check authentication status when loading is complete
     if (!isLoading) {
       if (user) {
@@ -24,25 +44,17 @@ export default function AuthGuard({ children }: AuthGuardProps) {
       } else if (!redirected) {
         // Only redirect once to prevent loops
         setRedirected(true);
-        // Redirect to login if user is not authenticated
+        console.log('User not authenticated, redirecting to login');
         router.push('/auth/login');
       }
     }
     
-    // Set a timeout to prevent infinite loading
-    const timeoutId = setTimeout(() => {
-      if (isLoading) {
-        console.warn('Auth guard timeout - forcing load completion');
-        setLocalLoading(false);
-        if (!user && !redirected) {
-          setRedirected(true);
-          router.push('/auth/login');
-        }
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
       }
-    }, 5000); // 5 seconds timeout
-    
-    return () => clearTimeout(timeoutId);
-  }, [user, isLoading, router, redirected]);
+    };
+  }, [user, isLoading, router, redirected, localLoading]);
 
   // Show loading state while checking auth, but only if we haven't decided yet
   if (localLoading && !isAuthorized) {

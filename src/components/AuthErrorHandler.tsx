@@ -1,16 +1,20 @@
 "use client";
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
-import { handleAuthError, getAuthSession } from '@/lib/authUtils';
+import { handleAuthError } from '@/lib/authUtils';
 
 export default function AuthErrorHandler({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const { session, signOut } = useAuth();
+  const { session, signOut, refreshSession } = useAuth();
+  const hasAttachedHandlers = useRef(false);
 
   useEffect(() => {
+    // Only attach event handlers once
+    if (hasAttachedHandlers.current) return;
+    
     // Handle global unhandled promise rejections that might be auth-related
     const handleUnhandledRejection = async (event: PromiseRejectionEvent) => {
       const error = event.reason;
@@ -25,40 +29,31 @@ export default function AuthErrorHandler({ children }: { children: React.ReactNo
         event.preventDefault(); // Prevent the default error handling
       }
     };
-
-    // Add event listener for unhandled promise rejections
-    window.addEventListener('unhandledrejection', handleUnhandledRejection);
     
-    // Clean up the event listener when the component unmounts
+    // Network status handler to trigger a session refresh when the network comes back online
+    const handleOnline = () => {
+      console.log('Network is back online, checking auth session');
+      refreshSession().catch(err => {
+        console.error('Failed to refresh session after network reconnect:', err);
+      });
+    };
+
+    // Add event listeners
+    window.addEventListener('unhandledrejection', handleUnhandledRejection);
+    window.addEventListener('online', handleOnline);
+    
+    // Mark that we've attached the handlers
+    hasAttachedHandlers.current = true;
+    
+    // Clean up the event listeners when the component unmounts
     return () => {
       window.removeEventListener('unhandledrejection', handleUnhandledRejection);
+      window.removeEventListener('online', handleOnline);
     };
-  }, [router]);
+  }, [router, refreshSession]);
 
-  // Also set up a periodic session check for the session if one exists
-  useEffect(() => {
-    if (!session) return;
-
-    // Set up a timer to periodically check the session to prevent expiration
-    const sessionCheckTimer = setInterval(async () => {
-      try {
-        const sessionData = await getAuthSession();
-        
-        // If session is no longer valid, sign out and redirect
-        if (!sessionData || !sessionData.session) {
-          toast.error('Your session has expired. Please sign in again.');
-          await signOut();
-          router.push('/auth/login');
-        }
-      } catch (error) {
-        console.error('Failed to check session:', error);
-      }
-    }, 15 * 60 * 1000); // Check every 15 minutes
-
-    return () => {
-      clearInterval(sessionCheckTimer);
-    };
-  }, [session, router, signOut]);
+  // We don't need a separate session check here since the AuthContext
+  // already handles periodic session checks. This reduces redundant calls.
 
   return <>{children}</>;
 } 

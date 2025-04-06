@@ -283,7 +283,7 @@ export default function UploadPage() {
   // Add useEffect to check authentication status
   useEffect(() => {
     if (!user) {
-      router.push('/login');
+      router.push('/auth/login');
     }
   }, [user, router]);
 
@@ -319,7 +319,7 @@ export default function UploadPage() {
       try {
         // Check if user is authenticated
         if (!user) {
-          router.push('/login');
+          router.push('/auth/login');
           return;
         }
 
@@ -330,7 +330,7 @@ export default function UploadPage() {
         
         if (resourceTypesError) {
           if (resourceTypesError.message.includes('Invalid Refresh Token')) {
-            router.push('/login');
+            router.push('/auth/login');
             return;
           }
           console.error("Error fetching resource types:", resourceTypesError);
@@ -528,7 +528,7 @@ export default function UploadPage() {
 
     try {
       if (!user) {
-        router.push('/login');
+        router.push('/auth/login');
         return;
       }
 
@@ -555,7 +555,7 @@ export default function UploadPage() {
 
       if (error) {
           if (error.message.includes('Invalid Refresh Token')) {
-            router.push('/login');
+            router.push('/auth/login');
             return;
           }
         console.error("Supabase error details:", error);
