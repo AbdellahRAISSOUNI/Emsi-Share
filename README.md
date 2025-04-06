@@ -90,3 +90,46 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 ## License
 
 This project is licensed under the MIT License - see the LICENSE file for details.
+
+## Logging
+
+The application uses a centralized logger utility to handle logging in a secure, environment-aware manner. This prevents sensitive information from being logged in production environments.
+
+### Available Loggers
+
+- `logger`: General application logger
+- `authLogger`: Authentication-related logging
+- `dbLogger`: Database operations logging
+- `apiLogger`: API calls logging
+- `fileLogger`: File operations logging
+
+### Usage
+
+```typescript
+import { logger, authLogger } from '@/lib/logger';
+
+// Regular application logging
+logger.debug('Debug message'); // Only shows in development
+logger.info('Info message');   // Only shows in development
+logger.warn('Warning message'); // Shows in all environments but with limited details in production
+logger.error('Error message'); // Shows in all environments but with limited details in production
+
+// Auth-specific logging with automatic prefixing
+authLogger.debug('User logged in', userId); // In dev: "[Auth] DEBUG: User logged in 123456"
+```
+
+### Creating Custom Loggers
+
+```typescript
+import { createLogger } from '@/lib/logger';
+
+// Create a custom logger for a specific module
+const paymentLogger = createLogger({ 
+  prefix: 'Payments',
+  forceLogging: false // Set to true to force logging in all environments
+});
+
+paymentLogger.debug('Payment processed');
+```
+
+The logger automatically respects the `NODE_ENV` environment variable to determine whether to show detailed logs.

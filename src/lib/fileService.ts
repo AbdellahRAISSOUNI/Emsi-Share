@@ -2,6 +2,7 @@
 
 import { supabase } from './supabase';
 import { v4 as uuidv4 } from 'uuid';
+import { fileLogger } from './logger';
 
 export interface FileData {
   id: string;
@@ -67,7 +68,7 @@ export async function uploadFile(file: File, isPublic: boolean = false) {
     
     return data as FileData;
   } catch (error) {
-    console.error('Error uploading file:', error);
+    fileLogger.error('Error uploading file:', error);
     throw error;
   }
 }
@@ -88,7 +89,7 @@ export async function getUserFiles() {
     
     return data as FileData[];
   } catch (error) {
-    console.error('Error fetching user files:', error);
+    fileLogger.error('Error fetching user files:', error);
     throw error;
   }
 }
@@ -130,7 +131,7 @@ export async function getSharedWithMeFiles() {
     
     return data as unknown as FileWithOwnerData[];
   } catch (error) {
-    console.error('Error fetching shared files:', error);
+    fileLogger.error('Error fetching shared files:', error);
     throw error;
   }
 }
@@ -158,7 +159,7 @@ export async function getPublicFiles() {
     
     return data as unknown as FileWithOwnerData[];
   } catch (error) {
-    console.error('Error fetching public files:', error);
+    fileLogger.error('Error fetching public files:', error);
     throw error;
   }
 }
@@ -193,7 +194,7 @@ export async function shareFile(fileId: string, userEmail: string) {
     
     return data;
   } catch (error) {
-    console.error('Error sharing file:', error);
+    fileLogger.error('Error sharing file:', error);
     throw error;
   }
 }
@@ -235,7 +236,7 @@ export async function deleteFile(fileId: string) {
     
     return true;
   } catch (error) {
-    console.error('Error deleting file:', error);
+    fileLogger.error('Error deleting file:', error);
     throw error;
   }
 }
@@ -278,7 +279,7 @@ export async function getFileDownloadUrl(fileId: string) {
     
     return data.signedUrl;
   } catch (error) {
-    console.error('Error generating download URL:', error);
+    fileLogger.error('Error generating download URL:', error);
     throw error;
   }
 } 

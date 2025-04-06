@@ -2,6 +2,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { Database } from '@/types/supabase';
+import { authLogger, dbLogger } from './logger';
 
 // These environment variables are set during build
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
@@ -13,7 +14,7 @@ const fallbackUrl = 'https://kdxwueyacscnxvrybvnj.supabase.co';
 const fallbackKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtkeHd1ZXlhY3NjbXh2cnlidm5qIiwicm9sZSI6ImFub24iLCJpYXQiOjE2ODkyMzY1MDksImV4cCI6MjAwNDgxMjUwOX0.hT-xP2vYHtEVbCJrvZlJGZOOV_9E5zOZWmA-5gvMTr4';
 
 if (!supabaseUrl || !supabaseAnonKey) {
-  console.warn('Supabase URL or Anon Key not found in environment variables, using fallback values.');
+  authLogger.warn('Supabase URL or Anon Key not found in environment variables, using fallback values.');
 }
 
 // Function to clear auth storage on sign out
@@ -58,14 +59,12 @@ try {
               // Try localStorage first
               if (typeof window !== 'undefined') {
                 const value = window.localStorage.getItem(key);
-                if (process.env.NODE_ENV === 'development') {
-                  console.log(`Auth storage: Retrieved ${key}`, value ? 'value exists' : 'value is null');
-                }
+                authLogger.debug(`Retrieved ${key}`, value ? 'value exists' : 'value is null');
                 return value;
               }
               return null;
             } catch (error) {
-              console.error('Error accessing localStorage:', error);
+              authLogger.error('Error accessing localStorage:', error);
               return null;
             }
           },
@@ -89,12 +88,10 @@ try {
                 }
                 
                 window.localStorage.setItem(key, value);
-                if (process.env.NODE_ENV === 'development') {
-                  console.log(`Auth storage: Stored ${key}`);
-                }
+                authLogger.debug(`Stored ${key}`);
               }
             } catch (error) {
-              console.error('Error setting data in localStorage:', error);
+              authLogger.error('Error setting data in localStorage:', error);
             }
           },
           removeItem: (key) => {
@@ -102,12 +99,10 @@ try {
               // Remove from localStorage
               if (typeof window !== 'undefined') {
                 window.localStorage.removeItem(key);
-                if (process.env.NODE_ENV === 'development') {
-                  console.log(`Auth storage: Removed ${key}`);
-                }
+                authLogger.debug(`Removed ${key}`);
               }
             } catch (error) {
-              console.error('Error removing data from localStorage:', error);
+              authLogger.error('Error removing data from localStorage:', error);
             }
           }
         }
@@ -118,7 +113,7 @@ try {
   // Set up auth state change listener outside the config
   supabaseInstance.auth.onAuthStateChange((event, session) => {
     if (event === 'TOKEN_REFRESHED') {
-      console.log('Token refreshed successfully');
+      authLogger.debug('Token refreshed successfully');
     }
     
     if (event === 'SIGNED_OUT') {
@@ -134,34 +129,34 @@ try {
       .then(({ data, error }) => {
         initialSessionCheckCompleted = true;
         if (error) {
-          console.warn('Error getting initial session:', error);
+          authLogger.warn('Error getting initial session:', error);
           clearAuthStorage();
         } else {
-          console.log('Initial session check completed');
+          authLogger.debug('Initial session check completed');
         }
       })
       .catch(err => {
         initialSessionCheckCompleted = true;
-        console.error('Failed to get initial session:', err);
+        authLogger.error('Failed to get initial session:', err);
         clearAuthStorage();
       });
       
     // Set a timeout to prevent hanging if the session check never completes
     setTimeout(() => {
       if (!initialSessionCheckCompleted) {
-        console.warn('Initial session check timed out');
+        authLogger.warn('Initial session check timed out');
         // Don't clear storage here, just continue
       }
     }, 5000);
   }
   
-  console.log('Supabase client initialized successfully');
+  authLogger.debug('Supabase client initialized successfully');
 } catch (error) {
-  console.error('Failed to initialize Supabase client:', error);
+  authLogger.error('Failed to initialize Supabase client:', error);
   // Create a dummy client that logs errors when methods are called
   supabaseInstance = {
     from: () => {
-      console.error('Supabase client failed to initialize');
+      authLogger.error('Supabase client failed to initialize');
       return {
         select: () => ({ data: null, error: new Error('Supabase client failed to initialize') }),
         insert: () => ({ data: null, error: new Error('Supabase client failed to initialize') }),
@@ -202,13 +197,13 @@ export const resourceService = {
         });
         
       if (error) {
-        console.error('Error liking resource:', error);
+        dbLogger.error('Error liking resource:', error);
         return { success: false, error };
       }
       
       return { success: true };
     } catch (err) {
-      console.error('Error in likeResource:', err);
+      dbLogger.error('Error in likeResource:', err);
       return { success: false, error: err };
     }
   },
@@ -232,13 +227,13 @@ export const resourceService = {
         .eq('user_id', user.id);
         
       if (error) {
-        console.error('Error unliking resource:', error);
+        dbLogger.error('Error unliking resource:', error);
         return { success: false, error };
       }
       
       return { success: true };
     } catch (err) {
-      console.error('Error in unlikeResource:', err);
+      dbLogger.error('Error in unlikeResource:', err);
       return { success: false, error: err };
     }
   },
@@ -263,13 +258,13 @@ export const resourceService = {
         .single();
         
       if (error && error.code !== 'PGRST116') { // PGRST116 is the "not found" error code
-        console.error('Error checking like status:', error);
+        dbLogger.error('Error checking like status:', error);
         return { hasLiked: false, error };
       }
       
       return { hasLiked: !!data };
     } catch (err) {
-      console.error('Error in hasLiked:', err);
+      dbLogger.error('Error in hasLiked:', err);
       return { hasLiked: false, error: err };
     }
   },
@@ -292,14 +287,14 @@ export const resourceService = {
         .eq('user_id', user.id);
         
       if (error) {
-        console.error('Error fetching liked resources:', error);
+        dbLogger.error('Error fetching liked resources:', error);
         return { data: [], error };
       }
       
       // @ts-ignore - Type 'any' for item is acceptable here
       return { data: data.map(item => item.resource_id), error: null };
     } catch (err) {
-      console.error('Error in getLikedResourceIds:', err);
+      dbLogger.error('Error in getLikedResourceIds:', err);
       return { data: [], error: err };
     }
   },
@@ -313,13 +308,13 @@ export const resourceService = {
       });
       
       if (error) {
-        console.error('Error tracking view:', error);
+        dbLogger.error('Error tracking view:', error);
         return { success: false, error };
       }
       
       return { success: true };
     } catch (err) {
-      console.error('Error in trackView:', err);
+      dbLogger.error('Error in trackView:', err);
       return { success: false, error: err };
     }
   }

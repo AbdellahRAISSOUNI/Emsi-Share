@@ -2,6 +2,7 @@
 
 import { toast } from 'react-hot-toast';
 import { supabase } from './supabase';
+import { authLogger } from './logger';
 
 /**
  * Gets the current auth session
@@ -12,7 +13,7 @@ export const getAuthSession = async () => {
     const { data, error } = await supabase.auth.getSession();
     
     if (error) {
-      console.error('Error getting session:', error);
+      authLogger.error('Error getting session:', error);
       // Clear localStorage if there's a session error to prevent lingering bad tokens
       if (typeof window !== 'undefined') {
         const keysToRemove = [];
@@ -29,7 +30,7 @@ export const getAuthSession = async () => {
     
     return data;
   } catch (error) {
-    console.error('Failed to get auth session:', error);
+    authLogger.error('Failed to get auth session:', error);
     return null;
   }
 };
@@ -54,14 +55,14 @@ export const handleAuthError = async (error: any, redirectCallback?: () => void)
     errorMessage.includes('JWT invalid');
   
   if (isRefreshTokenError) {
-    console.log('Auth token error detected:', errorMessage);
+    authLogger.debug('Auth token error detected:', errorMessage);
     
     // Try to get the current session
     const sessionData = await getAuthSession();
     
     // If no valid session exists, sign out and redirect
     if (!sessionData || !sessionData.session) {
-      console.log('No valid session found, signing out');
+      authLogger.debug('No valid session found, signing out');
       
       // Clear local storage of any auth tokens that might be invalid
       if (typeof window !== 'undefined') {
@@ -94,11 +95,11 @@ export const handleAuthError = async (error: any, redirectCallback?: () => void)
     
     // We have a session, let's try to refresh it
     try {
-      console.log('Attempting to refresh session');
+      authLogger.debug('Attempting to refresh session');
       const { data, error: refreshError } = await supabase.auth.getSession();
       
       if (refreshError) {
-        console.error('Failed to refresh session:', refreshError);
+        authLogger.error('Failed to refresh session:', refreshError);
         // Force sign out if refresh fails
         await supabase.auth.signOut();
         toast.error('Unable to refresh your session. Please sign in again.');
@@ -109,7 +110,7 @@ export const handleAuthError = async (error: any, redirectCallback?: () => void)
           window.location.href = '/auth/login';
         }
       } else {
-        console.log('Session refreshed successfully');
+        authLogger.debug('Session refreshed successfully');
         if (data.session) {
           toast.success('Session refreshed');
           return true;
@@ -126,7 +127,7 @@ export const handleAuthError = async (error: any, redirectCallback?: () => void)
         }
       }
     } catch (refreshErr) {
-      console.error('Error during session refresh:', refreshErr);
+      authLogger.error('Error during session refresh:', refreshErr);
       await supabase.auth.signOut();
       toast.error('Session error. Please sign in again.');
       
